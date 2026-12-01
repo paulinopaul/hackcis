@@ -4,7 +4,7 @@
  * Sirven para que el frontend pueda construir y probar las 3 fases sin
  * depender del modelo. Respetan exactamente el contrato de schemas.ts.
  */
-import { fichaById, fichaBySlug } from './fichas';
+import { describirPension, fichaById, fichaBySlug } from './fichas';
 import {
   AVISO_ORIENTACION,
   MAX_PREGUNTAS_DISCOVERY,
@@ -63,19 +63,19 @@ export const MOCK_RECOMENDACIONES: EmitirRecomendacionesOutput = {
   resumenHallazgos:
     'Te gusta la tecnología y programar, y tienes buena lógica y paciencia. También quieres empezar a trabajar pronto sin gastar más de lo que tu familia puede.',
   invitacionFamilia:
-    'Revisen juntos las tres opciones: comparen duración, pensión y qué harías en un día normal. La decisión final es tuya y de tu familia.',
+    'Revisen juntos las tres opciones: comparen duración, lo que se paga por estudiar (pensión) y qué harías en un día normal. La decisión final es tuya y de tu familia.',
   recomendaciones: [
     {
       slug: 'desarrollo-de-software',
       etiquetaAfinidad: 'Afinidad muy alta',
       porQueEncaja:
-        'Es un programa técnico de 3 años centrado en programar, lo que más te gusta, y su pensión de referencia entra en tu presupuesto.',
+        'Es un programa técnico de 3 años centrado en programar, lo que más te gusta, y lo que se paga por estudiar (pensión) entra en tu presupuesto.',
     },
     {
       slug: 'ingenieria-de-sistemas',
       etiquetaAfinidad: 'Buen equilibrio práctico',
       porQueEncaja:
-        'Usa tu fuerte en Matemática y lógica. Es más larga, pero tiene opción pública, así que la pensión no tiene por qué ser un freno.',
+        'Usa tu fuerte en Matemática y lógica. Es más larga, pero tiene opción pública, así que pagar la pensión de estudios no tiene por qué ser un freno.',
     },
     {
       slug: 'redes-y-computacion-en-la-nube',
@@ -115,7 +115,7 @@ export function mockCareerQa(request: CareerQaRequest): ChatResponse {
   const ficha = fichaById(request.activeCarreraId);
   const texto =
     `${ficha.nombre} es un ${ficha.tipo.toLowerCase()} de ${ficha.duracionAnios} años. ` +
-    `Pensión de referencia: ${ficha.pensionTexto}. ` +
+    `${describirPension(ficha)} ` +
     `Requisitos: ${ficha.requisitos.join(', ')}. ` +
     `Puedes trabajar en: ${ficha.salidasLaborales.join(', ')}.`;
 

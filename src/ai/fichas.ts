@@ -34,6 +34,21 @@ export function toFicha(carrera: CarreraBase): FichaCarrera {
   };
 }
 
+/**
+ * Única forma de mencionar la pensión en textos para el estudiante: siempre
+ * aclara que es lo que se PAGA por estudiar (nunca un sueldo).
+ *   "La pensión, que es lo que se paga por estudiar, va desde S/ 0 (opción pública/beca) hasta S/ 900/mes."
+ */
+export function describirPension(ficha: Pick<FichaCarrera, 'pensionTexto'>): string {
+  const rango = ficha.pensionTexto.charAt(0).toLowerCase() + ficha.pensionTexto.slice(1);
+  return `La pensión, que es lo que se paga por estudiar, va ${rango}.`;
+}
+
+/** Etiqueta corta para los datos que recibe el modelo. */
+export function etiquetaPension(ficha: Pick<FichaCarrera, 'pensionTexto'>): string {
+  return `Pensión (lo que se PAGA por estudiar, no un sueldo): ${ficha.pensionTexto}`;
+}
+
 export function fichaById(id: CarreraId | string): FichaCarrera {
   const carrera = getCarreraBaseById(id);
   if (!carrera) throw new Error(`Carrera desconocida: ${id}`);

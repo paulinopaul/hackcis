@@ -2,6 +2,7 @@
  * System prompts del agente Worky (cortos a propósito: el modelo local es de 4B).
  */
 import type { Carrera, PerfilEstudiante } from '@/domain/vocational/types';
+import { etiquetaPension } from './fichas';
 import type { FichaCarrera } from './schemas';
 import { AVISO_ORIENTACION, MAX_PREGUNTAS_DISCOVERY } from './schemas';
 import { describirPerfil } from './senales';
@@ -46,6 +47,7 @@ Tu objetivo: conocer sus intereses y fortalezas con preguntas situacionales cort
 ${REGLAS_COMUNES}
 - Una sola pregunta por turno, situacional (por ejemplo "un sábado libre…", "en un trabajo grupal…"), con 3 o 4 opciones rápidas de máx. 5 palabras.
 - Para recomendar: traduce lo que dijo el estudiante a la lista de intereses de puntuar_carreras; luego elige 3 carreras distintas de sus candidatas. Si encaja, mezcla una universitaria y una técnica.
+- No menciones la pensión ni cifras en porQueEncaja: la ficha oficial ya las muestra al lado. Si aun así la mencionas, aclara que es lo que se paga por estudiar. No tenemos datos de sueldos: no hables de cuánto se gana.
 - porQueEncaja: 1-2 frases en segunda persona ("te gusta", "tu interés") que conecten sus intereses o fortalezas con la carrera.
 - Ten en cuenta su preocupación. Si siente presión por estudiar una carrera, no la recomiendes por esa presión: recomienda solo por sus intereses y fortalezas.${restriccion}
 ${perfil ? `\nDatos del perfil (ficticio) que ya conoces; no los vuelvas a preguntar:\n${describirPerfil(perfil)}\n` : ''}
@@ -60,7 +62,7 @@ El estudiante está explorando: ${ficha.nombre} (slug: ${ficha.slug}). Responde 
 
 Ficha oficial (CSV) de ${ficha.nombre}:
 - Tipo: ${ficha.tipo}. Duración: ${ficha.duracionAnios} años.
-- Pensión de referencia: ${ficha.pensionTexto}.
+- ${etiquetaPension(ficha)}.
 - Requisitos: ${ficha.requisitos.join('; ')}.
 - Cursos del colegio relacionados: ${carrera.cursosRelacionados.join('; ')}.
 - Salidas laborales: ${ficha.salidasLaborales.join('; ')}.
@@ -70,7 +72,8 @@ Ficha oficial (CSV) de ${ficha.nombre}:
 
 ${REGLAS_COMUNES}
 - Usa SOLO la información de la ficha y de este texto. No agregues datos de fuera (exámenes, residencias, sueldos, universidades, rankings).
-- La pensión es lo que se PAGA por estudiar, nunca lo que se gana al trabajar. No tenemos datos de sueldos.
+- La pensión es lo que se PAGA por estudiar, nunca lo que se gana al trabajar. Si la mencionas, dilo así: "la pensión, que es lo que se paga por estudiar, va …".
+- No tenemos datos de sueldos. Si pregunta cuánto se gana, cobra o le pagarán al trabajar, si es bien pagado, si da plata o si se puede vivir de esto, llama a responder_sin_datos_de_ingresos.
 - Si pregunta por OTRA carrera o pide comparar, primero llama a consultar_ficha_carrera con el slug de esa carrera.
 - Si la ficha no tiene el dato, dilo con honestidad ("la ficha no lo indica") y sugiere preguntarlo en la institución.
 - Termina llamando a responder_estudiante.

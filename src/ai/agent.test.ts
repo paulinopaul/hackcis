@@ -164,9 +164,22 @@ describe('Recomendaciones del agente', () => {
   });
 
   it('acepta cifras copiadas exactas del CSV', async () => {
-    const { llm } = fakeLlm([puntuarP01, recomendar({ porQue: 'Dura 3 años y la pensión va desde S/ 0 hasta S/ 900.' })]);
+    const { llm } = fakeLlm([
+      puntuarP01,
+      recomendar({ porQue: 'Dura 3 años y la pensión, que es lo que se paga por estudiar, va desde S/ 0 hasta S/ 900.' }),
+    ]);
     const res = await agentDiscovery({ mode: 'discovery', messages: conversacion(6), activeProfileId: 'P01' }, llm);
     expect(res.type).toBe('recomendaciones');
+  });
+
+  it('exige aclarar que la pensión es lo que se paga por estudiar', async () => {
+    const { llm, llamadas } = fakeLlm([
+      puntuarP01,
+      recomendar({ porQue: 'Dura 3 años y la pensión va desde S/ 0 hasta S/ 900.' }),
+      recomendar(),
+    ]);
+    await agentDiscovery({ mode: 'discovery', messages: conversacion(6), activeProfileId: 'P01' }, llm);
+    expect(ultimoTool(llamadas[2].messages)?.content).toContain('aclara que es lo que se paga por estudiar');
   });
 
   it('rechaza carreras fuera de las candidatas y slugs repetidos', async () => {

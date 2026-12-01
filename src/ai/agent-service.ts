@@ -12,7 +12,7 @@ import { getPerfilById } from '@/data/perfiles';
 import { AgentError, runAgent } from './agent';
 import { fichaById, fichaBySlug } from './fichas';
 import type { LlmClient } from './llm';
-import { responderSiEsPreguntaDeSueldo } from './sueldos';
+import { responderSiEsPreguntaDeSueldo, ultimaPreguntaDelEstudiante } from './sueldos';
 import { promptCareerQa, promptDiscovery, type FaseDiscovery } from './prompts';
 import {
   AVISO_ORIENTACION,
@@ -31,6 +31,7 @@ import {
   hacerPregunta,
   puntuarCarreras,
   responderEstudiante,
+  responderSinDatosDeIngresos,
   RESTRICCION_RE,
   type AgentContext,
   type AgentTool,
@@ -38,7 +39,7 @@ import {
 
 export const MIN_PREGUNTAS_DISCOVERY = 3;
 const MAX_PASOS_DISCOVERY = 6;
-const MAX_PASOS_CAREER_QA = 4;
+const MAX_PASOS_CAREER_QA = 5;
 
 export function contarPreguntas(messages: ChatMessage[]): number {
   return messages.filter((m) => m.role === 'assistant').length;
@@ -147,13 +148,14 @@ export async function agentCareerQa(
     preguntasHechas: 0,
     fichasConsultadas: new Map([[ficha.slug, ficha]]),
     activeCarreraSlug: ficha.slug,
+    ultimaPregunta: ultimaPreguntaDelEstudiante(req),
   };
 
   const result = await runAgent({
     llm,
     system: promptCareerQa({ ficha, carrera, perfil }),
     history: req.messages,
-    tools: [consultarFichaCarrera, responderEstudiante] as AgentTool[],
+    tools: [consultarFichaCarrera, responderEstudiante, responderSinDatosDeIngresos] as AgentTool[],
     ctx,
     maxSteps: MAX_PASOS_CAREER_QA,
     signal,

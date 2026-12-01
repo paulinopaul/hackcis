@@ -86,12 +86,16 @@ flowchart LR
 | `consultar_ficha_carrera` | ambos | Devuelve la ficha oficial (CSV + contenido editorial) de una carrera; en el mini-chat sirve para comparar con otra carrera. |
 | `emitir_recomendaciones` | discovery | Entrega 3 carreras **distintas** y **solo** entre las candidatas de `puntuar_carreras`, con explicación sencilla e invitación a conversar en familia. |
 | `responder_estudiante` | career_qa | Respuesta final del mini-chat sobre la carrera activa. |
+| `responder_sin_datos_de_ingresos` | career_qa | Para preguntas sobre sueldos o ingresos: el código devuelve un texto fijo (no tenemos ese dato). |
 
 ### Cómo evitamos que invente
 
 1. **Las cifras salen solo del CSV.** La respuesta trae `fichas` (duración, pensión, requisitos, salidas) construidas desde el CSV, nunca por el modelo. Si el modelo escribe una cifra en su texto que no está en las fichas que consultó, la herramienta la rechaza y el modelo debe reescribir (`src/ai/guards.ts`).
 2. **Sin porcentajes ni órdenes** ("debes estudiar…").
-3. **Sueldos: no tenemos ese dato** (`src/ai/sueldos.ts`). Si el estudiante pregunta cuánto se gana ("¿pagan bien?", "¿cuál es el sueldo?"…), el mini-chat responde un texto fijo sin llamar al modelo, en todos los modos. Y si el modelo menciona sueldos o relaciona "ganar" con una cifra (por ejemplo, confundir la pensión con el sueldo), su texto se rechaza.
+3. **Pensión ≠ sueldo (no tenemos datos de sueldos)** — tres capas en `src/ai/sueldos.ts`:
+   - **Capa 1, la pensión siempre como pago:** toda frase que la menciona dice que es "lo que se paga por estudiar". El respaldo usa una sola función (`describirPension`); al modelo se le rechaza el texto si no lo aclara, o si habla de sueldos, de "ganar"/"cobrar" con cifras o promete ingresos ("puedes vivir bien").
+   - **Capa 2, herramienta `responder_sin_datos_de_ingresos`:** el modelo la elige cuando entiende que la pregunta es sobre ingresos, aunque la frase sea nueva ("¿me va a alcanzar para mantener a mi familia?"), y el código devuelve el texto fijo. El código la rechaza si la pregunta es sobre el costo de estudiar ("¿cuánto cobran de pensión?") o no tiene ninguna señal de dinero.
+   - **Capa 3, detector como primer filtro:** frases conocidas ("¿cuánto cobra un programador?", "¿es bien pagado?") y errores de tipeo ("cuanto gna") responden el texto fijo sin llamar al modelo, en todos los modos.
 4. **Slugs validados**: no puede recomendar carreras que no existen ni repetirlas.
 5. **El servidor controla las fases**: al inicio solo puede preguntar; tras 6 preguntas (o "ver resultado directo") solo puede recomendar.
 6. **Validación final**: ninguna respuesta sale de `/api/chat` sin cumplir `ChatResponseSchema`.
@@ -121,11 +125,13 @@ Ver el detalle en [`docs/evaluacion-agente.md`](docs/evaluacion-agente.md).
 
 | Turno | Mediana | p90 |
 |---|---|---|
-| Pregunta (discovery) | ~1.5 s | ~2.9 s |
-| Recomendación final (2–3 herramientas) | ~5.3 s | ~5.7 s |
-| Mini-chat (career_qa) | ~2.0 s | ~3.4 s |
+| Pregunta (discovery) | ~1.7 s | ~3.1 s |
+| Recomendación final (2–3 herramientas) | ~5.5 s | ~5.7 s |
+| Mini-chat (career_qa) | ~2.5 s | ~4.6 s |
+| Pregunta de ingresos atrapada por el detector | ~0 s | — |
+| Pregunta de ingresos decidida por el modelo (herramienta) | ~1 s | — |
 
-En la última evaluación (10 perfiles + 1 conversación sin perfil + 10 preguntas de mini-chat) ningún turno necesitó el respaldo. En corridas anteriores cayó al respaldo alrededor de 1 de cada 55 turnos, y la respuesta igual fue válida.
+En las evaluaciones el agente cae al respaldo alrededor de 1 de cada 55 turnos, y la respuesta igual es válida.
 
 ---
 

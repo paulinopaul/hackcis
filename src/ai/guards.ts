@@ -8,7 +8,7 @@
  */
 import type { PerfilEstudiante } from '@/domain/vocational/types';
 import type { FichaCarrera } from './schemas';
-import { mencionaSueldo } from './sueldos';
+import { mencionaSueldo, pensionSinAclarar } from './sueldos';
 
 /** Extrae números de un texto: "S/ 2,200", "2 200", "2.200", "5 años" → [2200, 2200, 2200, 5]. */
 export function numerosEnTexto(texto: string): number[] {
@@ -43,11 +43,26 @@ export function revisarTexto(texto: string, permitidas: Set<number>): string[] {
   }
   if (mencionaSueldo(texto)) {
     problemas.push(
-      'El CSV no tiene datos de sueldos: no hables de sueldos ni de cuánto se gana. La pensión es lo que se PAGA por estudiar, no lo que se gana al trabajar.'
+      'El CSV no tiene datos de sueldos: no hables de sueldos, de cuánto se gana ni de si se puede vivir de esto. La pensión es lo que se PAGA por estudiar, no lo que se gana al trabajar. Si el estudiante pregunta por ingresos, usa responder_sin_datos_de_ingresos.'
     );
   }
   if (/\bdebes (estudiar|elegir|seguir)\b/i.test(texto)) {
     problemas.push('No ordenes al estudiante qué estudiar: la herramienta orienta, no decide.');
+  }
+  return problemas;
+}
+
+/**
+ * Para textos INFORMATIVOS (recomendaciones y respuestas del mini-chat), además:
+ * toda mención de la pensión debe decir que es lo que se PAGA por estudiar.
+ * No se aplica a las preguntas del agente ("¿tu familia puede pagar pensión?").
+ */
+export function revisarTextoParaEstudiante(texto: string, permitidas: Set<number>): string[] {
+  const problemas = revisarTexto(texto, permitidas);
+  if (pensionSinAclarar(texto).length > 0) {
+    problemas.push(
+      'Cada vez que menciones la pensión, aclara que es lo que se paga por estudiar. Ejemplo: "La pensión, que es lo que se paga por estudiar, va desde S/ 0 hasta S/ 900/mes."'
+    );
   }
   return problemas;
 }

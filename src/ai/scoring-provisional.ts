@@ -96,7 +96,8 @@ function puntajeRendimiento(notas: ScoringSignals['notas'], carrera: Carrera): n
 
 function puntajeEconomia(signals: ScoringSignals, carrera: Carrera): { pts: number; motivo?: string } {
   const { pensionMinSoles: min, pensionMaxSoles: max } = carrera;
-  const pension = formatPensionRange(carrera);
+  // Los motivos siempre dicen que la pensión es lo que se PAGA por estudiar (nunca un sueldo).
+  const pension = `pensión que se paga por estudiar: ${formatPensionRange(carrera)}`;
   if (signals.soloPublicaOBeca) {
     return min === 0
       ? { pts: 18, motivo: `Tiene opción pública o beca (${pension})` }
@@ -104,10 +105,10 @@ function puntajeEconomia(signals: ScoringSignals, carrera: Carrera): { pts: numb
   }
   const b = signals.presupuestoMensualSoles;
   if (b === undefined) return { pts: 12 };
-  if (b >= max) return { pts: 18, motivo: `La pensión de referencia entra en el presupuesto (${pension})` };
+  if (b >= max) return { pts: 18, motivo: `Lo que se paga por estudiar entra en el presupuesto (${pension})` };
   if (min === 0) return { pts: 14, motivo: `Hay opción pública o beca (${pension})` };
-  if (b >= min) return { pts: 15, motivo: `El presupuesto alcanza para parte de las opciones (${pension})` };
-  return { pts: 2 + 4 * (b / min), motivo: `La pensión de referencia supera el presupuesto (${pension})` };
+  if (b >= min) return { pts: 15, motivo: `El presupuesto alcanza para pagar parte de las opciones de estudio (${pension})` };
+  return { pts: 2 + 4 * (b / min), motivo: `Lo que se paga por estudiar supera el presupuesto (${pension})` };
 }
 
 function puntajeDuracion(pref: PreferenciaDuracion | undefined, carrera: Carrera): number {

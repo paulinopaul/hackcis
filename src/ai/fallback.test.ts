@@ -4,7 +4,7 @@ import { PERFILES } from '@/data/perfiles';
 import { FALLBACK_DEMOS } from './fallback-demos.generated';
 import { FallbackDemosSchema } from './fallback-types';
 import { fallbackCareerQa, fallbackDiscovery, recomendacionDeterminista, respuestaDeterminista } from './fallback-service';
-import { fichaById, fichaBySlug } from './fichas';
+import { describirPension, fichaById, fichaBySlug } from './fichas';
 import { cifrasPermitidas, numerosEnTexto, revisarTexto } from './guards';
 import { ChatResponseSchema } from './schemas';
 import { scoreCarreras } from './scoring-provisional';
@@ -63,7 +63,7 @@ describe('Respaldo determinista', () => {
   it('responde preguntas de carrera solo con datos del CSV', () => {
     const ficha = fichaById('C11');
     expect(respuestaDeterminista('¿Cuánto dura?', ficha).texto).toContain('7 años');
-    expect(respuestaDeterminista('¿Cuánto cuesta?', ficha).texto).toContain(ficha.pensionTexto);
+    expect(respuestaDeterminista('¿Cuánto cuesta?', ficha).texto).toContain(describirPension(ficha));
     expect(respuestaDeterminista('¿Cuánto gana un médico?', ficha).texto).toContain('No tenemos datos de sueldos');
   });
 

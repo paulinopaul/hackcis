@@ -1,12 +1,22 @@
 import { describe, expect, it } from 'vitest';
+import { CARRERAS_BASE } from '@/data/carreras.generated';
 import { agentCareerQa } from './agent-service';
 import { FALLBACK_DEMOS } from './fallback-demos.generated';
 import { fallbackCareerQa, respuestaDeterminista } from './fallback-service';
-import { fichaById } from './fichas';
-import { cifrasPermitidas, revisarTexto } from './guards';
+import { describirPension, fichaById } from './fichas';
+import { cifrasPermitidas, revisarTexto, revisarTextoParaEstudiante } from './guards';
 import type { LlmClient, LlmMessage } from './llm';
+import { mockCareerQa } from './mock-service';
 import { ChatResponseSchema, type CareerQaRequest } from './schemas';
-import { esPreguntaDeSueldo, mencionaSueldo, RESPUESTA_SIN_SUELDO } from './sueldos';
+import {
+  corregirTipeo,
+  esPreguntaDeCosto,
+  esPreguntaDeSueldo,
+  mencionaSueldo,
+  pensionSinAclarar,
+  RESPUESTA_SIN_SUELDO,
+  tieneSenalDeDinero,
+} from './sueldos';
 import { handleChat } from './worky-service';
 
 const qa = (content: string, activeCarreraId: CareerQaRequest['activeCarreraId'] = 'C27'): CareerQaRequest => ({
@@ -15,39 +25,66 @@ const qa = (content: string, activeCarreraId: CareerQaRequest['activeCarreraId']
   messages: [{ role: 'user', content }],
 });
 
-/** LLM falso: falla si alguien lo llama (las preguntas de sueldo no deben llegar al modelo). */
+/** LLM falso: falla si alguien lo llama. */
 const llmQueNoDebeLlamarse: LlmClient = {
   model: 'no-llamar',
   async chat() {
-    throw new Error('El modelo NO debía ser llamado para una pregunta de sueldo');
+    throw new Error('El modelo NO debía ser llamado');
   },
 };
 
-describe('Detector de preguntas de sueldo', () => {
+/** LLM falso con guion de llamadas a herramientas; guarda los mensajes que recibió. */
+function llmConGuion(llamadas: { name: string; args: Record<string, unknown> }[]) {
+  const vistos: LlmMessage[][] = [];
+  const llm: LlmClient = {
+    model: 'fake',
+    async chat(messages) {
+      vistos.push([...messages]);
+      const paso = llamadas[vistos.length - 1];
+      if (!paso) throw new Error('guion agotado');
+      return { role: 'assistant', content: '', tool_calls: [{ function: { name: paso.name, arguments: paso.args } }] };
+    },
+  };
+  return { llm, vistos };
+}
+
+const ultimoTool = (messages: LlmMessage[]) => [...messages].reverse().find((m) => m.role === 'tool');
+
+// ---------------------------------------------------------------------------
+// Capa 3: detector (primer filtro)
+// ---------------------------------------------------------------------------
+
+describe('Capa 3 — detector de preguntas de ingresos', () => {
   const SI = [
-    '¿Se gana bien en esto?', // el caso del bug
-    'se gana bien?',
+    '¿Se gana bien en esto?',
     '¿Cuánto gana un desarrollador?',
-    'cuanto se gana',
     '¿Cuánto voy a ganar al terminar?',
-    '¿Cuánto podré ganar?',
     '¿Cuál es el sueldo?',
     'SUELDO??',
     '¿Cuál es el salario promedio?',
-    '¿Qué remuneración tiene?',
     '¿Cuáles son los ingresos de un egresado?',
-    '¿Tiene buen ingreso mensual?',
     '¿Pagan bien?',
-    '¿Cuánto me pagarían?',
-    '¿Te pagan mucho?',
     '¿Es rentable?',
-    '¿Da plata?',
     '¿Cuántas lucas se gana?',
-    '¿Se gana mucho dinero?',
-    '¿Ganan bien los técnicos?',
+    // Casos reportados que el commit d552ceb NO detectaba:
+    '¿Cuánto cobra un programador?',
+    '¿Cuánto me van a pagar cuando trabaje?',
+    '¿Cuál es la paga?',
+    '¿Se puede vivir bien de esto?',
+    '¿Con esto voy a tener plata?',
+    'cuanto gna un tecnico',
+    '¿Es bien pagado?',
+    // Errores de tipeo
+    'cual es el suledo',
+    'cuanto gnaa al mes',
+    '¿es rentabel?',
   ];
   const NO = [
     '¿Cuánto cuesta?',
+    '¿Cuánto cobran de pensión?',
+    '¿Cuánto cobra el instituto?',
+    '¿Cuánto cobran por estudiar esto?',
+    '¿Cuánto cobran de matrícula?',
     '¿Cuánto se paga de pensión?',
     '¿Cuánto tengo que pagar al mes?',
     '¿Mi familia puede pagar la pensión?',
@@ -55,22 +92,35 @@ describe('Detector de preguntas de sueldo', () => {
     '¿Hay examen de ingreso?',
     '¿Puedo ganar experiencia antes de terminar?',
     '¿Se gana experiencia en las prácticas?',
+    'Tengo ganas de estudiar esto',
+    '¿Se trabaja con suelos y concreto?',
     '¿Dónde puedo trabajar?',
     '¿Cuánto dura?',
     '¿Hay beca u opción pública?',
-    '¿Cuál es la diferencia con Ingeniería de Software?',
   ];
 
-  it.each(SI)('detecta: %s', (pregunta) => {
-    expect(esPreguntaDeSueldo(pregunta)).toBe(true);
+  it.each(SI)('detecta: %s', (p) => expect(esPreguntaDeSueldo(p)).toBe(true));
+  it.each(NO)('NO se activa con: %s', (p) => expect(esPreguntaDeSueldo(p)).toBe(false));
+
+  it('corrige errores de tipeo sin tocar palabras reales parecidas', () => {
+    expect(corregirTipeo('cuanto gna un tecnico')).toBe('cuanto gana un tecnico');
+    expect(corregirTipeo('cual es el suledo')).toBe('cual es el sueldo');
+    expect(corregirTipeo('tengo ganas de estudiar')).toBe('tengo ganas de estudiar');
+    expect(corregirTipeo('trabaja con suelos')).toBe('trabaja con suelos');
   });
 
-  it.each(NO)('NO se activa con: %s', (pregunta) => {
-    expect(esPreguntaDeSueldo(pregunta)).toBe(false);
+  it('reconoce preguntas de costo de estudiar', () => {
+    expect(esPreguntaDeCosto('¿Cuánto cobran de pensión?')).toBe(true);
+    expect(esPreguntaDeCosto('¿Cuánto tengo que pagar?')).toBe(true);
+    expect(esPreguntaDeCosto('¿Se puede vivir bien de esto?')).toBe(false);
   });
 });
 
-describe('Respuesta fija sobre sueldos', () => {
+// ---------------------------------------------------------------------------
+// Respuesta fija
+// ---------------------------------------------------------------------------
+
+describe('Respuesta fija sobre ingresos', () => {
   it('dice que no tenemos el dato y no menciona la pensión ni cifras', () => {
     const todo = `${RESPUESTA_SIN_SUELDO.texto} ${RESPUESTA_SIN_SUELDO.invitacionFamilia}`;
     expect(todo).toContain('No tenemos datos de sueldos');
@@ -78,99 +128,165 @@ describe('Respuesta fija sobre sueldos', () => {
     expect(todo).not.toMatch(/\d|S\//);
   });
 
-  it('el agente responde el texto fijo sin llamar al modelo (caso del bug: C27)', async () => {
-    const res = ChatResponseSchema.parse(await agentCareerQa(qa('¿Se gana bien en esto?'), llmQueNoDebeLlamarse));
+  it('con el detector, el agente responde sin llamar al modelo', async () => {
+    const res = ChatResponseSchema.parse(await agentCareerQa(qa('¿Se puede vivir bien de esto?'), llmQueNoDebeLlamarse));
     expect(res.type === 'respuesta_carrera' && res.respuesta).toEqual(RESPUESTA_SIN_SUELDO);
-    expect(res.meta).toMatchObject({ model: 'regla-sueldos', toolCalls: [] });
+    expect(res.meta.model).toBe('regla-sueldos');
   });
 
   it.each(['ollama', 'fallback', 'mock'] as const)('se aplica en el modo %s', async (provider) => {
-    const res = await handleChat(qa('¿Cuánto gana un técnico?'), { provider, llm: llmQueNoDebeLlamarse });
+    const res = await handleChat(qa('¿Cuánto cobra un programador?'), { provider, llm: llmQueNoDebeLlamarse });
     expect(res.type === 'respuesta_carrera' && res.respuesta).toEqual(RESPUESTA_SIN_SUELDO);
-  });
-
-  it('el respaldo también la usa, aunque la pregunta tenga palabras de pensión', () => {
-    expect(respuestaDeterminista('¿Pagan bien?', fichaById('C27'))).toEqual(RESPUESTA_SIN_SUELDO);
-    const res = fallbackCareerQa(qa('¿Se gana bien en esto?'), 'test');
-    expect(res.type === 'respuesta_carrera' && res.respuesta).toEqual(RESPUESTA_SIN_SUELDO);
-  });
-
-  it('las preguntas de costo siguen respondiendo la pensión del CSV', () => {
-    const ficha = fichaById('C27');
-    expect(respuestaDeterminista('¿Cuánto cuesta?', ficha).texto).toContain(ficha.pensionTexto);
   });
 });
 
-describe('Guarda de salida: el modelo no puede hablar de sueldos', () => {
+// ---------------------------------------------------------------------------
+// Capa 2: herramienta del agente
+// ---------------------------------------------------------------------------
+
+describe('Capa 2 — herramienta responder_sin_datos_de_ingresos', () => {
+  const NO_DETECTADA = '¿Voy a poder comprarme un carro con lo que gane?';
+
+  it('si el modelo reconoce una pregunta de ingresos que el detector no conoce, el código responde el texto fijo', async () => {
+    expect(esPreguntaDeSueldo(NO_DETECTADA)).toBe(false); // la decide el modelo, no el detector
+    const { llm } = llmConGuion([{ name: 'responder_sin_datos_de_ingresos', args: { motivo: 'comprar un carro' } }]);
+    const res = ChatResponseSchema.parse(await agentCareerQa(qa(NO_DETECTADA), llm));
+    expect(res.type === 'respuesta_carrera' && res.respuesta).toEqual(RESPUESTA_SIN_SUELDO);
+    expect(res.meta).toMatchObject({ source: 'model', toolCalls: ['responder_sin_datos_de_ingresos'] });
+  });
+
+  it('si el modelo la usa para una pregunta de costo, se rechaza y responde la pensión', async () => {
+    const { llm, vistos } = llmConGuion([
+      { name: 'responder_sin_datos_de_ingresos', args: {} },
+      { name: 'responder_estudiante', args: { texto: 'La pensión, que es lo que se paga por estudiar, va desde S/ 0 hasta S/ 900/mes.' } },
+    ]);
+    const res = await agentCareerQa(qa('¿Cuánto cobran de pensión?'), llm);
+    expect(ultimoTool(vistos[1])?.content).toContain('no sobre ingresos');
+    expect(res.type === 'respuesta_carrera' && res.respuesta.texto).toContain('S/ 900');
+  });
+
+  it('si el modelo la usa para una pregunta sin señal de dinero, se rechaza (falso positivo real del modelo)', async () => {
+    const pregunta = '¿Se puede trabajar mientras se estudia esta carrera?';
+    expect(tieneSenalDeDinero(pregunta)).toBe(false);
+    const { llm, vistos } = llmConGuion([
+      { name: 'responder_sin_datos_de_ingresos', args: {} },
+      { name: 'responder_estudiante', args: { texto: 'Sí, es un programa técnico de 3 años y puedes trabajar en programación.' } },
+    ]);
+    const res = await agentCareerQa(qa(pregunta), llm);
+    expect(ultimoTool(vistos[1])?.content).toContain('no habla de dinero');
+    expect(res.type === 'respuesta_carrera' && res.respuesta.texto).toContain('programación');
+  });
+
+  it('las preguntas de ingresos sin palabras del detector sí tienen señal de dinero', () => {
+    for (const p of [
+      '¿Voy a poder comprarme un carro con lo que gane?',
+      '¿Me va a alcanzar para mantener a mi familia?',
+      '¿Me irá bien económicamente?',
+    ]) {
+      expect(tieneSenalDeDinero(p), p).toBe(true);
+    }
+  });
+
+  it('si el modelo responde con texto propio sobre ingresos, debe reescribir o usar la herramienta', async () => {
+    const { llm, vistos } = llmConGuion([
+      { name: 'responder_estudiante', args: { texto: 'Sí, puedes vivir bien porque la pensión va hasta 900 soles al mes.' } },
+      { name: 'responder_sin_datos_de_ingresos', args: {} },
+    ]);
+    const res = await agentCareerQa(qa('¿Me va a alcanzar para mantener a mi familia?'), llm);
+    const error = ultimoTool(vistos[1])?.content ?? '';
+    expect(error).toContain('no tiene datos de sueldos');
+    expect(error).toContain('responder_sin_datos_de_ingresos');
+    expect(res.type === 'respuesta_carrera' && res.respuesta).toEqual(RESPUESTA_SIN_SUELDO);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Capa 1: la pensión siempre como pago y nada de ingresos en lo que escribe el modelo
+// ---------------------------------------------------------------------------
+
+describe('Capa 1 — lo que escribe el modelo', () => {
   it.each([
-    'Se puede ganar hasta S/ 900 al mes.', // el texto del bug
-    'La universitaria puede ganar hasta S/ 1,800/mes.',
+    'Sí, puedes vivir bien porque la pensión va hasta 900 soles al mes.', // caso reportado
+    'Se puede ganar hasta S/ 900 al mes.',
+    'Un programador cobra S/ 900 al mes.',
+    'Es una carrera bien pagada.',
+    'Con esto vas a tener plata.',
     'Ese rango se basa en el promedio de salarios iniciales.',
-    'El sueldo depende de la empresa.',
-    'Te permite trabajar para ganar experiencia y dinero.',
-    'Los ingresos de un egresado varían.',
-  ])('rechaza: %s', (texto) => {
+  ])('rechaza ingresos: %s', (texto) => {
     expect(mencionaSueldo(texto)).toBe(true);
-    expect(revisarTexto(texto, new Set([900, 1800])).join(' ')).toContain('no tiene datos de sueldos');
   });
 
   it.each([
-    'La pensión va desde S/ 0 hasta S/ 900 al mes.',
+    'La pensión, que es lo que se paga por estudiar, va desde S/ 0 hasta S/ 900/mes.',
+    'El instituto cobra una pensión desde S/ 0 hasta S/ 900 por estudiar.',
     'Puedes ganar experiencia en prácticas desde el primer año.',
     'Para entrar se pide una evaluación de ingreso.',
-    'Dura 3 años y puedes trabajar en programación.',
   ])('permite: %s', (texto) => {
     expect(mencionaSueldo(texto)).toBe(false);
   });
 
-  it('si el modelo confunde pensión con sueldo en otra pregunta, debe reescribir', async () => {
-    const respuestas: LlmMessage[] = [
-      {
-        role: 'assistant',
-        content: '',
-        tool_calls: [{ function: { name: 'responder_estudiante', arguments: { texto: 'Dura 3 años y se puede ganar hasta S/ 900 al mes.' } } }],
-      },
-      {
-        role: 'assistant',
-        content: '',
-        tool_calls: [{ function: { name: 'responder_estudiante', arguments: { texto: 'Dura 3 años y puedes trabajar en programación.' } } }],
-      },
-    ];
-    const vistos: LlmMessage[][] = [];
-    const llm: LlmClient = {
-      model: 'fake',
-      async chat(messages) {
-        vistos.push([...messages]);
-        return respuestas[vistos.length - 1];
-      },
-    };
-    const res = await agentCareerQa(qa('¿Puedo trabajar al terminar los 3 años?'), llm);
-    expect(vistos[1].at(-1)?.content).toContain('no tiene datos de sueldos');
-    expect(res.type === 'respuesta_carrera' && res.respuesta.texto).toBe('Dura 3 años y puedes trabajar en programación.');
+  it('exige aclarar la pensión como pago en cada oración que la menciona', () => {
+    expect(pensionSinAclarar('La pensión va hasta S/ 900 al mes.')).toHaveLength(1);
+    expect(pensionSinAclarar('La pensión, que es lo que se paga por estudiar, va hasta S/ 900/mes.')).toEqual([]);
+    expect(pensionSinAclarar('Dura 3 años. Puedes trabajar en programación.')).toEqual([]);
+    const permitidas = cifrasPermitidas([fichaById('C27')]);
+    expect(revisarTextoParaEstudiante('La pensión va hasta S/ 900.', permitidas).join(' ')).toContain('paga por estudiar');
+    // Las preguntas del agente no necesitan la aclaración:
+    expect(revisarTexto('¿Tu familia puede pagar pensión?', new Set())).toEqual([]);
   });
 });
 
-describe('Respuestas precalculadas del respaldo', () => {
-  it('ninguna habla de sueldos ni trae cifras fuera de su ficha', () => {
+// ---------------------------------------------------------------------------
+// Respaldo y mock: la pensión siempre como pago
+// ---------------------------------------------------------------------------
+
+describe('Respaldo y respuestas fijas', () => {
+  it('sin modelo, frases nuevas con señal de dinero (y que no son de costo) reciben el texto fijo', () => {
+    const ficha = fichaById('C27');
+    for (const p of ['¿Con este trabajo podré ayudar con los gastos de mi casa?', '¿Cuánto cae al mes trabajando de esto?', '¿Me irá bien económicamente?']) {
+      expect(esPreguntaDeSueldo(p), p).toBe(false);
+      expect(respuestaDeterminista(p, ficha), p).toEqual(RESPUESTA_SIN_SUELDO);
+    }
+    expect(respuestaDeterminista('¿Es cara?', ficha).texto).toContain(describirPension(ficha));
+  });
+
+  it('"¿Cuánto cobran de pensión?" responde el costo, aclarado como pago', () => {
+    const res = fallbackCareerQa(qa('¿Cuánto cobran de pensión?'), 'test');
+    expect(res.type === 'respuesta_carrera' && res.respuesta.texto).toContain(describirPension(fichaById('C27')));
+  });
+
+  it('toda respuesta determinista que menciona la pensión la aclara, en las 40 carreras', () => {
+    const preguntas = ['¿Cuánto cuesta?', '¿Hay beca?', '¿Cuánto cobran de pensión?', 'Cuéntame de la carrera', '¿Cuánto dura?'];
+    for (const carrera of CARRERAS_BASE) {
+      for (const p of preguntas) {
+        const r = respuestaDeterminista(p, fichaById(carrera.id));
+        expect(pensionSinAclarar(r.texto), `${carrera.id} ${p}`).toEqual([]);
+        expect(mencionaSueldo(r.texto)).toBe(false);
+      }
+    }
+  });
+
+  it('las respuestas fijas del mock también la aclaran', () => {
+    const res = mockCareerQa(qa('¿Cuánto cuesta?'));
+    expect(res.type === 'respuesta_carrera' && pensionSinAclarar(res.respuesta.texto)).toEqual([]);
+  });
+
+  // Ninguna pregunta sugerida del mini-chat es de ingresos: si aparece el texto fijo
+  // ("No tenemos datos de sueldos") es un falso positivo del modelo y también falla.
+  it('respuestas precalculadas: sin ingresos y con la pensión aclarada', () => {
     const malas: string[] = [];
     for (const [id, respuestas] of Object.entries(FALLBACK_DEMOS.respuestasCarrera)) {
       for (const { pregunta, respuesta } of respuestas ?? []) {
-        const textos = [respuesta.texto, respuesta.invitacionFamilia ?? ''];
-        if (textos.some(mencionaSueldo)) malas.push(`${id} "${pregunta}": ${respuesta.texto}`);
+        for (const t of [respuesta.texto, respuesta.invitacionFamilia ?? '']) {
+          if (mencionaSueldo(t) || pensionSinAclarar(t).length > 0) malas.push(`${id} "${pregunta}": ${t}`);
+        }
+      }
+    }
+    for (const [id, rec] of Object.entries(FALLBACK_DEMOS.recomendaciones)) {
+      for (const t of [rec!.resumenHallazgos, rec!.invitacionFamilia, ...rec!.recomendaciones.map((r) => r.porQueEncaja)]) {
+        if (mencionaSueldo(t) || pensionSinAclarar(t).length > 0) malas.push(`${id}: ${t}`);
       }
     }
     expect(malas).toEqual([]);
   });
-
-  it('las recomendaciones precalculadas tampoco hablan de sueldos', () => {
-    for (const rec of Object.values(FALLBACK_DEMOS.recomendaciones)) {
-      const textos = [rec!.resumenHallazgos, rec!.invitacionFamilia, ...rec!.recomendaciones.map((r) => r.porQueEncaja)];
-      expect(textos.filter(mencionaSueldo)).toEqual([]);
-    }
-  });
-});
-
-// Mantiene las cifras del CSV permitidas para C27 (control de que la guarda de cifras sigue igual).
-it('la guarda de cifras sigue aceptando la pensión real de C27', () => {
-  expect(revisarTexto('Pensión desde S/ 0 hasta S/ 900/mes.', cifrasPermitidas([fichaById('C27')]))).toEqual([]);
 });

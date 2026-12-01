@@ -11,7 +11,7 @@ import { CARRERAS } from '@/data/carreras';
 import { getPerfilById } from '@/data/perfiles';
 import type { PerfilEstudiante } from '@/domain/vocational/types';
 import { contarPreguntas, debePreguntarRestriccion } from './agent-service';
-import { fichaById, fichaBySlug } from './fichas';
+import { describirPension, fichaById, fichaBySlug } from './fichas';
 import { FALLBACK_DEMOS } from './fallback-demos.generated';
 import { MOCK_PREGUNTAS } from './mock-service';
 import {
@@ -29,10 +29,16 @@ import {
 // ⚠️ Provisional hasta que exista src/domain/vocational/scoring.ts (rol Datos y lógica).
 import { scoreCarreras, type CarreraScore, type ScoringSignals } from './scoring-provisional';
 import { interesesEnTexto, preferenciaDesdeTexto, senalesDesdePerfil } from './senales';
-import { esPreguntaDeSueldo, RESPUESTA_SIN_SUELDO, responderSiEsPreguntaDeSueldo } from './sueldos';
+import {
+  esPreguntaDeCosto,
+  esPreguntaDeSueldo,
+  RESPUESTA_SIN_SUELDO,
+  responderSiEsPreguntaDeSueldo,
+  tieneSenalDeDinero,
+} from './sueldos';
 
 const INVITACION_FAMILIA =
-  'Revisen juntos estas tres opciones: comparen duración, pensión y qué harías en un día normal. La decisión es tuya y de tu familia.';
+  'Revisen juntos estas tres opciones: comparen duración, lo que se paga por estudiar (pensión) y qué harías en un día normal. La decisión es tuya y de tu familia.';
 
 const normalizar = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9ñ ]/g, '').trim();
@@ -137,13 +143,16 @@ export function fallbackDiscovery(req: DiscoveryRequest, reason: string): ChatRe
 export function respuestaDeterminista(pregunta: string, ficha: FichaCarrera): RespuestaCarreraPayload {
   // Antes que cualquier otra regla: "¿pagan bien?" no debe caer en la regla de pensión.
   if (esPreguntaDeSueldo(pregunta)) return RESPUESTA_SIN_SUELDO;
+  // Sin modelo no podemos interpretar frases nuevas: si habla de dinero y no del
+  // costo de estudiar ("¿me alcanzará para los gastos de mi casa?"), mejor el texto fijo.
+  if (tieneSenalDeDinero(pregunta) && !esPreguntaDeCosto(pregunta)) return RESPUESTA_SIN_SUELDO;
   const q = normalizar(pregunta);
   const partes: string[] = [];
   if (/dura|anos|tiempo|cuanto demora/.test(q)) {
     partes.push(`${ficha.nombre} es un${ficha.tipo === 'Programa técnico' ? ' programa técnico' : 'a carrera universitaria'} de ${ficha.duracionAnios} años.`);
   }
-  if (/cuest|pension|pag|caro|precio|soles|plata|dinero|beca|publica/.test(q)) {
-    partes.push(`La pensión de referencia es: ${ficha.pensionTexto}.`);
+  if (/cuest|pension|pag|cobr|caro|precio|soles|plata|dinero|beca|publica|matricul/.test(q)) {
+    partes.push(describirPension(ficha));
   }
   if (/requis|ingres|admision|necesit|postul/.test(q)) {
     partes.push(`Para entrar se pide: ${ficha.requisitos.join(', ')}.`);
@@ -154,7 +163,7 @@ export function respuestaDeterminista(pregunta: string, ficha: FichaCarrera): Re
   if (partes.length === 0) {
     partes.push(
       `${ficha.nombre}: ${ficha.tipo.toLowerCase()} de ${ficha.duracionAnios} años.`,
-      `Pensión de referencia: ${ficha.pensionTexto}.`,
+      describirPension(ficha),
       `Salidas laborales: ${ficha.salidasLaborales.join(', ')}.`
     );
   }

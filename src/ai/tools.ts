@@ -12,8 +12,8 @@ import { z } from 'zod';
 import { CARRERAS, getCarreraBySlug } from '@/data/carreras';
 import { CARRERA_SLUGS } from '@/data/carreras.generated';
 import type { PerfilEstudiante, RiasecCode } from '@/domain/vocational/types';
-import { fichaBySlug } from './fichas';
-import { cifrasPermitidas, revisarTexto } from './guards';
+import { etiquetaPension, fichaBySlug } from './fichas';
+import { cifrasPermitidas, revisarTexto, revisarTextoParaEstudiante } from './guards';
 import type { LlmToolDefinition } from './llm';
 import {
   EmitirRecomendacionesSchema,
@@ -27,6 +27,7 @@ import {
 // ⚠️ Provisional hasta que exista src/domain/vocational/scoring.ts (rol Datos y lógica).
 import { scoreCarreras, type CarreraScore, type ScoringSignals } from './scoring-provisional';
 import { INTERESES_CSV } from './senales';
+import { esPreguntaDeCosto, esPreguntaDeSueldo, RESPUESTA_SIN_SUELDO, tieneSenalDeDinero } from './sueldos';
 
 export const TOP_N_CANDIDATAS = 8;
 
@@ -45,6 +46,8 @@ export interface AgentContext {
   /** Fichas CSV que el agente ya leyó en este turno (habilitan sus cifras). */
   fichasConsultadas: Map<string, FichaCarrera>;
   activeCarreraSlug?: string;
+  /** Última pregunta del estudiante (mini-chat). */
+  ultimaPregunta?: string;
 }
 
 export type ToolResult<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -237,7 +240,7 @@ export const puntuarCarreras: AgentTool<{ candidatas: Candidata[]; interesesIgno
         nombre: ficha.nombre,
         tipo: ficha.tipo,
         duracionAnios: ficha.duracionAnios,
-        pension: ficha.pensionTexto,
+        pension: etiquetaPension(ficha),
         puntaje: s.total,
         interesesCoincidentes: s.interesesCoincidentes,
         motivos: s.motivos,
@@ -273,6 +276,7 @@ export const consultarFichaCarrera: AgentTool<Record<string, unknown>> = {
       ok: true,
       value: {
         ...ficha,
+        pensionTexto: etiquetaPension(ficha),
         cursosRelacionados: carrera.cursosRelacionados,
         interesesAfines: carrera.interesesAfines,
         resumenSimple: carrera.resumenSimple,
@@ -333,15 +337,52 @@ export const emitirRecomendaciones: AgentTool<EmitirRecomendacionesOutput> = {
     const problemas: string[] = [];
     const fichasRec = rec.recomendaciones.map((r) => fichaBySlug(r.slug));
     const generales = cifrasPermitidas(fichasRec, ctx.perfil);
-    problemas.push(...revisarTexto(rec.resumenHallazgos, generales).map((p) => `resumenHallazgos: ${p}`));
-    problemas.push(...revisarTexto(rec.invitacionFamilia, generales).map((p) => `invitacionFamilia: ${p}`));
+    problemas.push(...revisarTextoParaEstudiante(rec.resumenHallazgos, generales).map((p) => `resumenHallazgos: ${p}`));
+    problemas.push(...revisarTextoParaEstudiante(rec.invitacionFamilia, generales).map((p) => `invitacionFamilia: ${p}`));
     rec.recomendaciones.forEach((r, i) => {
       const propias = cifrasPermitidas([fichasRec[i]], ctx.perfil);
-      problemas.push(...revisarTexto(r.porQueEncaja, propias).map((p) => `${r.slug}: ${p}`));
+      problemas.push(...revisarTextoParaEstudiante(r.porQueEncaja, propias).map((p) => `${r.slug}: ${p}`));
     });
     if (problemas.length > 0) return { ok: false, error: problemas.join(' ') };
 
     return { ok: true, value: rec };
+  },
+};
+
+// ---------------------------------------------------------------------------
+// responder_sin_datos_de_ingresos (terminal, modo career_qa) — capa 2
+// ---------------------------------------------------------------------------
+
+/**
+ * El MODELO decide que la pregunta es sobre ingresos (aunque la frase no esté
+ * en el detector); el CÓDIGO devuelve el texto fijo. El modelo no redacta nada.
+ */
+export const responderSinDatosDeIngresos: AgentTool<RespuestaCarreraPayload> = {
+  name: 'responder_sin_datos_de_ingresos',
+  terminal: true,
+  definition: def(
+    'responder_sin_datos_de_ingresos',
+    'Úsala SOLO cuando el estudiante pregunte por DINERO que se gana al trabajar: sueldo, cuánto cobra o le pagarán, si es bien pagado, si da plata, si le alcanzará el dinero o si se puede vivir de esto. Worky no tiene datos de sueldos y esta herramienta entrega la respuesta oficial. NO la uses si pregunta cuánto cuesta ESTUDIAR (pensión, matrícula) ni si puede trabajar, dónde trabajar o qué hace: eso se responde con la ficha.',
+    { motivo: { type: 'string', description: 'En pocas palabras, qué preguntó el estudiante.' } },
+    []
+  ),
+  run(_args, ctx) {
+    const pregunta = ctx.ultimaPregunta ?? '';
+    if (esPreguntaDeCosto(pregunta) && !esPreguntaDeSueldo(pregunta)) {
+      return {
+        ok: false,
+        error:
+          'Esta pregunta es sobre lo que se PAGA por estudiar (pensión), no sobre ingresos. Respóndela con responder_estudiante usando la pensión de la ficha.',
+      };
+    }
+    if (!tieneSenalDeDinero(pregunta)) {
+      return {
+        ok: false,
+        error:
+          'La pregunta no habla de dinero ni de ingresos. Respóndela con responder_estudiante usando la ficha (por ejemplo, salidas laborales o duración).',
+      };
+    }
+    return { ok: true, value: RESPUESTA_SIN_SUELDO };
   },
 };
 
@@ -366,8 +407,8 @@ export const responderEstudiante: AgentTool<RespuestaCarreraPayload> = {
     if (!parsed.success) return { ok: false, error: zodErrors(parsed.error) };
     const permitidas = cifrasPermitidas([...ctx.fichasConsultadas.values()], ctx.perfil);
     const problemas = [
-      ...revisarTexto(parsed.data.texto, permitidas),
-      ...(parsed.data.invitacionFamilia ? revisarTexto(parsed.data.invitacionFamilia, permitidas) : []),
+      ...revisarTextoParaEstudiante(parsed.data.texto, permitidas),
+      ...(parsed.data.invitacionFamilia ? revisarTextoParaEstudiante(parsed.data.invitacionFamilia, permitidas) : []),
     ];
     if (problemas.length > 0) return { ok: false, error: problemas.join(' ') };
     return { ok: true, value: parsed.data };
