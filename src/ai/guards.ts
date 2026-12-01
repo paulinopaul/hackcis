@@ -8,6 +8,7 @@
  */
 import type { PerfilEstudiante } from '@/domain/vocational/types';
 import type { FichaCarrera } from './schemas';
+import { mencionaSueldo } from './sueldos';
 
 /** Extrae números de un texto: "S/ 2,200", "2 200", "2.200", "5 años" → [2200, 2200, 2200, 5]. */
 export function numerosEnTexto(texto: string): number[] {
@@ -38,6 +39,11 @@ export function revisarTexto(texto: string, permitidas: Set<number>): string[] {
   if (inventadas.length > 0) {
     problemas.push(
       `Las cifras ${inventadas.join(', ')} no están en las fichas del CSV. Quítalas o cópialas exactas de la ficha.`
+    );
+  }
+  if (mencionaSueldo(texto)) {
+    problemas.push(
+      'El CSV no tiene datos de sueldos: no hables de sueldos ni de cuánto se gana. La pensión es lo que se PAGA por estudiar, no lo que se gana al trabajar.'
     );
   }
   if (/\bdebes (estudiar|elegir|seguir)\b/i.test(texto)) {

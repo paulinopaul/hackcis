@@ -91,9 +91,10 @@ flowchart LR
 
 1. **Las cifras salen solo del CSV.** La respuesta trae `fichas` (duración, pensión, requisitos, salidas) construidas desde el CSV, nunca por el modelo. Si el modelo escribe una cifra en su texto que no está en las fichas que consultó, la herramienta la rechaza y el modelo debe reescribir (`src/ai/guards.ts`).
 2. **Sin porcentajes ni órdenes** ("debes estudiar…").
-3. **Slugs validados**: no puede recomendar carreras que no existen ni repetirlas.
-4. **El servidor controla las fases**: al inicio solo puede preguntar; tras 6 preguntas (o "ver resultado directo") solo puede recomendar.
-5. **Validación final**: ninguna respuesta sale de `/api/chat` sin cumplir `ChatResponseSchema`.
+3. **Sueldos: no tenemos ese dato** (`src/ai/sueldos.ts`). Si el estudiante pregunta cuánto se gana ("¿pagan bien?", "¿cuál es el sueldo?"…), el mini-chat responde un texto fijo sin llamar al modelo, en todos los modos. Y si el modelo menciona sueldos o relaciona "ganar" con una cifra (por ejemplo, confundir la pensión con el sueldo), su texto se rechaza.
+4. **Slugs validados**: no puede recomendar carreras que no existen ni repetirlas.
+5. **El servidor controla las fases**: al inicio solo puede preguntar; tras 6 preguntas (o "ver resultado directo") solo puede recomendar.
+6. **Validación final**: ninguna respuesta sale de `/api/chat` sin cumplir `ChatResponseSchema`.
 
 Límite conocido: un modelo de 4B a veces agrega frases generales que no están en la ficha. El prompt le exige decir "la ficha no lo indica" y el guarda bloquea cifras inventadas, pero no puede verificar afirmaciones cualitativas.
 

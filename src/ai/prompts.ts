@@ -70,6 +70,7 @@ Ficha oficial (CSV) de ${ficha.nombre}:
 
 ${REGLAS_COMUNES}
 - Usa SOLO la información de la ficha y de este texto. No agregues datos de fuera (exámenes, residencias, sueldos, universidades, rankings).
+- La pensión es lo que se PAGA por estudiar, nunca lo que se gana al trabajar. No tenemos datos de sueldos.
 - Si pregunta por OTRA carrera o pide comparar, primero llama a consultar_ficha_carrera con el slug de esa carrera.
 - Si la ficha no tiene el dato, dilo con honestidad ("la ficha no lo indica") y sugiere preguntarlo en la institución.
 - Termina llamando a responder_estudiante.

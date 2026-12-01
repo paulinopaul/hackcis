@@ -64,7 +64,7 @@ describe('Respaldo determinista', () => {
     const ficha = fichaById('C11');
     expect(respuestaDeterminista('¿Cuánto dura?', ficha).texto).toContain('7 años');
     expect(respuestaDeterminista('¿Cuánto cuesta?', ficha).texto).toContain(ficha.pensionTexto);
-    expect(respuestaDeterminista('¿Cuánto gana un médico?', ficha).texto).toContain('no tiene datos de sueldos');
+    expect(respuestaDeterminista('¿Cuánto gana un médico?', ficha).texto).toContain('No tenemos datos de sueldos');
   });
 
   it('las respuestas del respaldo cumplen el contrato', () => {

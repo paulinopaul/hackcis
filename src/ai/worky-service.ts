@@ -12,6 +12,7 @@ import { fallbackCareerQa, fallbackDiscovery } from './fallback-service';
 import { createOllamaClient, ollamaConfigFromEnv, type LlmClient } from './llm';
 import { mockCareerQa, mockDiscovery } from './mock-service';
 import type { ChatRequest, ChatResponse } from './schemas';
+import { responderSiEsPreguntaDeSueldo } from './sueldos';
 
 export type AiProvider = 'ollama' | 'fallback' | 'mock';
 
@@ -77,6 +78,12 @@ export async function handleChat(
   deps: { llm?: LlmClient; provider?: AiProvider; timeoutMs?: number } = {}
 ): Promise<ChatResponse> {
   const provider = deps.provider ?? getProvider();
+
+  // Preguntas de sueldo: respuesta fija en TODOS los modos (el CSV no tiene sueldos).
+  if (request.mode === 'career_qa') {
+    const fija = responderSiEsPreguntaDeSueldo(request);
+    if (fija) return fija;
+  }
 
   if (provider === 'mock') {
     return request.mode === 'discovery' ? mockDiscovery(request) : mockCareerQa(request);

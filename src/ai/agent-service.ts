@@ -12,6 +12,7 @@ import { getPerfilById } from '@/data/perfiles';
 import { AgentError, runAgent } from './agent';
 import { fichaById, fichaBySlug } from './fichas';
 import type { LlmClient } from './llm';
+import { responderSiEsPreguntaDeSueldo } from './sueldos';
 import { promptCareerQa, promptDiscovery, type FaseDiscovery } from './prompts';
 import {
   AVISO_ORIENTACION,
@@ -135,6 +136,9 @@ export async function agentCareerQa(
   llm: LlmClient,
   signal?: AbortSignal
 ): Promise<ChatResponse> {
+  const sueldo = responderSiEsPreguntaDeSueldo(req);
+  if (sueldo) return sueldo; // no se consulta al modelo
+
   const ficha = fichaById(req.activeCarreraId);
   const carrera = CARRERAS_BY_ID[req.activeCarreraId];
   const perfil = req.activeProfileId ? getPerfilById(req.activeProfileId) : undefined;

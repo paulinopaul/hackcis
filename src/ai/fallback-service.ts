@@ -29,6 +29,7 @@ import {
 // ⚠️ Provisional hasta que exista src/domain/vocational/scoring.ts (rol Datos y lógica).
 import { scoreCarreras, type CarreraScore, type ScoringSignals } from './scoring-provisional';
 import { interesesEnTexto, preferenciaDesdeTexto, senalesDesdePerfil } from './senales';
+import { esPreguntaDeSueldo, RESPUESTA_SIN_SUELDO, responderSiEsPreguntaDeSueldo } from './sueldos';
 
 const INVITACION_FAMILIA =
   'Revisen juntos estas tres opciones: comparen duración, pensión y qué harías en un día normal. La decisión es tuya y de tu familia.';
@@ -134,6 +135,8 @@ export function fallbackDiscovery(req: DiscoveryRequest, reason: string): ChatRe
 }
 
 export function respuestaDeterminista(pregunta: string, ficha: FichaCarrera): RespuestaCarreraPayload {
+  // Antes que cualquier otra regla: "¿pagan bien?" no debe caer en la regla de pensión.
+  if (esPreguntaDeSueldo(pregunta)) return RESPUESTA_SIN_SUELDO;
   const q = normalizar(pregunta);
   const partes: string[] = [];
   if (/dura|anos|tiempo|cuanto demora/.test(q)) {
@@ -147,9 +150,6 @@ export function respuestaDeterminista(pregunta: string, ficha: FichaCarrera): Re
   }
   if (/trabaj|empleo|salida|donde|chamba/.test(q)) {
     partes.push(`Puedes trabajar en: ${ficha.salidasLaborales.join(', ')}.`);
-  }
-  if (/sueldo|gana|salario/.test(q)) {
-    partes.push('La ficha no tiene datos de sueldos; pregúntalo en la institución o a alguien que ya trabaje en eso.');
   }
   if (partes.length === 0) {
     partes.push(
@@ -165,6 +165,8 @@ export function respuestaDeterminista(pregunta: string, ficha: FichaCarrera): Re
 }
 
 export function fallbackCareerQa(req: CareerQaRequest, reason: string): ChatResponse {
+  const sueldo = responderSiEsPreguntaDeSueldo(req);
+  if (sueldo) return sueldo;
   const ficha = fichaById(req.activeCarreraId);
   const ultima = [...req.messages].reverse().find((m) => m.role === 'user')?.content ?? '';
   const precalculada = FALLBACK_DEMOS.respuestasCarrera[req.activeCarreraId]?.find(

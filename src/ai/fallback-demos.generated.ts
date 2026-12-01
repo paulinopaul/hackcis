@@ -3,216 +3,216 @@
 import type { FallbackDemos } from './fallback-types';
 
 export const FALLBACK_DEMOS: FallbackDemos = {
-  "generadoEn": "2026-12-01T06:36:04.979Z",
+  "generadoEn": "2026-12-01T07:15:23.382Z",
   "modelo": "qwen3.5:4b",
   "recomendaciones": {
     "P01": {
-      "resumenHallazgos": "Te gusta tecnología, programar y circuitos. Tienes lógica y paciencia. Buscas algo corto para trabajar pronto y con opción pública o beca por el costo.",
-      "invitacionFamilia": "Mirad juntos las opciones técnicas de 3 años que tienen beca o opción pública. ¿Qué les parece a tu familia?",
+      "resumenHallazgos": "Te gusta programar y crear aplicaciones. Tienes buena lógica y paciencia. Quieres algo corto para trabajar pronto.",
+      "invitacionFamilia": "Conversen sobre qué les parece de cada opción y si hay alguna que los motive más.",
       "recomendaciones": [
-        {
-          "slug": "redes-y-computacion-en-la-nube",
-          "etiquetaAfinidad": "Buen equilibrio práctico",
-          "porQueEncaja": "Te gusta la tecnología y hay beca. Es un programa técnico de 3 años."
-        },
         {
           "slug": "desarrollo-de-software",
           "etiquetaAfinidad": "Afinidad muy alta",
-          "porQueEncaja": "Tu interés en programar coincide con esta carrera técnica de 3 años que tiene beca."
+          "porQueEncaja": "Te gusta programar y crear aplicaciones, y es un programa técnico de 3 años."
         },
         {
           "slug": "ingenieria-de-sistemas",
+          "etiquetaAfinidad": "Buen equilibrio práctico",
+          "porQueEncaja": "Coincide con tu interés en tecnología y tiene opción pública o beca."
+        },
+        {
+          "slug": "redes-y-computacion-en-la-nube",
           "etiquetaAfinidad": "Alternativa a explorar",
-          "porQueEncaja": "Te gusta la tecnología y es una carrera universitaria de 5 años con opción pública."
+          "porQueEncaja": "Te gusta la tecnología y es un programa técnico de 3 años."
         }
       ]
     },
     "P02": {
-      "resumenHallazgos": "Te gustan la salud, ayudar a personas y el deporte. Tienes empatía y constancia como fortalezas.",
-      "invitacionFamilia": "Conversen en casa sobre qué carrera les parece más acorde con sus gustos y su tiempo.",
+      "resumenHallazgos": "Te gusta la salud y ayudar a personas. Tienes empatía y constancia. Tu familia tiene S/ 1500/mes.",
+      "invitacionFamilia": "Vamos a conversar sobre qué carrera te apasiona más y cuánto tiempo estás dispuesto a estudiar.",
       "recomendaciones": [
         {
           "slug": "enfermeria",
           "etiquetaAfinidad": "Afinidad muy alta",
-          "porQueEncaja": "Te gusta la salud y ayudar a personas, y es una carrera de 5 años."
+          "porQueEncaja": "Te gusta la salud y ayudar a personas, y es una carrera universitaria de 5 años con opción pública."
         },
         {
           "slug": "nutricion-y-dietetica",
           "etiquetaAfinidad": "Buen equilibrio práctico",
-          "porQueEncaja": "Coincide con tu interés en salud y deporte, y dura 5 años."
+          "porQueEncaja": "Coincide con tus gustos en salud y deporte, y también puedes estudiar la opción pública."
         },
         {
           "slug": "enfermeria-tecnica",
           "etiquetaAfinidad": "Alternativa a explorar",
-          "porQueEncaja": "Es un programa técnico de 3 años que también se alinea con tus gustos por la salud."
+          "porQueEncaja": "Es un programa técnico de 3 años que coincide con tus intereses en salud y ayudar a personas."
         }
       ]
     },
     "P03": {
-      "resumenHallazgos": "Te gusta dibujar y diseñar; te comunicas bien en redes sociales. Tu familia podría pensar que el arte no da trabajo, pero hay caminos con salida laboral clara.",
-      "invitacionFamilia": "Conversen en casa sobre qué les parece de cada opción y cómo se sienten frente a la idea de estudiar algo creativo.",
+      "resumenHallazgos": "Te gusta dibujar, diseño y redes sociales. Tienes mucha creatividad y comunicación visual.",
+      "invitacionFamilia": "Conversen en casa sobre qué caminos les parecen más viables para su futuro laboral.",
       "recomendaciones": [
         {
           "slug": "marketing-digital-y-publicidad",
           "etiquetaAfinidad": "Buen equilibrio práctico",
-          "porQueEncaja": "Te gusta redes sociales y creatividad; es un programa técnico de 3 años con salida laboral clara."
+          "porQueEncaja": "Te gusta redes sociales y creatividad, y este programa técnico de 3 años tiene salida laboral rápida."
         },
         {
           "slug": "diseno-grafico",
           "etiquetaAfinidad": "Afinidad muy alta",
-          "porQueEncaja": "Tu interés en diseño y creatividad coincide mucho con esta carrera universitaria de 5 años."
+          "porQueEncaja": "Tu interés en diseño y creatividad es el corazón de esta carrera universitaria de 5 años."
         },
         {
           "slug": "ciencias-de-la-comunicacion",
           "etiquetaAfinidad": "Alternativa a explorar",
-          "porQueEncaja": "Te gusta comunicar ideas; hay opción pública o beca que podría aliviar la presión económica."
+          "porQueEncaja": "Te ayuda a desarrollar tu comunicación visual y creativa, con opciones públicas o beca."
         }
       ]
     },
     "P04": {
-      "resumenHallazgos": "Te gusta idiomas, viajar y atender personas. Tu familia tiene un presupuesto mensual de S/ 500 y prefieres estudiar cerca de casa.",
-      "invitacionFamilia": "Conversen en casa sobre qué opción les parece más cercana a sus gustos y su situación económica actual.",
+      "resumenHallazgos": "Te gusta idiomas, viajar y atender personas. Tu inglés es muy bueno. Buscas algo cercano a casa y sin mucha presión económica.",
+      "invitacionFamilia": "Hablen en familia sobre qué opción les parece más cercana a sus sueños y al presupuesto actual.",
       "recomendaciones": [
         {
           "slug": "turismo-y-hoteleria",
           "etiquetaAfinidad": "Afinidad muy alta",
-          "porQueEncaja": "Te apasionan idiomas, viajar y atender personas, y este programa técnico tiene opción pública o beca."
+          "porQueEncaja": "Te apasiona viajar, atender personas y usar idiomas; además hay opción pública o beca."
         },
         {
           "slug": "negocios-internacionales",
           "etiquetaAfinidad": "Buen equilibrio práctico",
-          "porQueEncaja": "Tu interés en idiomas y viajar se alinea con esta carrera, aunque la pensión supera tu presupuesto mensual."
+          "porQueEncaja": "Tu interés en idiomas y viajar se combina con gestionar negocios internacionales."
         },
         {
           "slug": "trabajo-social",
           "etiquetaAfinidad": "Alternativa a explorar",
-          "porQueEncaja": "Si te interesa atender personas, esta carrera tiene opción pública o beca que podría ajustarse a tu situación."
+          "porQueEncaja": "Es una carrera universitaria de 5 años que tiene opción pública o beca, aunque no coincide directamente con tus intereses principales."
         }
       ]
     },
     "P05": {
       "resumenHallazgos": "Te gusta negocios, emprender y liderar. Tienes buena organización e iniciativa. Tu familia tiene S/ 1200 al mes.",
-      "invitacionFamilia": "Conversen sobre qué carrera les parece más cercana a sus sueños y cómo se vería su vida laboral en 5 años.",
+      "invitacionFamilia": "Comentan juntos qué les llama más la atención: el camino técnico o universitario?",
       "recomendaciones": [
-        {
-          "slug": "administracion",
-          "etiquetaAfinidad": "Afinidad muy alta",
-          "porQueEncaja": "Te apasiona liderar y gestionar negocios, y la carrera te da herramientas para emprender con más seguridad."
-        },
         {
           "slug": "administracion-de-empresas-tecnica",
           "etiquetaAfinidad": "Buen equilibrio práctico",
-          "porQueEncaja": "Tu interés en emprender se ve apoyado por un programa técnico de 3 años que puedes estudiar y trabajar al mismo tiempo."
+          "porQueEncaja": "Te apasionan los negocios y emprender. Es un programa técnico de 3 años que te permite trabajar mientras estudias."
         },
         {
-          "slug": "marketing",
+          "slug": "administracion",
+          "etiquetaAfinidad": "Afinidad muy alta",
+          "porQueEncaja": "Tu interés en liderar y gestionar negocios se alinea con esta carrera universitaria de 5 años."
+        },
+        {
+          "slug": "gastronomia",
           "etiquetaAfinidad": "Alternativa a explorar",
-          "porQueEncaja": "Te gusta los negocios, y el marketing te ayuda a entender cómo vender ideas y productos en el mundo real."
+          "porQueEncaja": "Te gusta emprender. Es un programa técnico de 3 años que puedes hacer mientras trabajas."
         }
       ]
     },
     "P06": {
-      "resumenHallazgos": "Te gusta máquinas, reparar equipos y autos. Tienes buen trabajo manual y resuelves problemas bien.",
-      "invitacionFamilia": "Conversen en casa sobre qué camino les parece más acorde a sus gustos y su presupuesto.",
+      "resumenHallazgos": "Te gusta máquinas, reparar equipos y autos. Tienes fortalezas en trabajo manual y resolver problemas. Tu familia tiene presupuesto de S/ 400/mes. Prefieres programas técnicos.",
+      "invitacionFamilia": "Conversen sobre qué les llama la atención: trabajar con máquinas, reparar equipos o entender cómo funcionan los autos.",
       "recomendaciones": [
         {
           "slug": "mecatronica-automotriz",
           "etiquetaAfinidad": "Afinidad muy alta",
-          "porQueEncaja": "Te gusta reparar equipos y autos, y este programa técnico de 3 años coincide con esos intereses."
+          "porQueEncaja": "Te gusta reparar equipos y trabajar con máquinas, algo central en esta carrera."
         },
         {
           "slug": "electronica-y-automatizacion-industrial",
           "etiquetaAfinidad": "Buen equilibrio práctico",
-          "porQueEncaja": "Te gustan las máquinas y la automatización, y este programa técnico te da una base sólida para ese mundo."
+          "porQueEncaja": "Tu interés por las máquinas se conecta con entender cómo funcionan los sistemas industriales."
         },
         {
-          "slug": "ingenieria-mecanica",
+          "slug": "soporte-de-tecnologias-de-la-informacion",
           "etiquetaAfinidad": "Alternativa a explorar",
-          "porQueEncaja": "Si quieres profundizar más en lo de las máquinas con una carrera universitaria de 5 años, esta opción también te puede gustar."
+          "porQueEncaja": "También te gusta reparar equipos, y aquí aprenderás sobre tecnología y mantenimiento."
         }
       ]
     },
     "P07": {
-      "resumenHallazgos": "Te gusta medio ambiente, naturaleza e investigar. Quieres estudiar en universidad pública o con beca.",
-      "invitacionFamilia": "Comentan juntos qué carreras les parecen y si hay alguna que se vea bien para ti.",
+      "resumenHallazgos": "Te gusta medio ambiente, naturaleza e investigar. Buscas universidad pública o beca.",
+      "invitacionFamilia": "¿Qué carreras de la lista te llaman más la atención y cómo las veis en casa?",
       "recomendaciones": [
         {
           "slug": "ingenieria-ambiental",
           "etiquetaAfinidad": "Afinidad muy alta",
-          "porQueEncaja": "Te gusta medio ambiente, naturaleza e investigar, y la carrera tiene opción pública o beca."
+          "porQueEncaja": "Te apasiona el medio ambiente y la investigación, y esta carrera te da herramientas para proteger la naturaleza."
         },
         {
           "slug": "medicina-humana",
           "etiquetaAfinidad": "Buen equilibrio práctico",
-          "porQueEncaja": "Coincide con tu interés de investigar y tienes opción pública o beca."
+          "porQueEncaja": "Tu interés en investigar se conecta con entender cómo funciona el cuerpo humano."
         },
         {
-          "slug": "ciencia-de-datos",
+          "slug": "ingenieria-de-minas",
           "etiquetaAfinidad": "Alternativa a explorar",
-          "porQueEncaja": "Te gusta investigar y la carrera tiene opción pública o beca."
+          "porQueEncaja": "Te gusta la naturaleza y esta carrera te ayuda a trabajar en proyectos de recursos naturales."
         }
       ]
     },
     "P08": {
-      "resumenHallazgos": "Te gusta debatir y leer sobre temas sociales. Tu familia te presiona por medicina, pero tus intereses apuntan a otras áreas.",
-      "invitacionFamilia": "Conversen en casa: ¿qué tan importante es para ti seguir tus propios gustos?",
+      "resumenHallazgos": "Te gusta debatir y leer; te interesa la sociedad. Tu familia quiere que estudies medicina, pero prefieres seguir tus gustos.",
+      "invitacionFamilia": "Conversen en casa sobre qué les apasiona más: ayudar a otros o entender cómo funciona el mundo.",
       "recomendaciones": [
         {
           "slug": "derecho",
           "etiquetaAfinidad": "Afinidad muy alta",
-          "porQueEncaja": "Te apasiona debatir y leer sobre temas sociales, lo que encaja perfectamente con esta carrera."
+          "porQueEncaja": "Te gusta debatir y leer; la carrera se basa en argumentar y analizar temas sociales."
         },
         {
           "slug": "economia",
           "etiquetaAfinidad": "Buen equilibrio práctico",
-          "porQueEncaja": "Tu interés por la sociedad se conecta con entender cómo funcionan las cosas en el mundo."
+          "porQueEncaja": "Tu interés por la sociedad te lleva a entender cómo funcionan las cosas en el mundo."
         },
         {
           "slug": "trabajo-social",
           "etiquetaAfinidad": "Alternativa a explorar",
-          "porQueEncaja": "Permite trabajar directamente con personas y comunidades, sin necesidad de matemáticas complejas."
+          "porQueEncaja": "Permite ayudar a personas y trabajar en comunidades, sin presiones de otros campos."
         }
       ]
     },
     "P09": {
       "resumenHallazgos": "Te gusta números, orden y analizar. Tienes buena nota en matemática y ciencias. Tu familia tiene presupuesto de S/ 300/mes y buscas opción pública o beca.",
-      "invitacionFamilia": "Conversen sobre qué les llama más la atención: el detalle numérico, la organización o el análisis. ¿Prefieren una carrera de 5 años o un técnico de 3?",
+      "invitacionFamilia": "Conversen sobre qué les parece estudiar contabilidad o economía, y si prefieren una carrera más larga o un programa técnico.",
       "recomendaciones": [
         {
           "slug": "contabilidad",
           "etiquetaAfinidad": "Afinidad muy alta",
-          "porQueEncaja": "Te gusta orden y números, y la contabilidad es una carrera clásica donde esos talentos brillan. Además, tiene opción pública o beca."
-        },
-        {
-          "slug": "contabilidad-tecnica",
-          "etiquetaAfinidad": "Buen equilibrio práctico",
-          "porQueEncaja": "Es más corto (3 años) y también se basa en números y orden. Con opción pública o beca, es una alternativa rápida y práctica."
+          "porQueEncaja": "Te gusta el orden y los números, y la contabilidad es una carrera que usa esos intereses."
         },
         {
           "slug": "economia",
+          "etiquetaAfinidad": "Buen equilibrio práctico",
+          "porQueEncaja": "Tu interés en analizar se conecta con estudiar economía, donde se analizan datos y tendencias."
+        },
+        {
+          "slug": "contabilidad-tecnica",
           "etiquetaAfinidad": "Alternativa a explorar",
-          "porQueEncaja": "Tu interés por analizar te lleva aquí. Es una carrera universitaria de 5 años con opción pública o beca."
+          "porQueEncaja": "Es un programa técnico de 3 años que también usa números y orden, pero es más corto."
         }
       ]
     },
     "P10": {
-      "resumenHallazgos": "Te gusta la música, los videos y varias cosas. Tienes mucha creatividad y curiosidad.",
-      "invitacionFamilia": "Conversen en casa sobre qué les llama más la atención: una carrera universitaria o un programa técnico?",
+      "resumenHallazgos": "Te gusta la música, los videos y contar historias. Tienes mucha creatividad y curiosidad.",
+      "invitacionFamilia": "Conversen en casa sobre qué les llama más la atención: una carrera de 5 años o un programa técnico de 3 años?",
       "recomendaciones": [
+        {
+          "slug": "ciencias-de-la-comunicacion",
+          "etiquetaAfinidad": "Afinidad muy alta",
+          "porQueEncaja": "Te gusta contar historias y tienes mucha creatividad, lo que encaja con esta carrera."
+        },
         {
           "slug": "marketing-digital-y-publicidad",
           "etiquetaAfinidad": "Buen equilibrio práctico",
-          "porQueEncaja": "Te gusta la creatividad y el mundo de los videos. Es un programa técnico de 3 años."
+          "porQueEncaja": "Tu interés por la música y los videos se conecta con este programa técnico de 3 años."
         },
         {
-          "slug": "gastronomia",
+          "slug": "diseno-grafico",
           "etiquetaAfinidad": "Alternativa a explorar",
-          "porQueEncaja": "Te gusta la creatividad y varias cosas. Hay opción pública o beca."
-        },
-        {
-          "slug": "desarrollo-de-software",
-          "etiquetaAfinidad": "Buen equilibrio práctico",
-          "porQueEncaja": "Te gusta crear aplicaciones. Es un programa técnico de 3 años con opciones públicas."
+          "porQueEncaja": "Tu creatividad te ayuda mucho en esta carrera universitaria de 5 años."
         }
       ]
     }
@@ -222,14 +222,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Cuál es la diferencia con Ingeniería de Software?",
         "respuesta": {
-          "texto": "Ingeniería de Sistemas diseña todo el sistema tecnológico de una empresa, mientras que Ingeniería de Software se enfoca en construir aplicaciones web y móviles. Ambas son carreras de 5 años con salidas laborales similares."
+          "texto": "La diferencia principal es el enfoque: Ingeniería de Sistemas diseña todo el sistema tecnológico de una empresa, mientras que Ingeniería de Software se centra en construir aplicaciones web y móviles. Ambas duran 5 años y requieren secundaria completa. La pensión varía entre S/ 900 y S/ 2,500/mes para la de software, y hasta S/ 2,200/mes para la de sistemas.",
+          "invitacionFamilia": "¿Qué te parece si tu familia compara ambos perfiles con tus intereses?"
         }
       },
       {
         "pregunta": "¿Necesito ser un genio en matemática para empezar?",
         "respuesta": {
-          "texto": "No, no necesitas ser un genio. La ficha dice que solo se requiere secundaria completa y pasar el examen de admisión. Te ayudarán con matemáticas e inglés en el colegio.",
-          "invitacionFamilia": "¿Qué tal si hablamos en familia sobre qué tan cómodo te sientes con las matemáticas?"
+          "texto": "No, solo necesitas secundaria completa y pasar el examen de admisión. La carrera dura 5 años y la pensión va desde 0 hasta 2.200 soles al mes. Te sugiero revisar los cursos del colegio como matemática e inglés para ver si te gustan.",
+          "invitacionFamilia": "¿Qué opinan tus papás sobre esto?"
         }
       }
     ],
@@ -237,14 +238,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Qué tanto se programa en Ciencia de Datos?",
         "respuesta": {
-          "texto": "En Ciencia de Datos usas programación para limpiar, analizar y visualizar millones de datos. La ficha menciona que un día en la vida implica crear gráficos y modelos con código."
+          "texto": "La ficha no menciona cuánto se programa en Ciencia de Datos, solo que usas programación para analizar información. Te sugiero preguntar a los profesores si hay asignaturas específicas de programación o cuántas horas dedican.",
+          "invitacionFamilia": "¿Tu familia tiene alguna idea sobre qué materias les gustaría ver más tiempo?"
         }
       },
       {
         "pregunta": "¿En qué sectores se trabaja además de tecnología?",
         "respuesta": {
-          "texto": "La ficha menciona salidas laborales como análisis de datos, ciencia de datos y análisis de negocios. El resumen dice que tomas decisiones en salud, negocios o ciudades. ¿Tú te imaginas cómo se aplicaría eso en tu comunidad?",
-          "invitacionFamilia": "¿Qué tal si la familia piensa juntos en algún sector que les interese?"
+          "texto": "La ficha menciona salidas laborales como análisis de datos, ciencia de datos y análisis de negocios. También puedes trabajar en salud o ciudades para tomar mejores decisiones con los datos.",
+          "invitacionFamilia": "¿Qué te parece si hablamos de eso con tu familia?"
         }
       }
     ],
@@ -252,15 +254,14 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Por qué aquí la pensión mínima empieza en S/ 900?",
         "respuesta": {
-          "texto": "La pensión de referencia para ingeniería de software es entre S/ 900 y S/ 2.500 al mes, según la ficha oficial. Ese rango mínimo se basa en el promedio de salarios iniciales del sector tecnológico en Perú.",
-          "invitacionFamilia": "¿Qué opinan ustedes sobre esa cifra inicial para empezar a trabajar?"
+          "texto": "La pensión de S/ 900 es el mínimo que se paga por estudiar Ingeniería de Software durante 5 años. Es un costo mensual que cubre los cursos y materiales necesarios para construir aplicaciones web o móviles."
         }
       },
       {
         "pregunta": "¿Qué ventaja tiene frente a Desarrollo de Software técnico?",
         "respuesta": {
-          "texto": "La carrera de Ingeniería de Software es más larga (5 años) pero suele tener una pensión mayor, entre S/ 900 y S/ 2.500 al mes. El Desarrollo de Software técnico es más corto (3 años) y enfocado directamente en programar desde el primer año.",
-          "invitacionFamilia": "¿Qué tan importante es para tu familia que empieces a trabajar antes o que tengas una pensión mayor?"
+          "texto": "La carrera de Ingeniería de Software es universitaria (5 años) y te forma más a fondo en arquitectura y diseño. El Desarrollo de Software es un programa técnico de 3 años, enfocado directo a programar desde el primer día. La diferencia principal es la duración y la profundidad en temas como arquitectura de software.",
+          "invitacionFamilia": "¿Qué te parece si hablamos con tus padres sobre cuál opción se ajusta más a tu ritmo de aprendizaje?"
         }
       }
     ],
@@ -268,15 +269,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Se necesita saber programar antes de ingresar?",
         "respuesta": {
-          "texto": "La ficha no menciona que se requiera saber programar para ingresar, solo secundaria completa y examen de admisión. Los cursos del colegio relacionados son matemática e inglés. Si te interesan la tecnología y la seguridad digital, podrías preguntar en el colegio si hay talleres o clases de programación que te ayuden a prepararte mejor.",
-          "invitacionFamilia": "¿Tu familia tiene algún contacto con alguien que trabaje en ciberseguridad o informática?"
+          "texto": "La ficha no indica que se requiera saber programar antes de ingresar. Solo necesitas secundaria completa y pasar un examen de admisión. Los cursos del colegio relacionados son matemática e inglés.",
+          "invitacionFamilia": "¿Qué tal si le cuentas a tus padres que la carrera es para proteger redes y datos, no solo para programar?"
         }
       },
       {
         "pregunta": "¿Hay campo laboral en Perú para Ciberseguridad?",
         "respuesta": {
-          "texto": "Sí, las salidas laborales incluyen análisis de seguridad, auditoría de sistemas y respuesta a incidentes. La pensión puede llegar hasta S/ 2,400 al mes. Tu familia podría interesarse en cómo proteges redes y datos frente a ataques digitales.",
-          "invitacionFamilia": "¿Qué opinan sobre la idea de trabajar asegurando que la información personal esté protegida?"
+          "texto": "Sí, las salidas laborales son como analista de seguridad, auditor de sistemas o responsable de respuesta a incidentes. La carrera dura 5 años y la pensión es entre S/ 900 y S/ 2,400 al mes.",
+          "invitacionFamilia": "¿Qué te parece si tu familia habla sobre cómo se protegen los datos en casa?"
         }
       }
     ],
@@ -284,15 +285,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Qué diferencia hay con Electrónica Industrial técnica?",
         "respuesta": {
-          "texto": "La Ingeniería Electrónica es universitaria (5 años) y te da pensión hasta S/ 2,200/mes. La opción técnica es más corta (3 años) y la pensión llega hasta S/ 1,000/mes. Ambas salen en automatización e instrumentación, pero la universitaria profundiza más en robótica y telecomunicaciones.",
-          "invitacionFamilia": "¿Qué te parece si los dos caminos se comparan con lo que tu familia valora?"
+          "texto": "La Ingeniería Electrónica es universitaria (5 años) y la Técnica es de 3 años. La carrera técnica se enfoca más en instalar, programar y mantener máquinas en fábricas, mientras que la ingeniería diseña placas electrónicas y sistemas robóticos más complejos. Ambas tienen cursos como matemática y ciencia y tecnología.",
+          "invitacionFamilia": "¿Qué te parece si tu familia compara los planes de estudio para ver cuál se ajusta más a sus intereses?"
         }
       },
       {
         "pregunta": "¿Qué tan práctica es la carrera durante los estudios?",
         "respuesta": {
-          "texto": "La carrera dura 5 años y te enseña a diseñar placas, sensores y sistemas robóticos reales. Un día típico lo pasas probando circuitos con microcontroladores o diagnosticando equipos de telecomunicaciones. La ficha no detalla porcentajes de práctica en el aula.",
-          "invitacionFamilia": "¿Qué te parece si hablamos en familia sobre cómo se vive esa experiencia práctica?"
+          "texto": "La carrera dura 5 años y te enseña a diseñar placas, sensores y sistemas robóticos reales. Un día en la vida incluye probar circuitos con microcontroladores o diagnosticar fallos eléctricos. La ficha no detalla el porcentaje de práctica versus teoría.",
+          "invitacionFamilia": "¿Qué te parece si preguntan a un profesor de tu colegio sobre cómo se divide la práctica en los cursos?"
         }
       }
     ],
@@ -300,15 +301,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Es más de oficina o de planta?",
         "respuesta": {
-          "texto": "La carrera es universitaria y dura 5 años. Los trabajos son en plantas, fábricas o empresas de servicios para mejorar procesos, logística y producción. La pensión va desde S/ 0 hasta S/ 2,300 al mes.",
-          "invitacionFamilia": "¿Qué opinan ustedes sobre trabajar más en planta que en oficina?"
+          "texto": "La carrera es universitaria y dura 5 años. Se estudia en el colegio, pero los trabajos son muy variados: puedes estar en oficinas analizando datos, pero también en plantas midiendo tiempos o coordinando logística con operarios. La ficha no dice si es solo de oficina ni solo de planta.",
+          "invitacionFamilia": "¿Qué les parece a ustedes que se estudie tanto en el colegio como trabajando en diferentes entornos?"
         }
       },
       {
         "pregunta": "¿En qué se diferencia de Administración?",
         "respuesta": {
           "texto": "Ambas carreras son de 5 años y requieren secundaria completa. La diferencia es que en Ingeniería Industrial te enfocas en optimizar procesos, logística y producción para ahorrar tiempo y costos. En Administración, el foco está más en dirigir equipos, gestionar finanzas y ventas para hacer crecer empresas o proyectos.",
-          "invitacionFamilia": "¿Qué les parece a tu familia que uno de los dos se centre más en la eficiencia operativa y el otro en la gestión estratégica?"
+          "invitacionFamilia": "¿Qué te parece si los dos temas se comparan con ejemplos de tu entorno?"
         }
       }
     ],
@@ -316,14 +317,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿En qué se diferencia de Arquitectura?",
         "respuesta": {
-          "texto": "Ambas carreras son de 5 años y te permiten trabajar en construcción, pero la Ingeniería Civil se enfoca más en calcular estructuras, suelos y gestionar obras reales. La Arquitectura diseña espacios habitables pensando en luz, estética y maquetas."
+          "texto": "Ingeniería Civil se enfoca más en calcular, diseñar y supervisar obras como edificios y puentes, mientras que Arquitectura diseña espacios pensando en luz, estética y comodidad. Ambas duran 5 años y tienen pensión desde S/ 0 hasta S/ 2,400 o S/ 2,700 según la opción.",
+          "invitacionFamilia": "¿Qué te parece si tu familia compara los temas clave de cada carrera?"
         }
       },
       {
         "pregunta": "¿Hay mucho trabajo de campo fuera de oficina?",
         "respuesta": {
-          "texto": "Sí, en Ingeniería Civil hay mucha visita a obras reales para verificar avances y seguridad. Un día típico incluye revisar planos, visitar la construcción con casco y controlar los cronogramas del proyecto. La ficha indica que las salidas laborales son Obras, Proyectos y Supervisión.",
-          "invitacionFamilia": "¿Qué te parece si tu familia cuenta cómo les imagina esas visitas a obra?"
+          "texto": "Sí, en Ingeniería Civil hay mucha parte de trabajo fuera de oficina: visitas a obras para verificar avances y seguridad, control de cronogramas en terreno y supervisión de mezclas de materiales. La ficha indica que las salidas laborales son Obras, Proyectos y Supervisión.",
+          "invitacionFamilia": "¿Te gustaría ver cómo sería un día típico revisando planos y calculando resistencias para edificios seguros?"
         }
       }
     ],
@@ -331,15 +333,14 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Qué diferencia tiene con Mecatrónica Automotriz?",
         "respuesta": {
-          "texto": "La Mecatrónica es un programa técnico de 3 años, enfocado en diagnosticar y reparar vehículos. La Ingeniería Mecánica es universitaria (5 años) y te forma para diseñar, mantener y mejorar máquinas e industrias. Ambas usan mecánica, pero la ingeniería cubre más áreas como energía y diseño industrial.",
-          "invitacionFamilia": "¿Qué opinan de que una se centre en el auto y la otra en las grandes máquinas?"
+          "texto": "La Mecatrónica Automotriz es un programa técnico de 3 años, enfocado en diagnosticar y reparar vehículos modernos. La Ingeniería Mecánica es una carrera universitaria de 5 años, que te enseña a diseñar, mantener y mejorar máquinas e industrias.",
+          "invitacionFamilia": "¿Qué tan importante es para tu familia que el estudiante tenga un título universitario o técnico?"
         }
       },
       {
         "pregunta": "¿Dónde trabajan los ingenieros mecánicos en Perú?",
         "respuesta": {
-          "texto": "Los ingenieros mecánicos trabajan en mantenimiento, diseño mecánico y energía. La ficha dice que las salidas laborales son esas tres áreas.",
-          "invitacionFamilia": "¿Qué área les llama más la atención para conversar en familia?"
+          "texto": "Los ingenieros mecánicos trabajan en mantenimiento, diseño de máquinas y proyectos de energía. La carrera dura 5 años y la pensión va desde S/ 0 hasta S/ 2,200 al mes."
         }
       }
     ],
@@ -347,15 +348,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Se hace bastante trabajo fuera de la ciudad?",
         "respuesta": {
-          "texto": "Sí, el día en la vida incluye tomar muestras de agua o suelo en campo para medir calidad y posibles contaminantes. También propones sistemas de reciclaje o tratamiento de agua que a veces requieren trabajo en terreno. La ficha no detalla si es mucho fuera de la ciudad, pero sugiere que hay componentes prácticos en campo.",
-          "invitacionFamilia": "¿Qué opinan sobre el trabajo en campo para cuidar el entorno?"
+          "texto": "Sí, en la ficha se menciona que un día típico incluye tomar muestras de agua o suelo en campo. También trabajas en gestión ambiental, consultoría y fiscalización, lo cual suele implicar salir del aula.",
+          "invitacionFamilia": "¿Te gustaría que veamos juntos cómo sería tu día a día en el campo?"
         }
       },
       {
         "pregunta": "¿Qué cursos del colegio ayudan más aquí?",
         "respuesta": {
-          "texto": "Los cursos de Ciencia y Tecnología y Matemática son los que más te ayudarán. La carrera dura 5 años y te prepara para evaluar el impacto en agua, aire y suelo. Tu familia podría interesarse por las salidas laborales como gestión ambiental o consultoría.",
-          "invitacionFamilia": "¿Qué opinan de una carrera que combina ciencias naturales con ingeniería?"
+          "texto": "Los cursos de Ciencia y Tecnología y Matemática son los que más te ayudarán, porque en la carrera estudias química, biología y diseño de sistemas. La duración es de 5 años y la pensión puede ser desde S/ 0 hasta S/ 1,900 al mes.",
+          "invitacionFamilia": "¿Qué opinan tus padres sobre estudiar una carrera que combina ciencias naturales con ingeniería?"
         }
       }
     ],
@@ -363,8 +364,14 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Por qué pide examen médico para prácticas?",
         "respuesta": {
-          "texto": "La ficha dice que se pide un examen médico porque las prácticas ocurren en campo, donde hay trabajo seguro en altura y manejo de maquinaria pesada. El examen verifica tu salud para operar con seguridad en esas condiciones exigentes.",
-          "invitacionFamilia": "¿Tu familia tiene alguna duda sobre la importancia de esa verificación médica?"
+          "texto": "La ficha dice que se necesita un examen médico porque las prácticas ocurren en campo, donde hay trabajo seguro en altura y manejo de maquinaria. El examen verifica tu salud para operar con seguridad en esas condiciones exigentes."
+        }
+      },
+      {
+        "pregunta": "¿Cómo es el ritmo de trabajo en campamento?",
+        "respuesta": {
+          "texto": "La ficha dice que un día en la vida incluye verificar protocolos y coordinar equipos grandes de maquinaria en campo, pero no detalla el ritmo exacto. Te sugiero preguntar a los docentes sobre cómo se organizan las jornadas en campamentos mineros.",
+          "invitacionFamilia": "¿Tu familia tiene alguna idea sobre cómo se vive en un campamento?"
         }
       }
     ],
@@ -372,15 +379,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Por qué dura 7 años y qué implica el examen de admisión?",
         "respuesta": {
-          "texto": "La carrera dura 7 años porque incluye una formación larga en ciencias básicas, clínica y especialidades. El examen de admisión es muy competitivo para seleccionar a los estudiantes más aptos. La ficha no detalla qué implica exactamente el examen, así que te sugiero preguntar en la institución educativa sobre su estructura.",
-          "invitacionFamilia": "¿Qué opinas tu familia sobre esa duración y ese proceso de selección?"
+          "texto": "La carrera dura 7 años porque incluye una formación larga en ciencias básicas, clínica y especialidades. El examen de admisión es muy competitivo para seleccionar a los estudiantes más aptos. La pensión puede ser desde S/ 0 si tienes beca hasta S/ 4,500 al mes.",
+          "invitacionFamilia": "¿Qué opinan tus padres sobre la duración y el reto del examen?"
         }
       },
       {
         "pregunta": "¿Qué otras carreras de salud duran menos tiempo?",
         "respuesta": {
-          "texto": "Enfermería y Nutrición y Dietética son carreras universitarias de 5 años, menos que Medicina Humana (7). Administración de Empresas (técnica) es de 3 años pero no es de salud. ¿Te gustaría ver más opciones técnicas o universitarias?",
-          "invitacionFamilia": "¿Qué opinan tus padres sobre estudiar un poco menos tiempo?"
+          "texto": "La Enfermería dura 5 años, la Técnica 3. Las otras que consulté (Administración y Contabilidad técnica) también son de 3 años, pero no son carreras de salud. ¿Te gustaría ver alguna otra opción?",
+          "invitacionFamilia": "¿Qué te parece si hablamos con tus papás sobre lo que más te apasiona?"
         }
       }
     ],
@@ -388,15 +395,14 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿En qué se diferencia de Enfermería Técnica?",
         "respuesta": {
-          "texto": "La Enfermería es universitaria (5 años) y te forma para liderar cuidados, mientras la Técnica es de 3 años y más enfocada en asistencia directa. La pensión máxima en Enfermería llega hasta S/ 1,800/mes, en la Técnica hasta S/ 700/mes.",
-          "invitacionFamilia": "¿Qué opinan ustedes sobre el nivel de formación y los salarios que mencioné?"
+          "texto": "La Enfermería es universitaria (5 años) y te forma para liderar cuidados, mientras la Técnica es de 3 años y se enfoca más en asistencia directa. Ambas requieren secundaria completa, pero la técnica exige examen médico extra."
         }
       },
       {
         "pregunta": "¿Solo se trabaja en hospitales o hay más lugares?",
         "respuesta": {
-          "texto": "No, además de hospitales y clínicas también trabajas en salud comunitaria, ocupacional y con campañas de prevención. La carrera dura 5 años y la pensión puede llegar hasta S/ 1,800 al mes si tienes beca o opción pública.",
-          "invitacionFamilia": "¿Qué te parece que tu familia ve en esas otras opciones laborales?"
+          "texto": "Sí, además de hospitales y clínicas, también trabajas en salud comunitaria, ocupacional y en campañas de prevención. La carrera dura 5 años y la pensión puede variar desde S/ 0 hasta S/ 1,800 al mes.",
+          "invitacionFamilia": "¿Qué te parece si tu familia ve cómo se vive el día a día en diferentes tipos de centros de salud?"
         }
       }
     ],
@@ -404,15 +410,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Se necesita estudiar mucho sobre investigación y lectura?",
         "respuesta": {
-          "texto": "Sí, la psicología requiere leer y investigar para entender la conducta humana y aplicar herramientas profesionales. La carrera dura 5 años y te prepara para trabajar en clínicas, colegios o empresas. Tu familia podría preguntarte qué tipo de acompañamiento emocional buscas desarrollar.",
-          "invitacionFamilia": "¿Qué áreas del bienestar te gustaría apoyar con tu trabajo?"
+          "texto": "Sí, la carrera de psicología incluye cursos como Comunicación y Ciencias Sociales que requieren mucha lectura y evaluación profesional. La duración es de 5 años y la pensión puede ir desde S/ 0 hasta S/ 2,000 al mes según el tipo de carrera. ¿Te gustaría saber más sobre los salidas laborales o los requisitos?",
+          "invitacionFamilia": "Podríamos conversar en familia cómo se aplican esas herramientas en clínicas o colegios."
         }
       },
       {
         "pregunta": "¿Solo se atiende en consultorio o también en empresas?",
         "respuesta": {
-          "texto": "Sí, la psicología se practica en consultorios pero también en empresas como área de recursos humanos. Además, puedes trabajar en colegios o clínicas. La carrera dura 5 años y te permite acompañar personas en distintos espacios.",
-          "invitacionFamilia": "¿Qué te parece si tu familia comparte cómo les gustaría que se vea tu día a día laboral?"
+          "texto": "Sí, la psicología se practica en consultorios pero también en empresas como recursos humanos o colegios. La ficha dice que las salidas laborales son: psicología clínica, psicología educativa y recursos humanos.",
+          "invitacionFamilia": "¿Te gustaría ver cómo es un día en la vida de un psicólogo?"
         }
       }
     ],
@@ -420,14 +426,14 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Qué tan caro es el instrumental que menciona el registro?",
         "respuesta": {
-          "texto": "La ficha menciona que hay un \"costo de instrumental\" como requisito, pero no dice cuánto cuesta. Te sugiero preguntar en la institución educativa o en colegios de odontología si tienen información sobre ese monto.",
-          "invitacionFamilia": "¿Tu familia tiene alguna idea sobre el costo del instrumental? Pueden buscarlo juntos en internet o preguntar a alguien que ya haya estudiado esa carrera."
+          "texto": "La ficha menciona que hay un \"costo de instrumental\" pero no dice cuánto cuesta. Te sugiero preguntar en la universidad o en el colegio sobre ese valor exacto. La carrera dura 5 años y tiene opciones con pensión desde S/ 0 hasta S/ 3,000 al mes.",
+          "invitacionFamilia": "¿Tu familia ya ha preguntado a la universidad por ese monto?"
         }
       },
       {
         "pregunta": "¿Qué habilidades del colegio ayudan aquí?",
         "respuesta": {
-          "texto": "Las carreras de Ciencia y Tecnología del colegio te preparan para entender la anatomía y los tratamientos dentales. Además, las clases de manualidad o dibujo te ayudan a desarrollar la precisión necesaria para trabajar con instrumentos finos en el consultorio."
+          "texto": "En el colegio, la materia Ciencia y Tecnología te prepara para entender cómo funcionan los tejidos y piezas dentales. Además, tus habilidades manuales son clave porque en odontología hay que trabajar con instrumentos muy finos y precisos."
         }
       }
     ],
@@ -435,13 +441,13 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Solo se trabaja dando dietas para bajar de peso?",
         "respuesta": {
-          "texto": "No, en Nutrición y Dietética diseñas planes para mejorar la salud, el rendimiento deportivo o la calidad de los alimentos. También puedes trabajar en clínicas, comedores o industrias alimentarias."
+          "texto": "No, la carrera es más amplia. Diseñas planes para mejorar la salud, el rendimiento deportivo o la calidad de los alimentos. También puedes trabajar en clínicas, comedores o industria alimentaria."
         }
       },
       {
         "pregunta": "¿Lleva bastante química y biología?",
         "respuesta": {
-          "texto": "Sí, la carrera incluye biología del metabolismo y química de los alimentos para entender cómo funciona el cuerpo. También estudias nutrición clínica y deportiva."
+          "texto": "Sí, lleva biología y química porque estudias cómo funciona el cuerpo y qué necesita comer. Es una carrera universitaria de 5 años con pensión desde S/ 0 hasta S/ 1,900 al mes."
         }
       }
     ],
@@ -449,14 +455,14 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿En qué se diferencia de Administración técnica de 3 años?",
         "respuesta": {
-          "texto": "Administración es universitaria (5 años) y se enfoca en dirigir empresas, analizar finanzas y lanzar nuevos proyectos. Administración técnica es de 3 años, más práctica, para apoyar ventas, caja y operaciones diarias. La diferencia principal es la duración y el enfoque: uno es más estratégico, el otro más operativo.",
-          "invitacionFamilia": "¿Qué les parece a tu familia si exploran ambas opciones según su tiempo y metas?"
+          "texto": "La Administración es universitaria (5 años) y te forma para dirigir empresas, mientras la técnica (3 años) es más práctica para tareas diarias como facturas o ventas. La pensión de la técnica va hasta S/ 800/mes, pero la universitaria puede llegar a S/ 2,100/mes.",
+          "invitacionFamilia": "¿Qué te parece si los dos caminos se comparan con lo que tu familia ya conoce?"
         }
       },
       {
         "pregunta": "¿Se necesitan muchos números o más comunicación?",
         "respuesta": {
-          "texto": "En Administración se usan ambos: cuentas, ventas y equipos requieren números, pero también mucha comunicación para dirigir y negociar. La carrera dura 5 años y te prepara para gestionar empresas desde finanzas hasta operaciones."
+          "texto": "En Administración se usan ambos: cuentas y comunicación son claves para gestionar empresas. La ficha dice que aprendes finanzas, ventas y liderazgo, pero también necesitas comunicar ideas y equipos. ¿Tu familia ve cuál es más importante para ti?"
         }
       }
     ],
@@ -464,14 +470,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Es muy distinta Contabilidad universitaria de la técnica?",
         "respuesta": {
-          "texto": "La universitaria es de 5 años y la técnica de 3. La universitaria puede ganar hasta S/ 1,800/mes, mientras la técnica hasta S/ 700/mes. Ambas requieren secundaria completa y se enfocan en números y orden financiero.",
-          "invitacionFamilia": "¿Qué opinan de estas diferencias sobre el tiempo y los ingresos?"
+          "texto": "La universitaria dura 5 años, la técnica 3. La pensión de la técnica va hasta S/ 700/mes, la universitaria hasta S/ 1.800/mes. Ambas requieren secundaria completa y enseñan números y orden.",
+          "invitacionFamilia": "¿Qué te parece si les cuentas a tus padres las diferencias de duración y costo?"
         }
       },
       {
         "pregunta": "¿Hace falta ser rápido con cálculo mental o se usan programas?",
         "respuesta": {
-          "texto": "En contabilidad se usan programas para calcular, no se requiere cálculo mental rápido. La ficha dice que la carrera dura 5 años y puedes trabajar en contabilidad, auditoría o tributación."
+          "texto": "La carrera de Contabilidad es universitaria y dura 5 años. La ficha no menciona si se usa cálculo mental o programas, pero sí que los cursos incluyen Matemática. Te sugiero preguntar en la institución sobre el uso de herramientas digitales en las clases.",
+          "invitacionFamilia": "¿Tu familia tiene experiencia con programas contables? Pueden compartirlo para ver si les interesa ese enfoque."
         }
       }
     ],
@@ -479,31 +486,24 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Qué diferencia hay entre Economía y Contabilidad?",
         "respuesta": {
-          "texto": "La Economía estudia cómo se mueven los precios, el empleo y las decisiones públicas en el país, mientras que la Contabilidad se enfoca en ordenar los números de una empresa o entidad. Ambas son carreras de 5 años, pero la primera analiza mercados y políticas, y la segunda registra cuentas, impuestos y auditorías.",
-          "invitacionFamilia": "¿Qué te parece si tu familia compara cómo se ven esos dos trabajos en el día a día?"
+          "texto": "La Economía estudia cómo se mueven los mercados, precios y políticas públicas, mientras que la Contabilidad se enfoca en ordenar números reales de una organización. Ambas son carreras universitarias de 5 años con costos desde S/ 0 hasta S/ 2,500 o S/ 1,800 según el caso. ¿Qué te parece si los comparas con otros campos para ver cuál se ajusta más a tus gustos?",
+          "invitacionFamilia": "¿Tu familia tiene alguna idea sobre qué carrera les gustaría que sigas?"
         }
       },
       {
         "pregunta": "¿Lleva mucha matemática?",
         "respuesta": {
-          "texto": "Sí, lleva Matemática y estadística como cursos del colegio relacionados. La ficha menciona que usas modelos cuantitativos para proyectar escenarios en tu día a día. Tu familia podría preguntarse si eso se ajusta a lo que tú te gusta estudiar.",
-          "invitacionFamilia": "¿Qué opinan de usar números para entender cómo funcionan los mercados y las políticas públicas?"
+          "texto": "Sí, lleva Matemática como curso del colegio relacionado y usas modelos cuantitativos para proyectar escenarios. La carrera dura 5 años y la pensión va desde S/ 0 hasta S/ 2,500/mes. ¿Te gustaría saber más sobre las salidas laborales?",
+          "invitacionFamilia": "¿Tu familia piensa que te gusta usar números para entender cómo funcionan los mercados y el empleo en el país?"
         }
       }
     ],
     "C19": [
       {
-        "pregunta": "¿Por qué aquí el mínimo figura en S/ 700?",
-        "respuesta": {
-          "texto": "El mínimo de S/ 700 es solo una referencia inicial, porque la carrera dura 5 años y tu ingreso puede crecer hasta S/ 2.400 al mes según el mercado. La ficha no dice por qué varía tanto, pero sugiere que depende de tu experiencia y sector. ¿Te gustaría saber más sobre las salidas laborales o los cursos del colegio?",
-          "invitacionFamilia": "Hablen en familia sobre cómo podría crecer ese ingreso con el tiempo."
-        }
-      },
-      {
         "pregunta": "¿En qué cambia frente a Marketing Digital técnico?",
         "respuesta": {
-          "texto": "Marketing es una carrera universitaria de 5 años, mientras que Marketing Digital y Publicidad es un programa técnico de 3 años. La pensión en la universidad puede llegar hasta S/ 2,400 al mes, pero en el técnico está entre S/ 350 y S/ 1,100.",
-          "invitacionFamilia": "¿Qué opinan de los tiempos de estudio y las posibilidades salariales?"
+          "texto": "Marketing es una carrera universitaria de 5 años que te forma para investigar mercados, gestionar marcas y diseñar campañas. Marketing Digital y Publicidad es un programa técnico de 3 años enfocado en crear contenido, manejar redes y lanzar campañas digitales. La diferencia principal es la duración y el enfoque: uno es más amplio y estratégico, el otro más práctico y especializado en lo digital.",
+          "invitacionFamilia": "¿Qué te parece si tu familia compara los cursos que se dan en cada una para ver cuál coincide más con tus gustos?"
         }
       }
     ],
@@ -511,14 +511,8 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Es indispensable saber inglés bien antes de entrar?",
         "respuesta": {
-          "texto": "Sí, el curso de Inglés es uno de los relacionados en la ficha para esta carrera. La información oficial no especifica si es obligatorio antes de entrar, pero sugiere que es una base importante. Te recomiendo preguntar directamente al colegio sobre los requisitos específicos del examen de admisión.",
-          "invitacionFamilia": "¿Qué opinan ustedes sobre la importancia de aprender un idioma nuevo para el futuro?"
-        }
-      },
-      {
-        "pregunta": "¿Qué costos de pensión tiene esta carrera?",
-        "respuesta": {
-          "texto": "La pensión de referencia es entre S/ 700 y S/ 2,500 al mes. La duración del estudio es de 5 años."
+          "texto": "Sí, el curso del colegio menciona Inglés como uno de los relacionados. La ficha dice que para entrar necesitas secundaria completa y pasar un examen de admisión, pero no especifica si el inglés es obligatorio antes o después. Te sugiero preguntar en la institución sobre eso.",
+          "invitacionFamilia": "¿Qué tal les parece que pregunten a los profesores de inglés si hay clases preparatorias?"
         }
       }
     ],
@@ -526,14 +520,13 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Cuánto dura Derecho y qué tanto hay que leer?",
         "respuesta": {
-          "texto": "Derecho dura 6 años. La ficha indica que la carrera requiere lectura crítica, argumentación y redacción precisa para defender derechos y negociar acuerdos. Tu familia podría preguntarte qué tanto hay que leer en cada materia específica.",
-          "invitacionFamilia": "¿Qué opinan sobre el tiempo de estudio y la necesidad de leer textos legales complejos?"
+          "texto": "Derecho dura 6 años. La ficha no indica cuánto hay que leer, pero sí que los temas clave son lectura crítica y argumentación. Te sugiero preguntar en la institución sobre el volumen de lecturas típicas."
         }
       },
       {
         "pregunta": "¿Solo se trabaja en juicios o hay otras salidas?",
         "respuesta": {
-          "texto": "No, no solo se trabaja en juicios. También puedes hacer asesoría legal o trabajar en el sector público. La ficha dice que las salidas laborales son: Abogacía, Asesoría legal y Sector público.",
+          "texto": "No, no solo se trabaja en juicios. También puedes ser asesor legal, trabajar en el sector público o incluso redactar contratos y leyes. La ficha dice que las salidas laborales son: Abogacía, Asesoría legal y Sector público.",
           "invitacionFamilia": "¿Qué te parece si hablamos de esas otras opciones con tu familia?"
         }
       }
@@ -542,15 +535,14 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Qué diferencia hay con Marketing Digital?",
         "respuesta": {
-          "texto": "Marketing Digital es un programa técnico de 3 años, mientras que Ciencias de la Comunicación son una carrera universitaria de 5 años. En Marketing se enfoca más en crear contenido y gestionar redes para marcas, con salidas laborales como gestión de redes o creación de contenido. En Ciencias de la Comunicación también haces producción audiovisual y periodismo, pero con un enfoque más amplio en comunicación corporativa y narrativa.",
-          "invitacionFamilia": "¿Qué te parece si los dos temas se comparan con lo que ya estás haciendo en el colegio?"
+          "texto": "Marketing Digital es un programa técnico de 3 años, mientras que Ciencias de la Comunicación son una carrera universitaria de 5 años. La pensión en Marketing va de S/ 350 a S/ 1,100/mes, y en Comunicación puede llegar hasta S/ 2,200/mes. En Marketing se enfoca más en crear contenido y campañas para marcas, mientras que en Comunicación también incluye periodismo y producción audiovisual.",
+          "invitacionFamilia": "¿Qué te parece si tu familia compara los dos perfiles laborales?"
         }
       },
       {
         "pregunta": "¿Se trabaja solo en televisión o también en empresas?",
         "respuesta": {
-          "texto": "Sí, las salidas laborales incluyen periodismo y comunicación corporativa dentro de organizaciones. También puedes trabajar en producción audiovisual. La carrera dura 5 años y la pensión puede llegar hasta S/ 2,200 al mes.",
-          "invitacionFamilia": "¿Qué te parece si tu familia ve cómo se comunican las empresas con su comunidad?"
+          "texto": "Sí, las salidas laborales incluyen periodismo, comunicación corporativa y producción audiovisual dentro de organizaciones. No es solo trabajar en televisión."
         }
       }
     ],
@@ -558,14 +550,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Se puede trabajar diseñando materiales sin estar todo el día en aula?",
         "respuesta": {
-          "texto": "Sí, puedes trabajar diseñando materiales fuera del aula, pero la ficha dice que las salidas laborales principales son docencia, tutoría y diseño de materiales. La carrera dura 5 años y puede darte hasta S/ 1,200 al mes si tienes beca o opción pública. ¿Te gustaría ver cómo se vive un día en esa profesión?",
-          "invitacionFamilia": "¿Qué opinan tus padres sobre trabajar con niños y adolescentes?"
+          "texto": "Sí, puedes diseñar materiales sin estar todo el día en aula. En la carrera de Educación (5 años), una salida laboral es Diseño de materiales. Un día también incluye evaluar avances y conversar con familias. La pensión va desde S/ 0 hasta S/ 1,200/mes.",
+          "invitacionFamilia": "¿Te gustaría que veamos juntos cómo se vive esa experiencia en el aula?"
         }
       },
       {
         "pregunta": "¿Qué rango de pensión tiene según el registro?",
         "respuesta": {
-          "texto": "La pensión va desde 0 soles (si tienes beca o opción pública) hasta 1.200 soles al mes. ¿Te gustaría que veamos qué otras carreras tienen salarios diferentes?"
+          "texto": "La carrera de Educación tiene una duración de 5 años y la pensión varía desde S/ 0 hasta S/ 1,200 al mes. La información oficial indica que puedes estudiar con beca o sin costo si tienes los requisitos correspondientes.",
+          "invitacionFamilia": "¿Qué opinan de esas opciones para tu futuro?"
         }
       }
     ],
@@ -573,14 +566,13 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿En qué se diferencia de Psicología?",
         "respuesta": {
-          "texto": "Trabajo Social gestiona programas sociales y conecta familias con redes de apoyo, mientras Psicología se enfoca en comprender emociones y conducta para acompañar personas. Ambas son carreras de 5 años, pero Trabajo Social trabaja más en comunidades y recursos públicos, y Psicología en clínicas, colegios o empresas.",
-          "invitacionFamilia": "¿Qué te parece si tu familia comparte sus impresiones sobre ambas áreas?"
+          "texto": "Trabajo Social se enfoca en gestionar programas sociales y conectar familias con redes de apoyo, mientras Psicología estudia emociones y conducta para acompañar personas. Ambas son carreras de 5 años, pero Trabajo Social trabaja más en comunidades y recursos públicos, y Psicología en clínicas, colegios o empresas."
         }
       },
       {
         "pregunta": "¿Dónde trabajan los trabajadores sociales además de municipios?",
         "respuesta": {
-          "texto": "Además de los municipios, los trabajadores sociales trabajan en áreas de Salud y Recursos humanos. También gestionan programas sociales y apoyan procesos de bienestar dentro de empresas u organizaciones."
+          "texto": "Además de municipios, los trabajadores sociales trabajan en áreas de Salud y Recursos humanos. La ficha menciona estas tres salidas laborales principales."
         }
       }
     ],
@@ -588,15 +580,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Qué es la prueba de aptitud que figura en requisitos?",
         "respuesta": {
-          "texto": "La ficha no explica qué es la prueba de aptitud, solo dice que se requiere junto al examen de admisión. Te sugiero preguntar a los orientadores del colegio o buscar información en el sitio web de la universidad para entender mejor cómo se evalúa esa aptitud antes de postularte.",
-          "invitacionFamilia": "¿Tu familia tiene alguna idea sobre qué tipo de pruebas suelen pedir para estas carreras?"
+          "texto": "La ficha no explica qué es la prueba de aptitud, solo dice que se requiere junto al examen de admisión. Te sugiero preguntar directamente en el colegio sobre cómo se evalúa esa parte para estar bien preparado.",
+          "invitacionFamilia": "Hablen en familia sobre qué temas quieren cubrir en esa prueba para apoyarse mutuamente."
         }
       },
       {
         "pregunta": "¿Cómo se compara con Ingeniería Civil?",
         "respuesta": {
-          "texto": "Ambas carreras son universitarias y duran 5 años. Arquitectura se enfoca en diseñar espacios habitables con estética y luz, mientras Ingeniería Civil calcula y supervisa obras como edificios y puentes. Ambas tienen salidas laborales en proyectos y supervisión.",
-          "invitacionFamilia": "¿Qué te parece si tu familia compara los dibujos de Arquitectura con los planos estructurales de Ingeniería Civil?"
+          "texto": "Ambas carreras son universitarias de 5 años. La pensión va desde S/ 0 hasta S/ 2,700 para Arquitectura y hasta S/ 2,400 para Ingeniería Civil. Mientras Arquitectos diseñan espacios habitables, Ingenieros Civiles calculan y supervisan obras como edificios y puentes.",
+          "invitacionFamilia": "¿Qué les parece si los hablas en familia para ver cuál se ajusta más a sus gustos?"
         }
       }
     ],
@@ -604,15 +596,14 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Sirve aunque no dibuje perfecto al inicio?",
         "respuesta": {
-          "texto": "Sí, porque el diseño se trata de comunicar ideas visualmente y aprender por la práctica. La carrera dura 5 años y te ayuda a crear logotipos, empaques o piezas digitales que otros no hacen. Muchos diseñadores mejoran su técnica con el tiempo mientras aprenden a pensar en color y composición.",
-          "invitacionFamilia": "¿Qué opinas de esto para tu hijo/a?"
+          "texto": "Sí, porque la carrera se enfoca más en aprender composición, color y tipografía para comunicar ideas visualmente. La ficha indica que los cursos del colegio relacionados son Arte y Cultura y Comunicación."
         }
       },
       {
         "pregunta": "¿Qué salidas laborales tiene además de agencias?",
         "respuesta": {
-          "texto": "Además de agencias, puedes trabajar en diseño de marca, diseño digital o ilustración. La carrera dura 5 años y la pensión va entre S/ 600 y S/ 2,300 al mes. ¿Te gustaría explorar más sobre los cursos del colegio relacionados?",
-          "invitacionFamilia": "¿Qué tal si tu familia ve cómo se ven esos trabajos en internet?"
+          "texto": "Además de agencias, puedes trabajar en diseño de marca, diseño digital o ilustración. La carrera dura 5 años y la pensión es entre S/ 600 y S/ 2,300 al mes. ¿Te gustaría que te cuente más sobre los cursos del colegio relacionados?",
+          "invitacionFamilia": "¿Qué tal si tu familia ve cómo se ven esas salidas en la vida real?"
         }
       }
     ],
@@ -620,15 +611,14 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Puedo trabajar al terminar los 3 años?",
         "respuesta": {
-          "texto": "Sí, al terminar los 3 años puedes trabajar en áreas como programación, soporte de aplicaciones o pruebas de software. La pensión puede llegar hasta S/ 900 al mes si tienes beca o opción pública.",
-          "invitacionFamilia": "¿Qué opinan tus padres sobre entrar directo a la tecnología?"
+          "texto": "Sí, al terminar los 3 años puedes trabajar en programación, soporte de aplicaciones o pruebas de software. La pensión que se paga para estudiar va desde S/ 0 hasta S/ 900 al mes."
         }
       },
       {
         "pregunta": "¿Cómo se compara en costo con Ingeniería de Software?",
         "respuesta": {
-          "texto": "El Desarrollo de Software es un programa técnico de 3 años, mientras que la Ingeniería de Software es una carrera universitaria de 5 años. La pensión en el técnico va desde S/ 0 hasta S/ 900/mes, y en la ingeniería entre S/ 900 y S/ 2.500/mes.",
-          "invitacionFamilia": "¿Qué opinan de las diferencias de duración y pensión?"
+          "texto": "El Desarrollo de Software es un programa técnico de 3 años, mientras que la Ingeniería de Software es una carrera universitaria de 5 años. La pensión del primero va desde S/ 0 hasta S/ 900/mes, y la segunda entre S/ 900 y S/ 2.500/mes.",
+          "invitacionFamilia": "¿Qué opinan de estas diferencias de duración y costo?"
         }
       }
     ],
@@ -636,13 +626,14 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Aquí se trabaja más con hardware o con código?",
         "respuesta": {
-          "texto": "Aquí trabajas con hardware (cables, routers) y también configuras servidores en la nube. Es un programa técnico de 3 años donde aprendes a armar redes y mantenerlas conectadas."
+          "texto": "En esta carrera se trabaja mucho con redes y servidores, configurando equipos físicos y administrando sistemas en la nube. La ficha menciona que estudias cableado, routers y seguridad básica de red. También manejas servidores remotos para que páginas no se caigan.",
+          "invitacionFamilia": "¿Qué te parece si tu familia ve cómo se configuran esas redes en clase?"
         }
       },
       {
         "pregunta": "¿Qué salidas laborales hay en 3 años?",
         "respuesta": {
-          "texto": "En tres años puedes trabajar como administrador de redes, soporte en la nube o en infraestructura. La carrera dura 3 años y la pensión puede llegar hasta S/ 900 al mes si tienes beca."
+          "texto": "En tres años, puedes trabajar como administrador de redes, soporte en la nube o en infraestructura. La carrera dura 3 años y tiene opciones públicas con beca o pago hasta S/ 900 al mes."
         }
       }
     ],
@@ -650,15 +641,14 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Es la opción tecnológica más accesible en pensión?",
         "respuesta": {
-          "texto": "La pensión va desde S/ 0 (con beca) hasta S/ 700 al mes. Para saber si es la más accesible, tendríamos que comparar con otras carreras técnicas de tu lista. ¿Te gustaría ver las fichas de algunas para hacer ese comparativo?",
-          "invitacionFamilia": "Conversen en familia sobre qué opciones les parecen más viables según sus posibilidades."
+          "texto": "Sí, esta opción puede ser muy accesible porque la pensión va desde S/ 0 (puedes ir con beca o público) hasta S/ 700 al mes. Solo necesitas secundaria completa para entrar."
         }
       },
       {
         "pregunta": "¿Qué requisitos pide para ingresar?",
         "respuesta": {
-          "texto": "Para ingresar necesitas tener la secundaria completa. Es un programa técnico de 3 años, con una pensión que va desde S/ 0 hasta S/ 700 al mes.",
-          "invitacionFamilia": "¿Qué te parece si tu familia lo revisa para ver si encaja con sus planes?"
+          "texto": "Para ingresar necesitas tener secundaria completa. La carrera dura 3 años y la pensión puede ir desde S/ 0 hasta S/ 700 al mes, dependiendo de si tienes beca o pagas.",
+          "invitacionFamilia": "¿Qué tal te imaginas resolviendo problemas tecnológicos con tus amigos? Hablamos en familia."
         }
       }
     ],
@@ -666,15 +656,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Necesito saber dibujar para estudiar Diseño Web?",
         "respuesta": {
-          "texto": "La ficha dice que el programa une diseño visual y programación, pero no exige como requisito saber dibujar desde cero. Solo necesitas secundaria completa para entrar.",
-          "invitacionFamilia": "¿Tu familia cree que podrías aprender a diseñar bien con este curso?"
+          "texto": "La ficha dice que los cursos relacionados son Arte y Cultura e Inglés, pero no exige un dibujo previo. Te sugiero ver cómo se organizan los botones y colores en las maquetas para entender el diseño de interfaces.",
+          "invitacionFamilia": "¿Tu familia cree que es importante practicar el dibujo antes de empezar?"
         }
       },
       {
         "pregunta": "¿Cuál es la diferencia con Diseño Gráfico?",
         "respuesta": {
-          "texto": "El Diseño Gráfico es una carrera universitaria de 5 años que se enfoca en crear logotipos, empaques y piezas visuales. El Diseño y Desarrollo Web es un programa técnico de 3 años que combina diseño con programación para hacer páginas web funcionales.",
-          "invitacionFamilia": "¿Qué te parece si los comparas con tu familia para ver cuál se ajusta más a lo que quieren?"
+          "texto": "El Diseño Gráfico es una carrera universitaria de 5 años que se enfoca en crear logotipos, empaques y piezas visuales. El Diseño y Desarrollo Web es un programa técnico de 3 años que une diseño con programación para hacer páginas web funcionales. La pensión del primero va entre S/ 600 y S/ 2.300/mes, la del segundo entre S/ 350 y S/ 900/mes.",
+          "invitacionFamilia": "¿Qué te parece si los dos se los cuentan a tus papás para ver cuál les llama más la atención?"
         }
       }
     ],
@@ -682,15 +672,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿En qué se diferencia de Ingeniería Electrónica?",
         "respuesta": {
-          "texto": "Electrónica es una carrera universitaria de 5 años, mientras que Electrónica y Automatización Industrial es un programa técnico de 3 años. La primera se enfoca más en diseñar circuitos y sistemas robóticos, la segunda en instalar y mantener máquinas automatizadas en fábricas.",
-          "invitacionFamilia": "¿Qué te parece si los dos caminos se comparan con lo que tu familia valora?"
+          "texto": "Electrónica es una carrera universitaria de 5 años, mientras que Electrónica y Automatización Industrial es un programa técnico de 3 años. La primera se enfoca más en diseñar circuitos y robótica, la segunda en instalar y mantener máquinas automatizadas en fábricas. Ambas tienen salidas laborales relacionadas con automatización.",
+          "invitacionFamilia": "¿Qué te parece si los dos temas te explican a tu familia para ver cuál se ajusta más a sus expectativas?"
         }
       },
       {
         "pregunta": "¿Se trabaja con máquinas grandes desde los estudios?",
         "respuesta": {
-          "texto": "Sí, es un programa técnico de 3 años donde aprendes a instalar y mantener máquinas automatizadas en fábricas. Un día típico lo pasas revisando tableros y sensores para que las líneas de producción funcionen solas.",
-          "invitacionFamilia": "¿Te gustaría que veamos juntos cómo se ven esas máquinas en la vida real?"
+          "texto": "Sí, el programa técnico de 3 años incluye mantenimiento en planta real para detectar fallas en máquinas automatizadas. Los cursos son Matemática y Ciencia y Tecnología del colegio. La pensión va desde S/ 0 hasta S/ 1,000/mes.",
+          "invitacionFamilia": "¿Qué te parece si conversamos con tus padres sobre cómo se ve un día en la vida de este técnico?"
         }
       }
     ],
@@ -698,14 +688,14 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Pesa mucho tener notas bajas en letras para esta carrera?",
         "respuesta": {
-          "texto": "La ficha dice que necesitas secundaria completa y evaluación de ingreso, pero no menciona notas bajas en letras. Te sugiero preguntar en el colegio si hay un límite específico para esta carrera técnica.",
-          "invitacionFamilia": "¿Qué opinan tus padres sobre la evaluación de ingreso?"
+          "texto": "La ficha dice que necesitas secundaria completa y una evaluación de ingreso, pero no menciona si las notas bajas te impiden entrar. Te sugiero preguntar directamente en el colegio sobre los requisitos específicos para esta carrera técnica.",
+          "invitacionFamilia": "Hablen con sus padres sobre cómo se evalúa el ingreso a este programa técnico."
         }
       },
       {
         "pregunta": "¿Dónde trabajan además de talleres pequeños?",
         "respuesta": {
-          "texto": "Además de talleres pequeños, también trabajan en concesionarios. La ficha menciona esas tres salidas laborales principales: diagnóstico automotriz, talleres y concesionarios."
+          "texto": "Además de talleres pequeños, los estudiantes trabajan en concesionarios grandes. También pueden hacer diagnósticos automotriz. La ficha menciona esas tres salidas laborales principales."
         }
       }
     ],
@@ -713,14 +703,14 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Se necesita matemática avanzada para empezar?",
         "respuesta": {
-          "texto": "Para Electricidad Industrial se requiere secundaria completa, pero la ficha no menciona matemáticas avanzadas como requisito específico. Los cursos del colegio que sí se relacionan son Matemática y Ciencia y Tecnología. Te sugiero preguntar en el colegio o instituto sobre qué nivel de matemáticas necesitan para las instalaciones eléctricas seguras y los motores industriales.",
-          "invitacionFamilia": "¿Qué opinan ustedes sobre si es necesario reforzar matemáticas antes de empezar este programa técnico?"
+          "texto": "Para Electricidad Industrial se requiere secundaria completa, pero la ficha no menciona matemáticas avanzadas como requisito específico. Los cursos del colegio relacionados son Matemática y Ciencia y Tecnología. Te sugiero preguntar en el colegio o en la institución técnica si hay un nivel de matemática que se espera para empezar.",
+          "invitacionFamilia": "¿Qué opinan ustedes sobre qué nivel de matemática es necesario para este programa?"
         }
       },
       {
         "pregunta": "¿Cuánto cuesta aproximadamente al mes?",
         "respuesta": {
-          "texto": "La pensión va desde 0 hasta 900 soles al mes, dependiendo de si tienes beca o pagas. Es un programa técnico de 3 años que requiere secundaria completa."
+          "texto": "La pensión de Electricidad Industrial va desde 0 hasta 900 soles al mes, dependiendo si estudias en la opción pública o con beca. Es un programa técnico de 3 años que requiere secundaria completa."
         }
       }
     ],
@@ -728,15 +718,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿En qué se diferencia de Enfermería universitaria de 5 años?",
         "respuesta": {
-          "texto": "La Enfermería Técnica es un programa técnico de 3 años, mientras que la universitaria dura 5. La técnica se enfoca más en asistencia directa y cuidado básico, con salidas como clínicas y postas. La universitaria permite aplicar tratamientos y liderar cuidados en hospitales. Ambas requieren secundaria completa y examen médico.",
-          "invitacionFamilia": "¿Qué te parece si tu familia compara los dos caminos según tus intereses?"
+          "texto": "La ficha dice que es un programa técnico de 3 años, mientras que la universidad suele ser más larga. La pensión puede ir desde cero hasta 700 soles al mes dependiendo del plan. Se enfoca en el cuidado directo del paciente y en postas de salud.",
+          "invitacionFamilia": "¿Qué opinan tus padres sobre estudiar un técnico o seguir con la universidad?"
         }
       },
       {
         "pregunta": "¿Puedo estudiar luego la carrera universitaria si quiero?",
         "respuesta": {
-          "texto": "Sí, puedes estudiar la carrera técnica y luego continuar con una universidad en salud. La ficha indica que el programa técnico es de 3 años y te da salida laboral inmediata, pero no prohíbe seguir estudios superiores.",
-          "invitacionFamilia": "¿Qué opinan tus padres sobre esa posibilidad?"
+          "texto": "Sí, puedes estudiar enfermería técnica y luego hacer la carrera universitaria de enfermería. La ficha indica que el programa técnico es de 3 años y requiere secundaria completa para entrar. Te sugiero consultar con un orientador universitario sobre los requisitos específicos para continuar después del bachillerato.",
+          "invitacionFamilia": "¿Qué opinan tus padres o familiares sobre estudiar primero el técnico y luego la carrera universitaria?"
         }
       }
     ],
@@ -744,15 +734,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Qué gastos extra hay además de la pensión?",
         "respuesta": {
-          "texto": "Además de la pensión, hay que considerar el costo de los insumos y el uniforme. La ficha no indica cifras exactas para esos gastos. Te sugiero preguntar en el colegio cuánto cuesta todo eso al mes o por año.",
-          "invitacionFamilia": "¿Qué tal si tu familia pregunta en la institución sobre esos costos?"
+          "texto": "Además de la pensión, hay que considerar el costo de los insumos y el uniforme para estudiar gastronomía. La ficha no indica cifras exactas de esos gastos extra. Te sugiero preguntar en la institución educativa sobre cuánto cuesta ese material y qué se necesita comprar al inicio.",
+          "invitacionFamilia": "¿Qué opinan ustedes sobre si vale la pena asumir esos costos adicionales para desarrollar esa carrera?"
         }
       },
       {
         "pregunta": "¿Enseña también a manejar un negocio propio de comida?",
         "respuesta": {
-          "texto": "Sí, la ficha dice que una salida laboral es \"Negocio propio\". En los temas clave se menciona calcular costos para que sea rentable.",
-          "invitacionFamilia": "¿Tu familia piensa que esto podría ser un buen camino?"
+          "texto": "Sí, la ficha indica que una salida laboral es \"Negocio propio\". En los temas clave se menciona calcular costos e insumos para que sea rentable.",
+          "invitacionFamilia": "¿Te gustaría conversar en familia sobre cómo podrías empezar tu propio negocio?"
         }
       }
     ],
@@ -760,15 +750,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Se puede trabajar mientras se estudia esta carrera?",
         "respuesta": {
-          "texto": "Sí, como programa técnico de 3 años, la ficha indica que puedes tener una pensión desde S/ 0 hasta S/ 800 al mes. Esto te permite trabajar mientras estudias para ganar experiencia y dinero.",
-          "invitacionFamilia": "¿Tu familia piensa que es bueno combinar el estudio con un trabajo práctico?"
+          "texto": "Sí, la ficha indica que es un programa técnico de 3 años y ofrece una pensión desde S/ 0 hasta S/ 800 al mes. Los cursos relacionados son Matemática y Comunicación. Las salidas laborales incluyen asistencia administrativa, ventas o negocio propio.",
+          "invitacionFamilia": "¿Te gustaría que veamos juntos cómo podrías organizar tu tiempo para estudiar y apoyar en algún negocio familiar?"
         }
       },
       {
         "pregunta": "¿Qué diferencia práctica tiene con Administración de 5 años?",
         "respuesta": {
-          "texto": "La técnica es de 3 años y la universitaria de 5. La técnica tiene pensión hasta S/ 800/mes, la universitaria hasta S/ 2,100/mes. Ambas requieren secundaria completa.",
-          "invitacionFamilia": "¿Qué te parece si tu familia compara los costos y tiempos de cada una?"
+          "texto": "La técnica es más corta (3 años) y práctica, enfocada en ventas y caja. La universitaria dura 5 años y forma para dirigir equipos y empresas. Ambas tienen pensión desde S/ 0 hasta S/ 800 o S/ 2,100 según el programa.",
+          "invitacionFamilia": "¿Qué te parece si compartís con tu familia cuál es más importante: terminar rápido o profundizar más?"
         }
       }
     ],
@@ -776,15 +766,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Puedo trabajar como asistente contable antes de terminar?",
         "respuesta": {
-          "texto": "La ficha indica que el programa técnico dura 3 años y te prepara para trabajos como asistente contable, caja o planillas. No menciona si puedes trabajar antes de terminar, así que lo mejor es preguntar en la institución sobre prácticas o experiencias laborales durante los estudios.",
-          "invitacionFamilia": "¿Tu familia tiene alguna idea sobre si podrías empezar a trabajar mientras estudias?"
+          "texto": "La ficha indica que la carrera dura 3 años y te prepara para trabajos como asistente contable, caja o planillas. No menciona si puedes trabajar antes de terminar, así que lo mejor es preguntar en el colegio sobre prácticas o experiencias laborales durante los estudios.",
+          "invitacionFamilia": "¿Tu familia tiene alguna idea sobre si podrías empezar a trabajar mientras sigues estudiando?"
         }
       },
       {
         "pregunta": "¿Qué pasa si quiero luego sacar título universitario?",
         "respuesta": {
-          "texto": "Si quieres sacar título universitario, la carrera de Contabilidad es de 5 años. La pensión va desde S/ 0 hasta S/ 1,800 al mes. Los requisitos son secundaria completa y examen de admisión.",
-          "invitacionFamilia": "¿Tu familia prefiere que sigas en el técnico o te gustaría ver la carrera universitaria?"
+          "texto": "La ficha de Contabilidad Técnica no indica si puedes continuar estudios universitarios después, solo que dura 3 años y da una pensión desde S/ 0 hasta S/ 700/mes. Te sugiero preguntar en la institución sobre opciones de titulación universitaria.",
+          "invitacionFamilia": "¿Tu familia tiene alguna idea sobre si quieren apoyarte con estudios superiores?"
         }
       }
     ],
@@ -792,13 +782,13 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Es un trabajo activo en almacén o de computadora?",
         "respuesta": {
-          "texto": "Es una carrera técnica que mezcla ambos: controlas inventarios y rutas con datos, pero también vas a estar mucho tiempo en almacenes organizando productos. La ficha dice que trabajas en despachos, compras y almacén coordinando entregas."
+          "texto": "La carrera combina ambos: controlas inventarios y rutas con datos, pero también vas al almacén a organizar productos. La ficha dice que trabajas en almacenes, despachos y compras para coordinar entregas."
         }
       },
       {
         "pregunta": "¿Tiene salida laboral en ciudades fuera de Lima?",
         "respuesta": {
-          "texto": "Sí, la carrera tiene salidas laborales en despachos y almacenes que funcionan en otras ciudades. La ficha menciona esas funciones como opciones de empleo."
+          "texto": "La ficha indica salidas laborales como almacén, despacho y compras. Estas funciones se hacen en todo el país, no solo en Lima. Tu familia podría preguntarle si hay empresas locales que contraten para coordinar rutas o inventarios."
         }
       }
     ],
@@ -806,14 +796,14 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Qué diferencia hay con Ciencias de la Comunicación?",
         "respuesta": {
-          "texto": "Marketing Digital es un programa técnico de 3 años, mientras que Ciencias de la Comunicación es una carrera universitaria de 5 años. La pensión en Marketing va desde S/ 350 hasta S/ 1,100 al mes, y en Ciencias puede llegar hasta S/ 2,200. En Marketing te enfocas más en crear contenido para redes y campañas digitales, mientras que en Ciencias de la Comunicación trabajas más con periodismo, producción audiovisual y comunicación corporativa.",
-          "invitacionFamilia": "¿Qué opinan ustedes sobre la duración y el enfoque de cada una?"
+          "texto": "Marketing Digital es un programa técnico de 3 años, mientras que Ciencias de la Comunicación es una carrera universitaria de 5 años. La pensión del primero va desde S/ 350 hasta S/ 1,100 al mes, y la segunda puede ser gratuita o llegar a S/ 2,200. Las salidas laborales del técnico son gestión de redes, creación de contenido y campañas digitales; las de Ciencias de la Comunicación incluyen periodismo y comunicación corporativa.",
+          "invitacionFamilia": "¿Qué te parece si los dos caminos se miran juntos para ver cuál encaja más con lo que sueles hacer?"
         }
       },
       {
         "pregunta": "¿Cuál es la pensión referencial mínima y máxima?",
         "respuesta": {
-          "texto": "La pensión de referencia va desde los 350 hasta los 1,100 soles al mes. Es un programa técnico de 3 años para quienes ya tienen la secundaria completa."
+          "texto": "La pensión de referencia va desde los 350 hasta los 1,100 soles al mes. Es lo que se paga por estudiar el programa técnico de 3 años."
         }
       }
     ],
@@ -821,13 +811,15 @@ export const FALLBACK_DEMOS: FallbackDemos = {
       {
         "pregunta": "¿Qué tanto inglés se practica durante los 3 años?",
         "respuesta": {
-          "texto": "El inglés se practica en el colegio como parte del plan de estudios. En la carrera, usas ese idioma para recibir viajeros o resolver imprevistos con amabilidad. La ficha no indica horas exactas ni niveles avanzados."
+          "texto": "En la ficha no se detalla cuánto inglés se practica en cada año. Solo dice que es un curso del colegio y que usas el idioma al resolver imprevistos con viajeros. Te sugiero preguntar a los profesores de inglés o a un alumno actual para saber si hay clases específicas o práctica constante.",
+          "invitacionFamilia": "¿Tu familia tiene algún viajero en casa que pueda ayudar a practicar?"
         }
       },
       {
         "pregunta": "¿Se puede trabajar en la propia ciudad sin mudarse?",
         "respuesta": {
-          "texto": "Sí, puedes trabajar en la propia ciudad. Las salidas laborales son Guiado turístico, Hoteles y Agencias de viaje, que suelen estar muy cerca de donde vives. Conoces bien el lugar para recibir viajeros o organizar rutas culturales locales."
+          "texto": "Sí, se puede trabajar en la propia ciudad sin mudarse. Las salidas laborales incluyen guías turísticos, hoteles y agencias de viaje, que suelen estar ubicadas en centros urbanos. La pensión del programa técnico es desde S/ 0 hasta S/ 900/mes.",
+          "invitacionFamilia": "¿Te gustaría conversar con tu familia sobre cómo podrías empezar a trabajar en tu ciudad después de terminar el estudio?"
         }
       }
     ]
