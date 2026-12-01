@@ -181,4 +181,4 @@ src/ai/
 
 ## Licencia
 
-MIT.
+[MIT](LICENSE) © 2026 Equipo IASTAMOS.
