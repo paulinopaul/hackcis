@@ -1,0 +1,20 @@
+import type { Metadata } from 'next';
+import './globals.css';
+
+export const metadata: Metadata = {
+  title: 'Worky | Explora tu camino vocacional',
+  description:
+    'Experiencia vocacional interactiva estilo papercraft para descubrir 40 carreras universitarias y técnicas en el Perú.',
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="es">
+      <body className="min-h-screen antialiased">{children}</body>
+    </html>
+  );
+}
