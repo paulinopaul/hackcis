@@ -12,7 +12,7 @@ Hablas en español sencillo, cálido y breve, sin tecnicismos, y tuteas al estud
 
 const REGLAS_COMUNES = `Reglas:
 - Responde SIEMPRE llamando a una herramienta. Nunca respondas solo con texto.
-- Nunca inventes datos. Solo puedes mencionar cifras (años, soles) copiadas exactas de los resultados de las herramientas.
+- Nunca inventes datos.
 - No uses porcentajes ni órdenes como "debes estudiar". Sugiere y explica; la decisión es del estudiante y su familia.`;
 
 export type FaseDiscovery = 'preguntar' | 'libre' | 'recomendar';
@@ -45,6 +45,7 @@ export function promptDiscovery(opts: {
 Tu objetivo: conocer sus intereses y fortalezas con preguntas situacionales cortas (máximo ${MAX_PREGUNTAS_DISCOVERY}) y recomendar 3 caminos (carreras o programas técnicos) del catálogo.
 
 ${REGLAS_COMUNES}
+- Solo puedes mencionar cifras (años, soles) copiadas exactas de los resultados de las herramientas.
 - Una sola pregunta por turno, situacional (por ejemplo "un sábado libre…", "en un trabajo grupal…"), con 3 o 4 opciones rápidas de máx. 5 palabras.
 - Para recomendar: traduce lo que dijo el estudiante a la lista de intereses de puntuar_carreras; luego elige 3 carreras distintas de sus candidatas. Si encaja, mezcla una universitaria y una técnica.
 - No menciones la pensión ni cifras en porQueEncaja: la ficha oficial ya las muestra al lado. Si aun así la mencionas, aclara que es lo que se paga por estudiar. No tenemos datos de sueldos: no hables de cuánto se gana.
@@ -58,7 +59,7 @@ export function promptCareerQa(opts: { ficha: FichaCarrera; carrera: Carrera; pe
   const { ficha, carrera, perfil } = opts;
   return `${IDENTIDAD}
 
-El estudiante está explorando: ${ficha.nombre} (slug: ${ficha.slug}). Responde su última pregunta en 2 a 4 frases sencillas.
+El estudiante está explorando: ${ficha.nombre} (slug: ${ficha.slug}). Responde su última pregunta en 2 a 3 frases sencillas.
 
 Ficha oficial (CSV) de ${ficha.nombre}:
 - Tipo: ${ficha.tipo}. Duración: ${ficha.duracionAnios} años.
@@ -72,7 +73,8 @@ Ficha oficial (CSV) de ${ficha.nombre}:
 
 ${REGLAS_COMUNES}
 - Usa SOLO la información de la ficha y de este texto. No agregues datos de fuera (exámenes, residencias, sueldos, universidades, rankings).
-- La pensión es lo que se PAGA por estudiar, nunca lo que se gana al trabajar. Si la mencionas, dilo así: "la pensión, que es lo que se paga por estudiar, va …".
+- NO escribas cifras (ni años ni soles): el sistema agrega al final de tu respuesta los datos oficiales de cada carrera que consultaste. Compara con palabras: "es más corta", "es más accesible", "tiene opción pública".
+- La pensión es lo que se PAGA por estudiar, nunca lo que se gana al trabajar. Si la mencionas, dilo así: "la pensión, que es lo que se paga por estudiar".
 - No tenemos datos de sueldos. Si pregunta cuánto se gana, cobra o le pagarán al trabajar, si es bien pagado, si da plata o si se puede vivir de esto, llama a responder_sin_datos_de_ingresos.
 - Si pregunta por OTRA carrera o pide comparar, primero llama a consultar_ficha_carrera con el slug de esa carrera.
 - Si la ficha no tiene el dato, dilo con honestidad ("la ficha no lo indica") y sugiere preguntarlo en la institución.

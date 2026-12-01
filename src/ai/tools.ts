@@ -12,8 +12,8 @@ import { z } from 'zod';
 import { CARRERAS, getCarreraBySlug } from '@/data/carreras';
 import { CARRERA_SLUGS } from '@/data/carreras.generated';
 import type { PerfilEstudiante, RiasecCode } from '@/domain/vocational/types';
-import { etiquetaPension, fichaBySlug } from './fichas';
-import { cifrasPermitidas, revisarTexto, revisarTextoParaEstudiante } from './guards';
+import { etiquetaPension, fichaBySlug, lineaDatosOficiales } from './fichas';
+import { cifrasPermitidas, revisarTexto, revisarTextoParaEstudiante, tieneCifras } from './guards';
 import type { LlmToolDefinition } from './llm';
 import {
   EmitirRecomendacionesSchema,
@@ -48,6 +48,10 @@ export interface AgentContext {
   activeCarreraSlug?: string;
   /** Última pregunta del estudiante (mini-chat). */
   ultimaPregunta?: string;
+  /** Veces que se le pidió al modelo reescribir sin cifras en este turno. */
+  avisosCifras?: number;
+  /** Cifras que escribió el propio estudiante en la conversación (por ejemplo, su presupuesto). */
+  cifrasDelEstudiante?: Set<number>;
 }
 
 export type ToolResult<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -336,7 +340,9 @@ export const emitirRecomendaciones: AgentTool<EmitirRecomendacionesOutput> = {
 
     const problemas: string[] = [];
     const fichasRec = rec.recomendaciones.map((r) => fichaBySlug(r.slug));
-    const generales = cifrasPermitidas(fichasRec, ctx.perfil);
+    // En el resumen y la invitación también valen las cifras que dijo el propio
+    // estudiante ("mi familia puede pagar S/ 800"); en porQueEncaja, solo las de su ficha.
+    const generales = new Set([...cifrasPermitidas(fichasRec, ctx.perfil), ...(ctx.cifrasDelEstudiante ?? [])]);
     problemas.push(...revisarTextoParaEstudiante(rec.resumenHallazgos, generales).map((p) => `resumenHallazgos: ${p}`));
     problemas.push(...revisarTextoParaEstudiante(rec.invitacionFamilia, generales).map((p) => `invitacionFamilia: ${p}`));
     rec.recomendaciones.forEach((r, i) => {
@@ -395,9 +401,12 @@ export const responderEstudiante: AgentTool<RespuestaCarreraPayload> = {
   terminal: true,
   definition: def(
     'responder_estudiante',
-    'Entrega la respuesta final al estudiante sobre la carrera.',
+    'Entrega la respuesta final al estudiante sobre la carrera. SIN cifras: el sistema agrega al final los datos oficiales (años y pensión) de cada carrera que consultaste.',
     {
-      texto: { type: 'string', description: 'Respuesta en 2-4 frases sencillas. Cifras solo copiadas de la ficha.' },
+      texto: {
+        type: 'string',
+        description: 'Respuesta en 2-3 frases sencillas, SIN números (ni años ni soles). Compara con palabras: "es más corta", "es más accesible".',
+      },
       invitacionFamilia: { type: 'string', description: 'Opcional: invitación breve a conversarlo en familia.' },
     },
     ['texto']
@@ -405,12 +414,92 @@ export const responderEstudiante: AgentTool<RespuestaCarreraPayload> = {
   run(args, ctx) {
     const parsed = RespuestaCarreraSchema.safeParse(args);
     if (!parsed.success) return { ok: false, error: zodErrors(parsed.error) };
-    const permitidas = cifrasPermitidas([...ctx.fichasConsultadas.values()], ctx.perfil);
-    const problemas = [
-      ...revisarTextoParaEstudiante(parsed.data.texto, permitidas),
-      ...(parsed.data.invitacionFamilia ? revisarTextoParaEstudiante(parsed.data.invitacionFamilia, permitidas) : []),
-    ];
-    if (problemas.length > 0) return { ok: false, error: problemas.join(' ') };
-    return { ok: true, value: parsed.data };
+    let { texto, invitacionFamilia } = parsed.data;
+
+    // Las cifras las escribe el código (agregarDatosOficiales): así nunca quedan
+    // atribuidas a la carrera equivocada ("S/ 900 a S/ 2,500 para ambas carreras").
+    // 1.er intento con cifras → se le pide reescribir. Si insiste → el código quita
+    // las oraciones con cifras (autocorrección) en vez de gastar más intentos.
+    const problemas: string[] = [];
+    if ([texto, invitacionFamilia ?? ''].some(tieneCifras)) {
+      if ((ctx.avisosCifras ?? 0) === 0) {
+        ctx.avisosCifras = 1;
+        problemas.push(
+          'No escribas cifras (ni años ni soles, tampoco en palabras): el sistema agrega al final los datos oficiales de cada carrera que consultaste. Compara con palabras ("es más corta", "es más accesible").'
+        );
+      } else {
+        texto = quitarOracionesConCifras(texto);
+        invitacionFamilia = invitacionFamilia && !tieneCifras(invitacionFamilia) ? invitacionFamilia : undefined;
+        if (texto.length < 20) {
+          problemas.push('Escribe la respuesta con palabras, sin ninguna cifra.');
+        }
+      }
+    }
+    if (texto.length > MAX_TEXTO_MODELO_QA) {
+      problemas.push(`Respuesta muy larga: usa máximo 3 frases (${MAX_TEXTO_MODELO_QA} caracteres).`);
+    }
+    const sinCifras = new Set<number>(); // el chequeo de cifras ya se hizo arriba
+    for (const t of [texto, invitacionFamilia ?? '']) {
+      for (const p of revisarTextoParaEstudiante(t, sinCifras)) {
+        if (!p.startsWith('Las cifras')) problemas.push(p);
+      }
+    }
+    if (problemas.length > 0) return { ok: false, error: [...new Set(problemas)].join(' ') };
+
+    return { ok: true, value: { texto: agregarDatosOficiales(texto, ctx), invitacionFamilia } };
   },
 };
+
+/** Largo máximo del texto del modelo en el mini-chat (deja espacio a los datos oficiales). */
+export const MAX_TEXTO_MODELO_QA = 380;
+const MAX_TEXTO_RESPUESTA = 700; // RespuestaCarreraSchema.texto
+
+const PREGUNTA_COSTO_O_DURACION_RE = /\b(dura|duracion|anos|tiempo|demora|cuesta|costo|precio|caro|cara|pension|pagar|pago|cobran|beca|publica|matricula)\b/;
+
+/**
+ * Agrega los datos oficiales del CSV (años y pensión) de las carreras consultadas,
+ * la activa primero, cuando aportan: si se comparó con otra carrera o si la
+ * pregunta es de costo o duración. Respeta el largo máximo del contrato.
+ */
+export function agregarDatosOficiales(texto: string, ctx: AgentContext): string {
+  const fichas = [...ctx.fichasConsultadas.values()];
+  const pregunta = normalizarPregunta(ctx.ultimaPregunta ?? '');
+  const aporta = fichas.length > 1 || PREGUNTA_COSTO_O_DURACION_RE.test(pregunta) || esPreguntaDeCosto(pregunta);
+  if (!aporta || fichas.length === 0) return texto;
+
+  let resultado = `${texto.trim()} Según la ficha oficial:`;
+  let agregadas = 0;
+  for (const ficha of fichas) {
+    const linea = ` ${lineaDatosOficiales(ficha)}`;
+    if (resultado.length + linea.length > MAX_TEXTO_RESPUESTA) break;
+    resultado += linea;
+    agregadas++;
+  }
+  return agregadas > 0 ? resultado : texto;
+}
+
+/**
+ * Autocorrección: primero intenta quitar solo la frase de duración que el modelo
+ * suele repetir de la pregunta ("al terminar los 3 años" → "al terminar la carrera",
+ * "En 3 años puedes…" → "Puedes…"). Si la oración sigue con cifras o queda muy
+ * corta, se quita completa. Nunca deja cifras escritas por el modelo.
+ */
+export function quitarOracionesConCifras(texto: string): string {
+  const oraciones = texto.match(/[^.!?]+[.!?]*/g) ?? [];
+  return oraciones
+    .map((o) => {
+      if (!tieneCifras(o)) return o;
+      const reparada = o
+        .replace(/\b(al terminar|al acabar|despu[eé]s de|tras|durante)\s+(los|sus|esos)\s+\d+\s+años\b/gi, '$1 la carrera')
+        .replace(/^(\s*)(en|con)\s+(solo\s+)?\d+\s+años,?\s*/i, '$1')
+        .replace(/^(\s*)(\p{Ll})/u, (_m, esp: string, letra: string) => esp + letra.toUpperCase());
+      const palabras = reparada.trim().split(/\s+/).length;
+      return !tieneCifras(reparada) && palabras >= 6 ? reparada : '';
+    })
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+const normalizarPregunta = (s: string) =>
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ');

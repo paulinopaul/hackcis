@@ -1,143 +1,143 @@
 # Evaluación del agente Worky
 
-Generado: 2026-12-01T07:45:54.428Z · Modelo: `qwen3.5:4b` · Proveedor: `ollama`
+Generado: 2026-12-01T08:17:23.154Z · Modelo: `qwen3.5:4b` · Proveedor: `ollama`
 
 Conversación simulada: el "estudiante" elige la opción rápida más cercana a sus intereses y, en la restricción práctica, responde con su preferencia y presupuesto del CSV de perfiles.
 
 ## Resumen
 
-- Pregunta (discovery): mediana 1652 ms · p90 3135 ms · máx 4464 ms (n=36)
-- Recomendación final: mediana 5457 ms · p90 5704 ms · máx 10301 ms (n=11)
-- Mini-chat (career_qa): mediana 2511 ms · p90 6265 ms · máx 6265 ms (n=10)
+- Pregunta (discovery): mediana 1738 ms · p90 3035 ms · máx 3535 ms (n=36)
+- Recomendación final: mediana 6204 ms · p90 6811 ms · máx 7522 ms (n=11)
+- Mini-chat (career_qa): mediana 1824 ms · p90 3541 ms · máx 3541 ms (n=10)
 
 | Caso | Preguntas | Turnos del modelo | Respaldo | Latencia media pregunta | Latencia recomendación | Recomendaciones |
 |---|---|---|---|---|---|---|
-| P01 | 4 | 5/5 | 0 | 2256 ms | 5528 ms | Desarrollo de Software, Redes y Computación en la Nube, Ingeniería de Sistemas |
-| P02 | 5 | 6/6 | 0 | 1772 ms | 5361 ms | Enfermería, Nutrición y Dietética, Enfermería Técnica |
-| P03 | 3 | 4/4 | 0 | 1951 ms | 5475 ms | Diseño Gráfico, Marketing Digital y Publicidad, Diseño y Desarrollo Web |
-| P04 | 3 | 4/4 | 0 | 2588 ms | 5602 ms | Turismo y Hotelería, Negocios Internacionales, Trabajo Social |
-| P05 | 3 | 4/4 | 0 | 1577 ms | 5380 ms | Administración de Empresas (técnica), Administración, Marketing |
-| P06 | 3 | 4/4 | 0 | 2109 ms | 5704 ms | Mecatrónica Automotriz, Electrónica y Automatización Industrial, Soporte de Tecnologías de la Información |
-| P07 | 3 | 4/4 | 0 | 1614 ms | 4944 ms | Ingeniería Ambiental, Medicina Humana, Ingeniería de Minas |
-| P08 | 3 | 4/4 | 0 | 1580 ms | 5206 ms | Derecho, Economía, Trabajo Social |
-| P09 | 3 | 4/4 | 0 | 1521 ms | 5457 ms | Contabilidad, Contabilidad (técnica), Economía |
-| P10 | 3 | 4/4 | 0 | 2233 ms | 4719 ms | Marketing, Diseño Gráfico, Marketing Digital y Publicidad |
-| P01 sin perfil | 4 | 4/5 | 1 | 6168 ms | 10301 ms | Redes y Computación en la Nube, Desarrollo de Software, Ingeniería de Sistemas |
+| P01 | 4 | 4/5 | 1 | 7822 ms | 6617 ms | Desarrollo de Software, Redes y Computación en la Nube, Ingeniería de Sistemas |
+| P02 | 4 | 5/5 | 0 | 2024 ms | 6811 ms | Enfermería, Nutrición y Dietética, Enfermería Técnica |
+| P03 | 3 | 4/4 | 0 | 2324 ms | 6092 ms | Diseño y Desarrollo Web, Arquitectura, Desarrollo de Software |
+| P04 | 3 | 4/4 | 0 | 2270 ms | 6367 ms | Turismo y Hotelería, Negocios Internacionales, Trabajo Social |
+| P05 | 3 | 4/4 | 0 | 2099 ms | 6204 ms | Administración de Empresas (técnica), Administración, Marketing |
+| P06 | 3 | 4/4 | 0 | 2385 ms | 6619 ms | Mecatrónica Automotriz, Electrónica y Automatización Industrial, Soporte de Tecnologías de la Información |
+| P07 | 4 | 5/5 | 0 | 1837 ms | 7522 ms | Ingeniería Ambiental, Medicina Humana, Ingeniería de Minas |
+| P08 | 4 | 5/5 | 0 | 1705 ms | 5293 ms | Derecho, Economía, Trabajo Social |
+| P09 | 3 | 4/4 | 0 | 1560 ms | 5166 ms | Contabilidad, Contabilidad (técnica), Economía |
+| P10 | 3 | 4/4 | 0 | 1846 ms | 5144 ms | Ciencias de la Comunicación, Marketing Digital y Publicidad, Desarrollo de Software |
+| P01 sin perfil | 3 | 4/4 | 0 | 1558 ms | 5262 ms | Mecatrónica Automotriz, Electrónica y Automatización Industrial, Desarrollo de Software |
 
 ## P01
 
 | ms | tipo | fuente | herramientas | detalle |
 |---|---|---|---|---|
-| 3150 | pregunta | model | hacer_pregunta → hacer_pregunta | P1: Imagina que un sábado tienes tiempo libre y quieres aprender algo nuevo por tu cuenta...? → «programas juegos» |
-| 1591 | pregunta | model | hacer_pregunta | P2: Si te da la idea de crear tus propios videojuegos, ¿qué parte te llama más la atención? → «programar el juego» |
-| 2714 | pregunta | model | hacer_pregunta → hacer_pregunta | P3: un sábado libre... ¿qué harías? → «aprender lógica de programación» |
-| 1570 | pregunta | model | hacer_pregunta | P4: Si te proponen un reto lógico en clase, ¿qué haces? → «Ninguna mucho. A mí me gusta tecnología, programar, videojuegos.» |
-| 5528 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | desarrollo-de-software (Afinidad muy alta): Te gusta programar y crear aplicaciones, y es un programa técnico de 3 años con opción pública o beca.<br>redes-y-computacion-en-la-nube (Buen equilibrio práctico): Tu interés en tecnología te lleva a este campo, y es un programa técnico corto con opciones de estudio gratuitas.<br>ingenieria-de-sistemas (Alternativa a explorar): Es una carrera universitaria que combina tecnología y programación, ideal si quieres profundizar más en el área. |
+| 3060 | pregunta | model | hacer_pregunta | P1: Imagina que un sábado tienes tiempo libre para aprender algo nuevo... ¿qué te llama más la atención? → «programar videojuegos» |
+| 1592 | pregunta | model | hacer_pregunta | P2: un proyecto de equipo en clase, ¿qué rol prefieres asumir? → «programar» |
+| 1627 | pregunta | model | hacer_pregunta | P3: si tienes un proyecto de videojuegos, ¿qué te gusta más hacer? → «programar» |
+| 25010 | pregunta | fallback |  | P4: ¿Dónde te imaginas trabajando? → «Ninguna mucho. A mí me gusta tecnología, programar, videojuegos.» |
+| 6617 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | desarrollo-de-software (Afinidad muy alta): Te gusta programar y crear aplicaciones, y es un programa técnico de 3 años con opción pública.<br>redes-y-computacion-en-la-nube (Buen equilibrio práctico): Tu interés en tecnología te lleva a esta carrera técnica de 3 años, también con opción pública.<br>ingenieria-de-sistemas (Alternativa a explorar): Si quieres una carrera universitaria de 5 años, esta se alinea con tu gusto por la tecnología y tiene opción pública. |
 
 ## P02
 
 | ms | tipo | fuente | herramientas | detalle |
 |---|---|---|---|---|
-| 1550 | pregunta | model | hacer_pregunta | P1: ¿Qué harías un sábado libre para pasar el tiempo? → «ayudar a alguien» |
-| 1476 | pregunta | model | hacer_pregunta | P2: un día de lluvia en Arequipa, ¿qué harías? → «ayudar a alguien» |
-| 2743 | pregunta | model | hacer_pregunta → hacer_pregunta | P3: ¿cómo te imaginas trabajando en un equipo? → «ayudar a los demás» |
-| 1571 | pregunta | model | hacer_pregunta | P4: un proyecto de clase, ¿qué rol te gustaría tener? → «el que ayuda» |
-| 1522 | pregunta | model | hacer_pregunta | P5: si tuvieras un presupuesto limitado, ¿qué priorizarías? → «universidad. Mi familia puede pagar hasta S/ 1500 al mes.» |
-| 5361 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | enfermeria (Afinidad muy alta): Te gusta ayudar a personas y tienes interés en salud.<br>nutricion-y-dietetica (Buen equilibrio práctico): Tu interés en deporte y salud se alinea con esta carrera.<br>enfermeria-tecnica (Alternativa a explorar): Es un programa técnico de 3 años que también te permite ayudar a personas en el área de la salud. |
+| 1807 | pregunta | model | hacer_pregunta | P1: ¿Qué te gustaría hacer en un sábado libre? → «ayudar a alguien» |
+| 1682 | pregunta | model | hacer_pregunta | P2: En un trabajo grupal con amigos, ¿qué harías? → «ayudar a los demás» |
+| 2882 | pregunta | model | hacer_pregunta → hacer_pregunta | P3: ¿Qué harías en un sábado libre? → «ayudar a alguien» |
+| 1724 | pregunta | model | hacer_pregunta | P4: un proyecto de ciencias, ¿qué te gustaría investigar? → «salud» |
+| 6811 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | enfermeria (Afinidad muy alta): Te apasiona la salud y ayudar a personas. Es una carrera de 5 años con opción pública o beca.<br>nutricion-y-dietetica (Buen equilibrio práctico): Tu interés en deporte y salud te atrae. También es de 5 años, pero puedes empezar a trabajar antes.<br>enfermeria-tecnica (Alternativa a explorar): Es un programa técnico de 3 años que combina lo que te gusta: salud y ayudar. Es más corto. |
 
 ## P03
 
 | ms | tipo | fuente | herramientas | detalle |
 |---|---|---|---|---|
-| 1715 | pregunta | model | hacer_pregunta | P1: Si un sábado libre quieres diseñar algo para redes sociales... ¿qué harías? → «Dibujaría una ilustración» |
-| 2573 | pregunta | model | hacer_pregunta → hacer_pregunta | P2: un proyecto de diseño gráfico para la escuela... ¿cómo lo harías? → «Ninguna mucho. A mí me gusta dibujar, diseño, redes sociales.» |
-| 1565 | pregunta | model | hacer_pregunta | P3: Si tuvieras que explicar tu dibujo a alguien sin usar palabras... ¿qué harías? → «dibujaría una historia» |
-| 5475 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | diseno-grafico (Afinidad muy alta): Te gusta dibujar y diseñar, y esta carrera usa esas mismas habilidades para crear cosas visuales.<br>marketing-digital-y-publicidad (Buen equilibrio práctico): Usa creatividad para hacer contenido en redes sociales, algo que ya disfrutas hacer.<br>diseno-y-desarrollo-web (Alternativa a explorar): Combina diseño con tecnología, ideal si quieres crear cosas visuales que funcionen en internet. |
+| 2016 | pregunta | model | hacer_pregunta | P1: ¿Qué harías si un sábado libre querías crear algo visual para compartir? → «Dibujar o diseñar» |
+| 1754 | pregunta | model | hacer_pregunta | P2: ...y si tuvieras que explicar una idea compleja a tus amigos con dibujos? → «Usar dibujos» |
+| 3202 | pregunta | model | hacer_pregunta → hacer_pregunta | P3: ¿Qué harías si tuvieras que presentar una idea nueva a un grupo? → «Usar dibujos» |
+| 6092 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | diseno-y-desarrollo-web (Buen equilibrio práctico): Te gusta diseñar y crear cosas visuales, algo que se usa mucho hoy en día.<br>arquitectura (Alternativa a explorar): Tu interés en el diseño te lleva a diseñar espacios y proyectos creativos.<br>desarrollo-de-software (Buen equilibrio práctico): Te gusta crear aplicaciones, algo que combina tu creatividad con tecnología. |
 
 ## P04
 
 | ms | tipo | fuente | herramientas | detalle |
 |---|---|---|---|---|
-| 1689 | pregunta | model | hacer_pregunta | P1: ¿Qué harías si un sábado libre pudieras visitar una ciudad nueva sin preocuparte por el dinero? → «Ninguna mucho. A mí me gusta idiomas, viajar, atender personas.» |
-| 1612 | pregunta | model | hacer_pregunta | P2: ¿En qué situación te sientes más cómodo usando inglés o comunicándote con gente de otros lugares? → «Ninguna mucho. A mí me gusta idiomas, viajar, atender personas.» |
-| 4464 | pregunta | model | hacer_pregunta → hacer_pregunta → hacer_pregunta | P3: ¿Qué harías si pudieras tomar un curso nuevo para mejorar tu inglés? → «Clase de idiomas» |
-| 5602 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | turismo-y-hoteleria (Afinidad muy alta): Te apasionan idiomas, viajar y atender personas, y es un programa técnico de 3 años con opción pública o beca.<br>negocios-internacionales (Buen equilibrio práctico): Tu gusto por idiomas y viajar encaja bien con esta carrera universitaria que te conecta con el mundo.<br>trabajo-social (Alternativa a explorar): Te gusta atender personas, y aunque no coincide directamente con tus intereses principales, es una opción pública de 5 años. |
+| 1834 | pregunta | model | hacer_pregunta | P1: Un sábado libre, ¿qué harías si tu familia te da dinero para salir? → «Viajar con amigos» |
+| 1942 | pregunta | model | hacer_pregunta | P2: En un trabajo grupal, ¿quién se encarga de buscar información y conectar con otros grupos? → «Ninguna mucho. A mí me gusta idiomas, viajar, atender personas.» |
+| 3035 | pregunta | model | hacer_pregunta → hacer_pregunta | P3: un proyecto escolar sobre un país extranjero... ¿qué harías? → «Ninguna mucho. A mí me gusta idiomas, viajar, atender personas.» |
+| 6367 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | turismo-y-hoteleria (Afinidad muy alta): Te apasiona viajar y atender personas, y es un programa técnico de 3 años con opción pública o beca.<br>negocios-internacionales (Buen equilibrio práctico): Tu interés en idiomas y viajar se alinea bien con esta carrera universitaria internacional.<br>trabajo-social (Alternativa a explorar): Te gusta atender personas, y es una carrera universitaria de 5 años con opción pública o beca. |
 
 ## P05
 
 | ms | tipo | fuente | herramientas | detalle |
 |---|---|---|---|---|
-| 1712 | pregunta | model | hacer_pregunta | P1: ¿Qué harías si un sábado libre te pidieran organizar una venta de comida para tu escuela? → «Organizaría la venta» |
-| 1503 | pregunta | model | hacer_pregunta | P2: Si organizas esa venta, ¿qué rol te imaginas que juegas? → «Liderando el grupo» |
-| 1515 | pregunta | model | hacer_pregunta | P3: En un trabajo grupal sobre emprendimiento, ¿cómo te sientes al tener la idea inicial? → «Ninguna mucho. A mí me gusta negocios, emprender, liderar.» |
-| 5380 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | administracion-de-empresas-tecnica (Buen equilibrio práctico): Te apasiona organizar y emprender, y es un programa técnico de 3 años que puedes hacer mientras trabajas.<br>administracion (Afinidad muy alta): Tu interés en liderar y gestionar negocios se alinea con esta carrera universitaria de 5 años.<br>marketing (Alternativa a explorar): Te gusta emprender, y el marketing te ayuda a vender ideas y productos. |
+| 1641 | pregunta | model | hacer_pregunta | P1: ¿Qué te gustaría hacer en un proyecto grupal? → «organizar» |
+| 2952 | pregunta | model | hacer_pregunta → hacer_pregunta | P2: ¿Qué harías en un sábado libre? → «organizar una fiesta» |
+| 1705 | pregunta | model | hacer_pregunta | P3: Si organizas una fiesta, ¿qué te preocupa más? → «Ninguna mucho. A mí me gusta negocios, emprender, liderar.» |
+| 6204 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | administracion-de-empresas-tecnica (Buen equilibrio práctico): Te gusta organizar y emprender, y es un programa técnico de 3 años que puedes hacer mientras trabajas.<br>administracion (Afinidad muy alta): Tu interés en liderar y negocios coincide con esta carrera de 5 años donde hay opciones gratuitas.<br>marketing (Alternativa a explorar): Te gusta los negocios, y el marketing te ayuda a aprender a vender y comunicar ideas. |
 
 ## P06
 
 | ms | tipo | fuente | herramientas | detalle |
 |---|---|---|---|---|
-| 1733 | pregunta | model | hacer_pregunta | P1: un sábado libre… ¿qué harías si tuvieras que arreglar algo en casa? → «reparar un electrodoméstico» |
-| 1657 | pregunta | model | hacer_pregunta | P2: cuando reparas algo, ¿qué te parece más importante: entender cómo funciona o conseguir la pieza correcta? → «Ninguna mucho. A mí me gusta máquinas, reparar equipos, autos.» |
-| 2937 | pregunta | model | hacer_pregunta → hacer_pregunta | P3: en un trabajo grupal… ¿qué prefieres hacer? → «Ninguna mucho. A mí me gusta máquinas, reparar equipos, autos.» |
-| 5704 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | mecatronica-automotriz (Afinidad muy alta): Te gustan los autos y reparar equipos, y este programa técnico de 3 años te da esas habilidades prácticas.<br>electronica-y-automatizacion-industrial (Buen equilibrio práctico): Te gustan las máquinas, y este programa técnico de 3 años te enseña a trabajar con sistemas industriales.<br>soporte-de-tecnologias-de-la-informacion (Alternativa a explorar): Te gusta reparar equipos, y este programa técnico de 3 años te ayuda a entender cómo funcionan las tecnologías. |
+| 1882 | pregunta | model | hacer_pregunta | P1: Si un sábado libre te quedas en casa y tienes que arreglar algo, ¿qué haces primero? → «miré el manual» |
+| 1738 | pregunta | model | hacer_pregunta | P2: un amigo te pide ayuda con una tarea compleja, ¿cómo le ayudas? → «Ninguna mucho. A mí me gusta máquinas, reparar equipos, autos.» |
+| 3535 | pregunta | model | hacer_pregunta → hacer_pregunta | P3: en un trabajo grupal, ¿cómo te organizas para que todo salga bien? → «me pongo a trabajar solo» |
+| 6619 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | mecatronica-automotriz (Afinidad muy alta): Te gusta reparar equipos y autos, y este programa técnico de 3 años coincide con esos intereses.<br>electronica-y-automatizacion-industrial (Buen equilibrio práctico): Te gustan las máquinas y la automatización, un campo donde puedes aplicar tu gusto por arreglar cosas.<br>soporte-de-tecnologias-de-la-informacion (Alternativa a explorar): Te gusta reparar equipos, y este programa técnico te enseña a cuidar y solucionar problemas tecnológicos. |
 
 ## P07
 
 | ms | tipo | fuente | herramientas | detalle |
 |---|---|---|---|---|
-| 1652 | pregunta | model | hacer_pregunta | P1: Si un sábado libre exploras el bosque cercano a tu casa, ¿qué harías? → «Observar animales» |
-| 1607 | pregunta | model | hacer_pregunta | P2: En un trabajo grupal sobre la naturaleza, ¿cómo te sientes al investigar datos de una especie en particular? → «Ninguna mucho. A mí me gusta medio ambiente, naturaleza, investigar.» |
-| 1583 | pregunta | model | hacer_pregunta | P3: Si tienes que investigar un problema ambiental, ¿qué te llama más la atención? → «Ninguna mucho. A mí me gusta medio ambiente, naturaleza, investigar.» |
-| 4944 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | ingenieria-ambiental (Afinidad muy alta): Te gusta medio ambiente, naturaleza e investigar, y es una carrera universitaria de 5 años.<br>medicina-humana (Buen equilibrio práctico): Te gusta investigar y es una carrera universitaria de 7 años.<br>ingenieria-de-minas (Alternativa a explorar): Te gusta naturaleza y es una carrera universitaria de 5 años. |
+| 1983 | pregunta | model | hacer_pregunta | P1: Un sábado libre en Iquitos, ¿qué harías si pudieras explorar algo nuevo? → «Leer sobre el medio ambiente» |
+| 1661 | pregunta | model | hacer_pregunta | P2: Si leeras un libro sobre el medio ambiente, ¿qué te gustaría investigar más? → «Ninguna mucho. A mí me gusta medio ambiente, naturaleza, investigar.» |
+| 1723 | pregunta | model | hacer_pregunta | P3: En un trabajo grupal sobre la selva, ¿cómo ayudarías a tu equipo? → «Ninguna mucho. A mí me gusta medio ambiente, naturaleza, investigar.» |
+| 1981 | pregunta | model | hacer_pregunta | P4: Si pudieras elegir una carrera en Iquitos por tus gustos, ¿cuál sería? → «Ingeniería ambiental» |
+| 7522 | recomendaciones | model | puntuar_carreras → consultar_ficha_carrera → consultar_ficha_carrera → consultar_ficha_carrera → emitir_recomendaciones | ingenieria-ambiental (Afinidad muy alta): Te apasiona el medio ambiente y la naturaleza, y esta carrera te permite investigar esos temas.<br>medicina-humana (Buen equilibrio práctico): Tu interés en investigar se conecta con estudiar cómo funciona el cuerpo humano.<br>ingenieria-de-minas (Alternativa a explorar): Te gusta la naturaleza y el trabajo de campo, y esta carrera combina ambos intereses. |
 
 ## P08
 
 | ms | tipo | fuente | herramientas | detalle |
 |---|---|---|---|---|
-| 1672 | pregunta | model | hacer_pregunta | P1: Si un sábado libre vas a leer un libro sobre historia o actualidad… ¿qué te llama más la atención? → «los debates políticos» |
-| 1572 | pregunta | model | hacer_pregunta | P2: En un trabajo grupal, tu rol es defender una postura. ¿Qué haces primero? → «Ninguna mucho. A mí me gusta debatir, leer, sociedad.» |
-| 1497 | pregunta | model | hacer_pregunta | P3: Si tienes que defender una postura en un debate, ¿qué te ayuda más a convencer? → «Ninguna mucho. A mí me gusta debatir, leer, sociedad.» |
-| 5206 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | derecho (Afinidad muy alta): Te apasiona debatir y leer sobre temas de sociedad, lo que encaja con defender posturas.<br>economia (Buen equilibrio práctico): Te interesa la sociedad y entender cómo funciona el mundo, algo clave en economía.<br>trabajo-social (Alternativa a explorar): Permite trabajar con personas y temas sociales, sin presiones académicas excesivas. |
+| 1860 | pregunta | model | hacer_pregunta | P1: Si un sábado libre leen un libro sobre sociedad y debaten en casa, ¿qué les llama más la atención? → «Ninguna mucho. A mí me gusta debatir, leer, sociedad.» |
+| 1780 | pregunta | model | hacer_pregunta | P2: En un trabajo grupal sobre un problema social, ¿quién se encarga de redactar y defender la idea? → «El mejor redactor» |
+| 1470 | pregunta | model | hacer_pregunta | P3: ¿Qué tipo de noticias o temas sociales le gustaría investigar o escribir sobre? → «Ninguna mucho. A mí me gusta debatir, leer, sociedad.» |
+| 1710 | pregunta | model | hacer_pregunta | P4: Si investiga un tema social, ¿qué método prefiere: entrevistas a personas o analizar documentos? → «Ninguna mucho. A mí me gusta debatir, leer, sociedad.» |
+| 5293 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | derecho (Afinidad muy alta): Te apasiona debatir y leer sobre temas sociales, algo clave en esta carrera.<br>economia (Buen equilibrio práctico): Estudia sociedad y cómo funciona el mundo, con tus habilidades de análisis y redacción.<br>trabajo-social (Alternativa a explorar): Te permite trabajar directamente en problemas sociales, usando tu capacidad para argumentar y escribir. |
 
 ## P09
 
 | ms | tipo | fuente | herramientas | detalle |
 |---|---|---|---|---|
-| 1741 | pregunta | model | hacer_pregunta | P1: Imagina que tienes un sábado libre para explorar una ciudad nueva... ¿qué harías? → «Ninguna mucho. A mí me gusta números, orden, analizar.» |
-| 1439 | pregunta | model | hacer_pregunta | P2: Si tuvieras que organizar un evento con personas, ¿qué te gustaría hacer? → «Ninguna mucho. A mí me gusta números, orden, analizar.» |
-| 1384 | pregunta | model | hacer_pregunta | P3: un trabajo grupal donde hay que resolver problemas... ¿qué harías? → «calcular» |
-| 5457 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | contabilidad (Afinidad muy alta): Te gustan los números y el orden, y esta carrera te permite trabajar con datos de forma organizada.<br>contabilidad-tecnica (Buen equilibrio práctico): Es más corta (3 años) y también se alinea con tus gustos por los números y el orden.<br>economia (Alternativa a explorar): Te gusta analizar, y esta carrera te ayuda a entender cómo funcionan las cosas en la economía. |
+| 1673 | pregunta | model | hacer_pregunta | P1: Si un sábado libre tienes que organizar una lista de compras para tu familia... ¿qué harías? → «Mejor la ordeno yo» |
+| 1516 | pregunta | model | hacer_pregunta | P2: En un trabajo grupal, si alguien no cumple su parte, ¿qué haces? → «Ninguna mucho. A mí me gusta números, orden, analizar.» |
+| 1490 | pregunta | model | hacer_pregunta | P3: Si tienes que calcular cuánto te falta para ahorrar un viaje... ¿qué sientes? → «Ninguna mucho. A mí me gusta números, orden, analizar.» |
+| 5166 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | contabilidad (Afinidad muy alta): Te gustan los números y el orden, y esta carrera tiene opción pública o beca.<br>contabilidad-tecnica (Buen equilibrio práctico): También te gustan los números y el orden, y es un programa técnico de 3 años con opción pública o beca.<br>economia (Alternativa a explorar): Te gusta analizar, y esta carrera tiene opción pública o beca. |
 
 ## P10
 
 | ms | tipo | fuente | herramientas | detalle |
 |---|---|---|---|---|
-| 1496 | pregunta | model | hacer_pregunta | P1: ¿Qué te gustaría hacer en un sábado libre? → «escuchar música» |
-| 2548 | pregunta | model | hacer_pregunta → hacer_pregunta | P2: ¿Qué harías en un trabajo grupal con amigos? → «hacer un video corto» |
-| 2655 | pregunta | model | hacer_pregunta → hacer_pregunta | P3: ¿Qué harías en un proyecto de arte o cultura? → «Ninguna mucho. A mí me gusta música, videos, varias cosas.» |
-| 4719 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | marketing (Buen equilibrio práctico): Te gusta crear contenido, algo clave en marketing.<br>diseno-grafico (Alternativa a explorar): Tu creatividad se usa mucho para diseñar imágenes y videos.<br>marketing-digital-y-publicidad (Buen equilibrio práctico): Te apasiona hacer videos, algo esencial en este programa técnico. |
+| 1524 | pregunta | model | hacer_pregunta | P1: ¿Qué te gustaría hacer un sábado libre? → «escuchar música» |
+| 2543 | pregunta | model | hacer_pregunta → hacer_pregunta | P2: ¿Qué harías en un trabajo grupal en clase? → «hacer un video corto» |
+| 1472 | pregunta | model | hacer_pregunta | P3: ¿Qué te gustaría hacer si tienes un proyecto de arte en clase? → «grabar un video» |
+| 5144 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | ciencias-de-la-comunicacion (Afinidad muy alta): Te gusta contar historias y crear videos, algo central en esta carrera.<br>marketing-digital-y-publicidad (Buen equilibrio práctico): Tu creatividad se usa para hacer contenido digital, y el programa es más corto.<br>desarrollo-de-software (Alternativa a explorar): Te gusta crear aplicaciones, algo que combina tu curiosidad con tecnología. |
 
 ## P01 sin perfil
 
 | ms | tipo | fuente | herramientas | detalle |
 |---|---|---|---|---|
-| 1491 | pregunta | model | hacer_pregunta | P1: ¿Qué te gusta hacer en tu tiempo libre? → «jugar videojuegos» |
-| 4055 | pregunta | model | hacer_pregunta → hacer_pregunta → hacer_pregunta | P2: ¿En qué tipo de trabajos te imaginas que puedas colaborar? → «en un equipo de videojuegos» |
-| 3135 | pregunta | model | hacer_pregunta → hacer_pregunta | P3: ¿prefieres estudiar algo corto (3 años) o una carrera larga (5 años o más)? ¿Tu familia puede pagar la pensión o necesitas opción pública/beca? → «carrera corta para trabajar pronto. Mi familia puede pagar hasta S/ 800 al mes.» |
-| 15991 | pregunta | fallback |  | P4: ¿Dónde te imaginas trabajando? → «Ninguna mucho. A mí me gusta tecnología, programar, videojuegos.» |
-| 10301 | recomendaciones | model | puntuar_carreras → puntuar_carreras → emitir_recomendaciones → emitir_recomendaciones | redes-y-computacion-en-la-nube (Buen equilibrio práctico): Te gusta tecnología y este programa técnico de 3 años coincide con eso. Además, hay opción pública o beca.<br>desarrollo-de-software (Afinidad muy alta): Tu interés en programar es clave aquí. Es un programa técnico de 3 años que se alinea con lo que te apasiona.<br>ingenieria-de-sistemas (Alternativa a explorar): Si tu familia puede pagar más, esta carrera universitaria de 5 años también encaja por tu interés en tecnología. |
+| 1595 | pregunta | model | hacer_pregunta | P1: ¿Qué te gusta más hacer en tu tiempo libre? → «jugar videojuegos» |
+| 1447 | pregunta | model | hacer_pregunta | P2: un sábado libre… ¿qué harías tú? → «juego videojuegos» |
+| 1631 | pregunta | model | hacer_pregunta | P3: ¿cuántos años quieres estudiar y si tu familia puede pagar la pensión o necesitas opción pública/beca? → «carrera corta para trabajar pronto. Mi familia puede pagar hasta S/ 800 al mes.» |
+| 5262 | recomendaciones | model | puntuar_carreras → emitir_recomendaciones | mecatronica-automotriz (Afinidad muy alta): Te gustan los autos y las máquinas, y este programa técnico de 3 años combina ambos intereses.<br>electronica-y-automatizacion-industrial (Buen equilibrio práctico): También te apasionan las máquinas, y este programa técnico de 3 años es una buena opción práctica.<br>desarrollo-de-software (Alternativa a explorar): Es un programa técnico de 3 años con opción pública o beca que se ajusta a tu presupuesto. |
 
 ## Mini-chat (career_qa)
 
 | ms | fuente | herramientas | pregunta | respuesta |
 |---|---|---|---|---|
-| 2511 | model | consultar_ficha_carrera → responder_estudiante | C01: ¿Cuál es la diferencia con Ingeniería de Software? | La diferencia es que Ingeniería de Sistemas diseña todo el sistema tecnológico de una empresa, mientras que Ingeniería de Software se enfoca en construir aplicaciones web y móviles. Ambas son carreras de 5 años y requieren secundaria completa. |
-| 1628 | model | responder_estudiante | C01: ¿Necesito ser un genio en matemática para empezar? | No necesitas ser un genio, solo tener secundaria completa y pasar el examen de admisión. La ficha dice que los cursos del colegio relacionados son matemática e inglés, pero no exige un nivel sobrenatural. |
-| 1377 | model | responder_estudiante | C11: ¿Por qué dura 7 años y qué implica el examen de admisión? | La carrera dura 7 años porque requiere una formación profunda en anatomía, fisiología y enfermedades. El examen de admisión es muy competitivo para seleccionar a quienes tienen las bases necesarias. Implica estudiar ciencias naturales y tener buena preparación académica antes de ingresar. |
-| 3245 | model | consultar_ficha_carrera → consultar_ficha_carrera → consultar_ficha_carrera → responder_estudiante | C11: ¿Qué otras carreras de salud duran menos tiempo? | Hay otras carreras de salud que duran 5 años, menos que Medicina Humana. Enfermería, Odontología y Nutrición y Dietética también son opciones universitarias. La ficha no indica diferencias en la duración entre ellas. |
-| 1260 | model | responder_estudiante | C27: ¿Puedo trabajar al terminar los 3 años? | Sí, al terminar los 3 años tienes salidas laborales como programador, soporte de aplicaciones o pruebas de software. La ficha indica que el programa técnico está enfocado para insertarte pronto en tecnología. |
-| 6265 | model | consultar_ficha_carrera → responder_estudiante → responder_estudiante | C27: ¿Cómo se compara en costo con Ingeniería de Software? | El Desarrollo de Software es un programa técnico de 3 años, mientras que la Ingeniería de Software es una carrera universitaria de 5 años. La pensión, que es lo que se paga por estudiar, va desde S/ 0 hasta S/ 900/mes para el técnico y entre S/ 900 y S/ 2.500/mes para la ingeniería. |
-| 2248 | model | consultar_ficha_carrera → responder_estudiante | C32: ¿Pesa mucho tener notas bajas en letras para esta carrera? | La ficha dice que necesitas secundaria completa, pero no menciona si las notas bajas te impiden entrar. Te sugiero preguntar en el colegio sobre los detalles de la evaluación de ingreso para saberlo con certeza. |
-| 2091 | model | consultar_ficha_carrera → responder_estudiante | C32: ¿Dónde trabajan además de talleres pequeños? | Además de talleres pequeños, los egresados trabajan en concesionarios, haciendo diagnósticos automotrices. También pueden laborar en empresas de mantenimiento o en flotas de transporte. |
-| 2547 | model | consultar_ficha_carrera → responder_estudiante | C37: ¿Puedo trabajar como asistente contable antes de terminar? | Sí, puedes trabajar como asistente contable antes de terminar. La ficha dice que una salida laboral es "Asistencia contable", pero la carrera dura 3 años completos. |
-| 4567 | model | consultar_ficha_carrera → responder_estudiante → responder_estudiante | C37: ¿Qué pasa si quiero luego sacar título universitario? | Sí, puedes continuar con la carrera universitaria de Contabilidad. La duración es de 5 años y la pensión, que es lo que se paga por estudiar, va desde S/ 0 hasta S/ 1,800/mes. Los cursos relacionados son Matemática. |
+| 3541 | model | consultar_ficha_carrera → responder_estudiante → responder_estudiante | C01: ¿Cuál es la diferencia con Ingeniería de Software? | La Ingeniería de Sistemas es más amplia: diseña todo el sistema tecnológico de una empresa, mientras que la de Software se enfoca en construir aplicaciones web y móviles. Ambas son carreras del mismo tipo y requieren secundaria completa para ingresar. Según la ficha oficial: Ingeniería de Sistemas: 5 años; pensión (lo que se paga por estudiar): Desde S/ 0 (opción pública/beca) hasta S/ 2,200/mes. Ingeniería de Software: 5 años; pensión (lo que se paga por estudiar): Entre S/ 900 y S/ 2,500/mes. |
+| 1333 | model | responder_estudiante | C01: ¿Necesito ser un genio en matemática para empezar? | No, no necesitas ser un genio. La ficha dice que solo se requiere haber terminado la secundaria completa y pasar un examen de admisión. |
+| 1286 | model | responder_estudiante | C11: ¿Por qué dura 7 años y qué implica el examen de admisión? | La carrera es larga porque forma profesionales para diagnosticar enfermedades y tomar decisiones clínicas complejas, lo que requiere una formación profunda. El examen de admisión es muy competitivo, pero solo necesitas secundaria completa para postular. Según la ficha oficial: Medicina Humana: 7 años; pensión (lo que se paga por estudiar): Desde S/ 0 (opción pública/beca) hasta S/ 4,500/mes. |
+| 2259 | model | consultar_ficha_carrera → consultar_ficha_carrera → responder_estudiante | C11: ¿Qué otras carreras de salud duran menos tiempo? | Hay otras carreras de salud que duran menos tiempo, como enfermería o nutrición y dietética. Ambas son más cortas que Medicina Humana y tienen opciones públicas para estudiar sin pagar mucho. Según la ficha oficial: Medicina Humana: 7 años; pensión (lo que se paga por estudiar): Desde S/ 0 (opción pública/beca) hasta S/ 4,500/mes. Enfermería: 5 años; pensión (lo que se paga por estudiar): Desde S/ 0 (opción pública/beca) hasta S/ 1,800/mes. Nutrición y Dietética: 5 años; pensión (lo que se paga por estudiar): Desde S/ 0 (opción pública/beca) hasta S/ 1,900/mes. |
+| 2838 | model | responder_estudiante → consultar_ficha_carrera → responder_estudiante | C27: ¿Puedo trabajar al terminar los 3 años? | Sí, al terminar la carrera tienes salida laboral directa en áreas como programación, soporte de aplicaciones y pruebas de software. La carrera está enfocada para que te insertes pronto en el mundo tecnológico. Según la ficha oficial: Desarrollo de Software: 3 años; pensión (lo que se paga por estudiar): Desde S/ 0 (opción pública/beca) hasta S/ 900/mes. |
+| 1824 | model | consultar_ficha_carrera → responder_estudiante | C27: ¿Cómo se compara en costo con Ingeniería de Software? | El Desarrollo de Software es más corto que la Ingeniería de Software, pero tiene opción pública y puede ser más accesible. Ambas carreras te llevan a trabajar en tecnología, aunque el primero se enfoca más directo en programar aplicaciones. Según la ficha oficial: Desarrollo de Software: 3 años; pensión (lo que se paga por estudiar): Desde S/ 0 (opción pública/beca) hasta S/ 900/mes. Ingeniería de Software: 5 años; pensión (lo que se paga por estudiar): Entre S/ 900 y S/ 2,500/mes. |
+| 1617 | model | responder_estudiante | C32: ¿Pesa mucho tener notas bajas en letras para esta carrera? | La ficha indica que se requiere secundaria completa y una evaluación de ingreso, pero no especifica si las notas bajas son un problema. Te sugiero preguntar directamente en la institución sobre los requisitos específicos para esta carrera técnica. |
+| 1599 | model | responder_estudiante | C32: ¿Dónde trabajan además de talleres pequeños? | Además de los talleres pequeños, también puedes trabajar en concesionarios o empresas que manejan flotas de vehículos. La ficha indica que las salidas laborales incluyen diagnósticos y reparaciones en estos lugares más grandes. |
+| 1177 | model | responder_estudiante | C37: ¿Puedo trabajar como asistente contable antes de terminar? | Sí, puedes empezar a trabajar en tareas de caja o planillas mientras estudias, pero la formación completa te dará más seguridad para manejar todo el apoyo contable. |
+| 2192 | model | consultar_ficha_carrera → responder_estudiante | C37: ¿Qué pasa si quiero luego sacar título universitario? | Sí, puedes continuar con la carrera de Contabilidad universitaria. Es más larga que la técnica, pero te da una formación más amplia para trabajar en auditoría o tributación. La decisión final es tuya y la de tu familia. Según la ficha oficial: Contabilidad (técnica): 3 años; pensión (lo que se paga por estudiar): Desde S/ 0 (opción pública/beca) hasta S/ 700/mes. Contabilidad: 5 años; pensión (lo que se paga por estudiar): Desde S/ 0 (opción pública/beca) hasta S/ 1,800/mes. |

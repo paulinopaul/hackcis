@@ -11,6 +11,7 @@ import { CARRERAS_BY_ID } from '@/data/carreras';
 import { getPerfilById } from '@/data/perfiles';
 import { AgentError, runAgent } from './agent';
 import { fichaById, fichaBySlug } from './fichas';
+import { numerosEnTexto } from './guards';
 import type { LlmClient } from './llm';
 import { responderSiEsPreguntaDeSueldo, ultimaPreguntaDelEstudiante } from './sueldos';
 import { promptCareerQa, promptDiscovery, type FaseDiscovery } from './prompts';
@@ -93,6 +94,9 @@ export async function agentDiscovery(
     preguntasPrevias: req.messages.filter((m) => m.role === 'assistant').map((m) => m.content),
     debeSerRestriccion: debePreguntarRestriccion(req),
     fichasConsultadas: new Map(),
+    cifrasDelEstudiante: new Set(
+      req.messages.filter((m) => m.role === 'user').flatMap((m) => numerosEnTexto(m.content))
+    ),
   };
 
   const result = await runAgent({

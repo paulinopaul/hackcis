@@ -158,11 +158,12 @@ describe('Capa 2 — herramienta responder_sin_datos_de_ingresos', () => {
   it('si el modelo la usa para una pregunta de costo, se rechaza y responde la pensión', async () => {
     const { llm, vistos } = llmConGuion([
       { name: 'responder_sin_datos_de_ingresos', args: {} },
-      { name: 'responder_estudiante', args: { texto: 'La pensión, que es lo que se paga por estudiar, va desde S/ 0 hasta S/ 900/mes.' } },
+      { name: 'responder_estudiante', args: { texto: 'La pensión, que es lo que se paga por estudiar, tiene opción pública o beca.' } },
     ]);
     const res = await agentCareerQa(qa('¿Cuánto cobran de pensión?'), llm);
     expect(ultimoTool(vistos[1])?.content).toContain('no sobre ingresos');
-    expect(res.type === 'respuesta_carrera' && res.respuesta.texto).toContain('S/ 900');
+    // La cifra la agrega el código desde el CSV, pegada al nombre de la carrera.
+    expect(res.type === 'respuesta_carrera' && res.respuesta.texto).toContain('Desarrollo de Software: 3 años; pensión (lo que se paga por estudiar): Desde S/ 0');
   });
 
   it('si el modelo la usa para una pregunta sin señal de dinero, se rechaza (falso positivo real del modelo)', async () => {
@@ -170,7 +171,7 @@ describe('Capa 2 — herramienta responder_sin_datos_de_ingresos', () => {
     expect(tieneSenalDeDinero(pregunta)).toBe(false);
     const { llm, vistos } = llmConGuion([
       { name: 'responder_sin_datos_de_ingresos', args: {} },
-      { name: 'responder_estudiante', args: { texto: 'Sí, es un programa técnico de 3 años y puedes trabajar en programación.' } },
+      { name: 'responder_estudiante', args: { texto: 'Sí, es un programa técnico corto y puedes trabajar en programación.' } },
     ]);
     const res = await agentCareerQa(qa(pregunta), llm);
     expect(ultimoTool(vistos[1])?.content).toContain('no habla de dinero');

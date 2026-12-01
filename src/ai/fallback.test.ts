@@ -4,8 +4,9 @@ import { PERFILES } from '@/data/perfiles';
 import { FALLBACK_DEMOS } from './fallback-demos.generated';
 import { FallbackDemosSchema } from './fallback-types';
 import { fallbackCareerQa, fallbackDiscovery, recomendacionDeterminista, respuestaDeterminista } from './fallback-service';
-import { describirPension, fichaById, fichaBySlug } from './fichas';
-import { cifrasPermitidas, numerosEnTexto, revisarTexto } from './guards';
+import { CARRERAS_BASE } from '@/data/carreras.generated';
+import { describirPension, fichaById, fichaBySlug, lineaDatosOficiales } from './fichas';
+import { cifrasPermitidas, numerosEnTexto, revisarTexto, tieneCifras } from './guards';
 import { ChatResponseSchema } from './schemas';
 import { scoreCarreras } from './scoring-provisional';
 import { senalesDesdePerfil, interesesEnTexto } from './senales';
@@ -82,5 +83,24 @@ describe('Respaldo determinista', () => {
 
   it('las respuestas precalculadas cumplen el esquema', () => {
     expect(() => FallbackDemosSchema.parse(FALLBACK_DEMOS)).not.toThrow();
+  });
+
+  it('respuestas precalculadas del mini-chat: el modelo no escribió cifras y cada cifra es una línea oficial del CSV', () => {
+    const lineasValidas = new Set(CARRERAS_BASE.map((c) => lineaDatosOficiales(fichaById(c.id))));
+    const malas: string[] = [];
+    for (const [id, respuestas] of Object.entries(FALLBACK_DEMOS.respuestasCarrera)) {
+      for (const { pregunta, respuesta } of respuestas ?? []) {
+        const [delModelo, datos = ''] = respuesta.texto.split(' Según la ficha oficial:');
+        if (tieneCifras(delModelo) || tieneCifras(respuesta.invitacionFamilia ?? '')) {
+          malas.push(`${id} "${pregunta}": cifras escritas por el modelo → ${delModelo}`);
+        }
+        const lineas = datos.match(/ [^:]+: \d+ años; pensión \(lo que se paga por estudiar\): [^.]+\./g) ?? [];
+        if (datos.replace(/ [^:]+: \d+ años; pensión \(lo que se paga por estudiar\): [^.]+\./g, '').trim() !== '') {
+          malas.push(`${id} "${pregunta}": datos con formato inesperado → ${datos}`);
+        }
+        for (const l of lineas) if (!lineasValidas.has(l.trim())) malas.push(`${id} "${pregunta}": línea que no es del CSV → ${l}`);
+      }
+    }
+    expect(malas).toEqual([]);
   });
 });

@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { agentCareerQa, agentDiscovery, faseDiscovery } from './agent-service';
 import type { LlmClient, LlmMessage, LlmToolDefinition } from './llm';
-import { ChatResponseSchema, type ChatMessage, type DiscoveryRequest } from './schemas';
+import { fichaById, fichaBySlug, lineaDatosOficiales } from './fichas';
+import { quitarOracionesConCifras } from './tools';
+import {
+  ChatResponseSchema,
+  type CareerQaRequest,
+  type ChatMessage,
+  type ChatResponse,
+  type DiscoveryRequest,
+} from './schemas';
 import { handleChat } from './worky-service';
 
 type Paso = (messages: LlmMessage[], tools: LlmToolDefinition[]) => LlmMessage;
@@ -182,6 +190,31 @@ describe('Recomendaciones del agente', () => {
     expect(ultimoTool(llamadas[2].messages)?.content).toContain('aclara que es lo que se paga por estudiar');
   });
 
+  it('sin perfil, acepta el presupuesto que dijo el estudiante y no lo deja cambiar por otra cifra', async () => {
+    const messages: ChatMessage[] = [
+      ...conversacion(5),
+      { role: 'assistant', content: '¿Cuánto puede pagar tu familia al mes?' },
+      { role: 'user', content: 'Mi familia puede pagar hasta S/ 800 al mes.' },
+    ];
+    const resumen = (cifra: number) =>
+      tool('emitir_recomendaciones', {
+        resumenHallazgos: `Te gusta programar y tu familia puede pagar hasta S/ ${cifra} al mes.`,
+        invitacionFamilia: 'Conversen en familia las tres opciones antes de decidir.',
+        recomendaciones: ['desarrollo-de-software', 'ingenieria-de-sistemas', 'redes-y-computacion-en-la-nube'].map((slug) => ({
+          slug,
+          etiquetaAfinidad: 'Alternativa a explorar',
+          porQueEncaja: 'Conecta con tu gusto por la tecnología.',
+        })),
+      });
+    // S/ 800 (dicho por el estudiante) se acepta a la primera:
+    const ok = fakeLlm([puntuarP01, resumen(800)]);
+    expect((await agentDiscovery({ mode: 'discovery', messages }, ok.llm)).type).toBe('recomendaciones');
+    // S/ 950 (inventada) se rechaza con un mensaje que prohíbe reemplazarla:
+    const malo = fakeLlm([puntuarP01, resumen(950), resumen(800)]);
+    await agentDiscovery({ mode: 'discovery', messages }, malo.llm);
+    expect(ultimoTool(malo.llamadas[2].messages)?.content).toContain('nunca cambies una cifra por otra');
+  });
+
   it('rechaza carreras fuera de las candidatas y slugs repetidos', async () => {
     const { llm, llamadas } = fakeLlm([
       puntuarP01,
@@ -201,19 +234,92 @@ describe('Recomendaciones del agente', () => {
   });
 });
 
-describe('career_qa', () => {
-  it('permite cifras de otra carrera solo después de consultar su ficha', async () => {
-    const respuesta = tool('responder_estudiante', {
-      texto: 'Ingeniería de Sistemas dura 5 años y Desarrollo de Software dura 3 años.',
+describe('career_qa: el modelo no escribe cifras, el código agrega los datos oficiales', () => {
+  const qaReq = (content: string, activeCarreraId: CareerQaRequest['activeCarreraId'] = 'C01'): CareerQaRequest => ({
+    mode: 'career_qa',
+    activeCarreraId,
+    messages: [{ role: 'user', content }],
+  });
+  const textoDe = (res: ChatResponse) => (res.type === 'respuesta_carrera' ? res.respuesta.texto : '');
+
+  it('caso del bug: "S/ 900 a S/ 2,500 para ambas carreras" se rechaza y cada cifra queda con su carrera', async () => {
+    const { llm, llamadas } = fakeLlm([
+      tool('consultar_ficha_carrera', { slug: 'ingenieria-de-software' }),
+      tool('responder_estudiante', {
+        texto:
+          'Sistemas diseña todo el sistema de una empresa y Software crea aplicaciones. La pensión, que es lo que se paga por estudiar, va entre S/ 900 y S/ 2,500/mes para ambas carreras.',
+      }),
+      tool('responder_estudiante', {
+        texto: 'Sistemas diseña todo el sistema tecnológico de una empresa; Software se enfoca en crear aplicaciones.',
+      }),
+    ]);
+    const res = await agentCareerQa(qaReq('¿Cuál es la diferencia con Ingeniería de Software?'), llm);
+    expect(ultimoTool(llamadas[2].messages)?.content).toContain('No escribas cifras');
+
+    const texto = textoDe(res);
+    const c01 = fichaById('C01');
+    const c03 = fichaBySlug('ingenieria-de-software');
+    expect(texto).toContain(lineaDatosOficiales(c01)); // "Ingeniería de Sistemas: 5 años; … Desde S/ 0 … hasta S/ 2,200/mes."
+    expect(texto).toContain(lineaDatosOficiales(c03)); // "Ingeniería de Software: 5 años; … Entre S/ 900 y S/ 2,500/mes."
+    expect(texto.indexOf(c01.nombre + ':')).toBeLessThan(texto.indexOf(c03.nombre + ':')); // la activa primero
+    expect(texto).not.toContain('ambas carreras');
+  });
+
+  it('si el modelo insiste con cifras, el código quita esas oraciones y agrega los datos oficiales', async () => {
+    const conCifras = tool('responder_estudiante', {
+      texto: 'Sí, al terminar puedes trabajar en programación. Son 3 años de estudio y cuesta hasta S/ 950.',
     });
-    const { llm, llamadas } = fakeLlm([respuesta, tool('consultar_ficha_carrera', { slug: 'desarrollo-de-software' }), respuesta]);
-    const res = await agentCareerQa(
-      { mode: 'career_qa', activeCarreraId: 'C01', messages: [{ role: 'user', content: '¿Y Desarrollo de Software?' }] },
-      llm
+    const { llm, llamadas } = fakeLlm([conCifras, conCifras]);
+    const res = await agentCareerQa(qaReq('¿Puedo trabajar al terminar los 3 años?', 'C27'), llm);
+    expect(llamadas).toHaveLength(2); // un solo reintento
+    expect(textoDe(res)).toBe(
+      `Sí, al terminar puedes trabajar en programación. Según la ficha oficial: ${lineaDatosOficiales(fichaById('C27'))}`
     );
-    expect(ultimoTool(llamadas[1].messages)?.content).toContain('3');
-    expect(res.type === 'respuesta_carrera' && res.respuesta.texto).toContain('3 años');
-    expect(res.meta.toolCalls).toEqual(['responder_estudiante', 'consultar_ficha_carrera', 'responder_estudiante']);
+    expect(textoDe(res)).not.toContain('950');
+  });
+
+  it('la autocorrección conserva la información cuando solo sobra la frase de duración', () => {
+    expect(
+      quitarOracionesConCifras('Sí, al terminar los 3 años puedes trabajar en programación o soporte. Cuesta hasta S/ 900.')
+    ).toBe('Sí, al terminar la carrera puedes trabajar en programación o soporte.');
+    expect(quitarOracionesConCifras('En 3 años puedes trabajar en administración de redes y soporte en la nube.')).toBe(
+      'Puedes trabajar en administración de redes y soporte en la nube.'
+    );
+    expect(quitarOracionesConCifras('La pensión va desde S/ 0 hasta S/ 900. Es práctica.')).toBe('Es práctica.');
+  });
+
+  it('rechaza cifras escritas con palabras ("cinco años")', async () => {
+    const { llm, llamadas } = fakeLlm([
+      tool('responder_estudiante', { texto: 'Ambas duran cinco años y se parecen mucho.' }),
+      tool('responder_estudiante', { texto: 'Ambas son universitarias y se parecen mucho.' }),
+    ]);
+    await agentCareerQa(qaReq('¿Se parecen?'), llm);
+    expect(ultimoTool(llamadas[1].messages)?.content).toContain('No escribas cifras');
+  });
+
+  it('en una pregunta de duración agrega los datos de la carrera activa', async () => {
+    const { llm } = fakeLlm([tool('responder_estudiante', { texto: 'Es una carrera universitaria larga.' })]);
+    const texto = textoDe(await agentCareerQa(qaReq('¿Cuánto dura?', 'C27'), llm));
+    expect(texto).toBe(`Es una carrera universitaria larga. Según la ficha oficial: ${lineaDatosOficiales(fichaById('C27'))}`);
+  });
+
+  it('si la pregunta no es de costo ni duración y no hay comparación, no agrega nada', async () => {
+    const { llm } = fakeLlm([tool('responder_estudiante', { texto: 'Vas a llevar lógica de programación y pruebas de software.' })]);
+    const texto = textoDe(await agentCareerQa(qaReq('¿Qué cursos voy a llevar?', 'C27'), llm));
+    expect(texto).toBe('Vas a llevar lógica de programación y pruebas de software.');
+  });
+
+  it('con muchas carreras consultadas respeta el largo máximo del contrato', async () => {
+    const { llm } = fakeLlm([
+      tool('consultar_ficha_carrera', { slug: 'enfermeria' }),
+      tool('consultar_ficha_carrera', { slug: 'enfermeria-tecnica' }),
+      tool('consultar_ficha_carrera', { slug: 'nutricion-y-dietetica' }),
+      tool('consultar_ficha_carrera', { slug: 'odontologia' }),
+      tool('responder_estudiante', { texto: 'Hay opciones de salud más cortas que Medicina. '.repeat(7).trim() }),
+    ]);
+    const res = ChatResponseSchema.parse(await agentCareerQa(qaReq('¿Qué otras carreras de salud duran menos?', 'C11'), llm));
+    expect(textoDe(res).length).toBeLessThanOrEqual(700);
+    expect(textoDe(res)).toContain(lineaDatosOficiales(fichaById('C11')));
   });
 });
 

@@ -38,7 +38,7 @@ export function revisarTexto(texto: string, permitidas: Set<number>): string[] {
   const inventadas = [...new Set(numerosEnTexto(texto).filter((n) => !permitidas.has(n)))];
   if (inventadas.length > 0) {
     problemas.push(
-      `Las cifras ${inventadas.join(', ')} no están en las fichas del CSV. Quítalas o cópialas exactas de la ficha.`
+      `Las cifras ${inventadas.join(', ')} no están en las fichas del CSV ni las dijo el estudiante. Quítalas; nunca cambies una cifra por otra.`
     );
   }
   if (mencionaSueldo(texto)) {
@@ -50,6 +50,15 @@ export function revisarTexto(texto: string, permitidas: Set<number>): string[] {
     problemas.push('No ordenes al estudiante qué estudiar: la herramienta orienta, no decide.');
   }
   return problemas;
+}
+
+const CIFRA_EN_PALABRAS_RE =
+  /\b(un|uno|una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+(anos|años)\b|\b(cien|doscientos|trescientos|cuatrocientos|quinientos|seiscientos|setecientos|ochocientos|novecientos|mil)\b/i;
+
+/** ¿El texto trae cifras, en dígitos ("S/ 900", "5 años") o en palabras ("cinco años", "novecientos")? */
+export function tieneCifras(texto: string): boolean {
+  const sinTildes = texto.normalize('NFD').replace(/[̀-ͯ]/g, '');
+  return numerosEnTexto(texto).length > 0 || CIFRA_EN_PALABRAS_RE.test(sinTildes);
 }
 
 /**

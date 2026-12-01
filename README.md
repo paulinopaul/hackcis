@@ -90,7 +90,8 @@ flowchart LR
 
 ### Cómo evitamos que invente
 
-1. **Las cifras salen solo del CSV.** La respuesta trae `fichas` (duración, pensión, requisitos, salidas) construidas desde el CSV, nunca por el modelo. Si el modelo escribe una cifra en su texto que no está en las fichas que consultó, la herramienta la rechaza y el modelo debe reescribir (`src/ai/guards.ts`).
+1. **Las cifras salen solo del CSV.** La respuesta trae `fichas` (duración, pensión, requisitos, salidas) construidas desde el CSV, nunca por el modelo. En las recomendaciones, si el modelo escribe una cifra que no está en las fichas que consultó (o que no dijo el propio estudiante, como su presupuesto), la herramienta la rechaza y el modelo debe reescribir (`src/ai/guards.ts`).
+   - **En el mini-chat el modelo no escribe cifras: las escribe el código.** Al final de la respuesta se agrega "Según la ficha oficial:" con una línea por carrera consultada (`Nombre: N años; pensión (lo que se paga por estudiar): …`). Así una comparación nunca atribuye la pensión de una carrera a otra. Si el modelo insiste en escribir cifras, el código quita esas frases (autocorrección) en vez de gastar más intentos.
 2. **Sin porcentajes ni órdenes** ("debes estudiar…").
 3. **Pensión ≠ sueldo (no tenemos datos de sueldos)** — tres capas en `src/ai/sueldos.ts`:
    - **Capa 1, la pensión siempre como pago:** toda frase que la menciona dice que es "lo que se paga por estudiar". El respaldo usa una sola función (`describirPension`); al modelo se le rechaza el texto si no lo aclara, o si habla de sueldos, de "ganar"/"cobrar" con cifras o promete ingresos ("puedes vivir bien").
@@ -125,9 +126,9 @@ Ver el detalle en [`docs/evaluacion-agente.md`](docs/evaluacion-agente.md).
 
 | Turno | Mediana | p90 |
 |---|---|---|
-| Pregunta (discovery) | ~1.7 s | ~3.1 s |
-| Recomendación final (2–3 herramientas) | ~5.5 s | ~5.7 s |
-| Mini-chat (career_qa) | ~2.5 s | ~4.6 s |
+| Pregunta (discovery) | ~1.7 s | ~3.0 s |
+| Recomendación final (2–3 herramientas) | ~6.2 s | ~6.8 s |
+| Mini-chat (career_qa) | ~1.8 s | ~3.5 s |
 | Pregunta de ingresos atrapada por el detector | ~0 s | — |
 | Pregunta de ingresos decidida por el modelo (herramienta) | ~1 s | — |
 

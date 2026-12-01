@@ -49,6 +49,15 @@ export function etiquetaPension(ficha: Pick<FichaCarrera, 'pensionTexto'>): stri
   return `Pensión (lo que se PAGA por estudiar, no un sueldo): ${ficha.pensionTexto}`;
 }
 
+/**
+ * Una línea de datos oficiales por carrera, escrita por el CÓDIGO (nunca por el
+ * modelo), con cada cifra pegada al nombre de su carrera:
+ *   "Desarrollo de Software: 3 años; pensión (lo que se paga por estudiar): Desde S/ 0 (opción pública/beca) hasta S/ 900/mes."
+ */
+export function lineaDatosOficiales(ficha: FichaCarrera): string {
+  return `${ficha.nombre}: ${ficha.duracionAnios} años; pensión (lo que se paga por estudiar): ${ficha.pensionTexto}.`;
+}
+
 export function fichaById(id: CarreraId | string): FichaCarrera {
   const carrera = getCarreraBaseById(id);
   if (!carrera) throw new Error(`Carrera desconocida: ${id}`);
