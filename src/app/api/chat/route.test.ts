@@ -1,6 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AVISO_ORIENTACION, ChatErrorResponseSchema, ChatResponseSchema } from '@/ai/schemas';
-import { POST } from './route';
+import { GET, POST } from './route';
+
+// Las pruebas de la ruta no dependen de Ollama: usan las respuestas fijas.
+beforeAll(() => {
+  vi.stubEnv('WORKY_AI_PROVIDER', 'mock');
+  vi.stubEnv('OLLAMA_BASE_URL', 'http://127.0.0.1:9');
+});
+afterAll(() => vi.unstubAllEnvs());
 
 function post(body: unknown) {
   return POST(
@@ -43,5 +50,10 @@ describe('POST /api/chat', () => {
   it('responde 400 si el cuerpo no es JSON', async () => {
     const res = await post('esto no es json');
     expect(res.status).toBe(400);
+  });
+
+  it('GET informa el estado aunque Ollama no esté disponible', async () => {
+    const res = await GET(new Request('http://localhost/api/chat'));
+    expect(await res.json()).toMatchObject({ provider: 'mock', ollamaDisponible: false });
   });
 });

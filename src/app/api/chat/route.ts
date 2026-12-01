@@ -3,13 +3,19 @@ import {
   ChatResponseSchema,
   type ChatErrorResponse,
 } from '@/ai/schemas';
-import { handleChat } from '@/ai/worky-service';
+import { getAiStatus, handleChat } from '@/ai/worky-service';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 function errorResponse(status: number, body: ChatErrorResponse) {
   return Response.json(body, { status });
+}
+
+/** GET /api/chat → estado del modelo. GET /api/chat?warmup=1 → además lo carga en la GPU. */
+export async function GET(req: Request) {
+  const warmup = new URL(req.url).searchParams.get('warmup') === '1';
+  return Response.json(await getAiStatus({ warmup }));
 }
 
 export async function POST(req: Request) {

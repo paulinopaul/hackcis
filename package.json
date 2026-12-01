@@ -10,7 +10,9 @@
     "test": "vitest run",
     "sync:data": "tsx scripts/sync-csv.ts",
     "build:prompts": "tsx scripts/build-prompts.ts",
-    "verify:assets": "tsx scripts/verify-assets.ts"
+    "verify:assets": "tsx scripts/verify-assets.ts",
+    "eval:agent": "tsx scripts/eval-agent.ts",
+    "build:fallback": "tsx scripts/build-fallback.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^1.2.0",

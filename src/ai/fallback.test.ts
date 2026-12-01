@@ -1,0 +1,86 @@
+import { describe, expect, it } from 'vitest';
+import { CARRERAS } from '@/data/carreras';
+import { PERFILES } from '@/data/perfiles';
+import { FALLBACK_DEMOS } from './fallback-demos.generated';
+import { FallbackDemosSchema } from './fallback-types';
+import { fallbackCareerQa, fallbackDiscovery, recomendacionDeterminista, respuestaDeterminista } from './fallback-service';
+import { fichaById, fichaBySlug } from './fichas';
+import { cifrasPermitidas, numerosEnTexto, revisarTexto } from './guards';
+import { ChatResponseSchema } from './schemas';
+import { scoreCarreras } from './scoring-provisional';
+import { senalesDesdePerfil, interesesEnTexto } from './senales';
+
+describe('Guardas de cifras', () => {
+  it('lee cifras con separadores de miles', () => {
+    expect(numerosEnTexto('Desde S/ 0 hasta S/ 2,200/mes, 5 años; 2 200 o 2.200')).toEqual([0, 2200, 5, 2200, 2200]);
+  });
+
+  it('acepta cifras del CSV y rechaza inventadas, porcentajes y órdenes', () => {
+    const permitidas = cifrasPermitidas([fichaById('C01')]);
+    expect(revisarTexto('Dura 5 años, hasta S/ 2,200.', permitidas)).toEqual([]);
+    expect(revisarTexto('Dura 4 años.', permitidas)[0]).toContain('4');
+    expect(revisarTexto('Encaja al 90%.', permitidas)[0]).toContain('porcentajes');
+    expect(revisarTexto('Debes estudiar esto.', permitidas)[0]).toContain('no decide');
+  });
+});
+
+describe('Pre-scoring provisional con los perfiles ficticios', () => {
+  const top = (id: string, n = 3) => {
+    const perfil = PERFILES.find((p) => p.id === id)!;
+    return scoreCarreras(senalesDesdePerfil(perfil), CARRERAS).slice(0, n).map((s) => s.slug);
+  };
+
+  it('P01 (tecnología, S/ 800, carrera corta) prioriza programas técnicos de tecnología', () => {
+    expect(top('P01')).toContain('desarrollo-de-software');
+  });
+  it('P06 (máquinas y autos, programa técnico) pone Mecatrónica Automotriz primero', () => {
+    expect(top('P06', 1)).toEqual(['mecatronica-automotriz']);
+  });
+  it('P09 (opción pública o beca) solo recibe carreras con pensión desde S/ 0 en su top 3', () => {
+    for (const slug of top('P09')) expect(fichaBySlug(slug).pensionMinSoles).toBe(0);
+  });
+  it('"redes sociales" no se confunde con "redes"', () => {
+    expect(interesesEnTexto('me gustan las redes sociales')).toEqual(['redes sociales']);
+  });
+});
+
+describe('Respaldo determinista', () => {
+  it('da 3 recomendaciones válidas y distintas para los 10 perfiles ficticios', () => {
+    for (const perfil of PERFILES) {
+      const rec = recomendacionDeterminista([{ role: 'user', content: 'Hola' }], perfil);
+      expect(new Set(rec.recomendaciones.map((r) => r.slug)).size).toBe(3);
+      for (const r of rec.recomendaciones) {
+        expect(revisarTexto(r.porQueEncaja, cifrasPermitidas([fichaBySlug(r.slug)], perfil))).toEqual([]);
+      }
+    }
+  });
+
+  it('sin perfil usa los intereses que el estudiante escribió', () => {
+    const rec = recomendacionDeterminista([{ role: 'user', content: 'Me encanta cocinar y emprender' }]);
+    expect(rec.recomendaciones.map((r) => r.slug)).toContain('gastronomia');
+  });
+
+  it('responde preguntas de carrera solo con datos del CSV', () => {
+    const ficha = fichaById('C11');
+    expect(respuestaDeterminista('¿Cuánto dura?', ficha).texto).toContain('7 años');
+    expect(respuestaDeterminista('¿Cuánto cuesta?', ficha).texto).toContain(ficha.pensionTexto);
+    expect(respuestaDeterminista('¿Cuánto gana un médico?', ficha).texto).toContain('no tiene datos de sueldos');
+  });
+
+  it('las respuestas del respaldo cumplen el contrato', () => {
+    const r1 = fallbackDiscovery({ mode: 'discovery', messages: [{ role: 'user', content: 'Hola' }] }, 'test');
+    const r2 = fallbackDiscovery(
+      { mode: 'discovery', messages: [{ role: 'user', content: 'Hola' }], activeProfileId: 'P09', resultadoDirecto: true },
+      'test'
+    );
+    const r3 = fallbackCareerQa(
+      { mode: 'career_qa', activeCarreraId: 'C40', messages: [{ role: 'user', content: '¿Qué requisitos piden?' }] },
+      'test'
+    );
+    for (const r of [r1, r2, r3]) expect(ChatResponseSchema.parse(r).meta.source).toBe('fallback');
+  });
+
+  it('las respuestas precalculadas cumplen el esquema', () => {
+    expect(() => FallbackDemosSchema.parse(FALLBACK_DEMOS)).not.toThrow();
+  });
+});
