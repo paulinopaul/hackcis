@@ -1,5 +1,8 @@
 import { slugifyEs } from '@/domain/vocational/formatters';
 import type { AreaCarrera, CarreraId } from '@/domain/vocational/types';
+import { getCarreraById } from '@/data/carreras';
+import { CAREER_ASCII_BY_ID, type CareerAsciiScenes } from './career-ascii-map';
+import type { CareerStickerSet } from './career-sticker-sets';
 
 /**
  * Palette of the Worky landing (`/`). It stays in force there through
@@ -383,11 +386,19 @@ const MASCOT_FILTER: Record<AreaCarrera, string> = {
   'Servicios': 'hue-rotate(-24deg) saturate(1.02)',
 };
 
-type PilotWorld = CareerWorld & { visual: CareerVisual; cursorEffect: CareerCursorEffect };
+type CompleteCareerWorld = CareerWorld & {
+  cursorEffect: CareerCursorEffect;
+  stickerSet: CareerStickerSet;
+  ascii: CareerAsciiScenes;
+};
+type PilotId = 'C04' | 'C12' | 'C21' | 'C28' | 'C32';
+type PilotWorld = CompleteCareerWorld & { visual: CareerVisual };
+type ExpansionId = Exclude<CarreraId, PilotId>;
 
-export const CAREER_WORLDS_BY_ID: Readonly<Partial<Record<CarreraId, PilotWorld>>> = {
+const PILOT_WORLDS: Record<PilotId, PilotWorld> = {
   C04: {
     ...CLOUD, visual: 'radar', cursorEffect: 'ascii-scan', edge: 'arch',
+    stickerSet: 'radar', ascii: CAREER_ASCII_BY_ID.C04,
     heroFrom: '#050908', heroTo: '#122A20', ink: '#E5FCEE',
     accent: '#2EFF9B', accent2: '#FFB020', highlight: '#050908',
     calmBand: '#142B22', storyBand: '#19352A', studyBand: '#142B22', closeBand: '#19352A',
@@ -397,6 +408,7 @@ export const CAREER_WORLDS_BY_ID: Readonly<Partial<Record<CarreraId, PilotWorld>
   },
   C21: {
     ...CIVIC, visual: 'imprint', cursorEffect: 'folio-light',
+    stickerSet: 'imprint', ascii: CAREER_ASCII_BY_ID.C21,
     heroFrom: '#F6EFE6', heroTo: '#EEE1CE', ink: '#2C2013',
     accent: '#5C4120', accent2: '#B89352', highlight: '#F6EFE6',
     calmBand: '#F6EFE6', storyBand: '#F2E7D8', studyBand: '#F6EFE6', closeBand: '#EDE3D2',
@@ -406,6 +418,7 @@ export const CAREER_WORLDS_BY_ID: Readonly<Partial<Record<CarreraId, PilotWorld>
   },
   C12: {
     ...HEALTH, visual: 'pulse', cursorEffect: 'clinical-lens',
+    stickerSet: 'pulse', ascii: CAREER_ASCII_BY_ID.C12,
     heroFrom: '#EBF4FB', heroTo: '#FFFFFF', ink: '#153946',
     accent: '#0E5A50', accent2: '#0284C7', highlight: '#FFFFFF',
     calmBand: '#FFFFFF', storyBand: '#EBF4FB', studyBand: '#F4F9FD', closeBand: '#EBF4FB',
@@ -415,6 +428,7 @@ export const CAREER_WORLDS_BY_ID: Readonly<Partial<Record<CarreraId, PilotWorld>
   },
   C32: {
     ...ENGINEERING, visual: 'drafting', cursorEffect: 'cad-crosshair', edge: 'arch',
+    stickerSet: 'drafting', ascii: CAREER_ASCII_BY_ID.C32,
     heroFrom: '#111214', heroTo: '#181A1F', ink: '#F3F4F6',
     accent: '#FF6B2C', accent2: '#F3F4F6', highlight: '#111214',
     calmBand: '#111214', storyBand: '#181A1F', studyBand: '#111214', closeBand: '#181A1F',
@@ -423,11 +437,99 @@ export const CAREER_WORLDS_BY_ID: Readonly<Partial<Record<CarreraId, PilotWorld>
   },
   C28: {
     ...CLOUD, visual: 'topology', cursorEffect: 'network-ripple', accent2: '#FFFFFF',
+    stickerSet: 'topology', ascii: CAREER_ASCII_BY_ID.C28,
     mascot: familyMascot('Tecnología', MASCOT_FILTER['Tecnología']),
   },
 };
 
-function careerOverride(id: string): PilotWorld | undefined {
+type CareerPalette = readonly [
+  tone: 'light' | 'dark', surface: string, accent: string, cursor: CareerCursorEffect, stickers: CareerStickerSet
+];
+
+const EXPANSION_PALETTES: Record<ExpansionId, CareerPalette> = {
+  C01: ['dark', '#081B2E', '#79D8FF', 'network-ripple', 'systems'],
+  C02: ['dark', '#1C1234', '#D7B5FF', 'ascii-scan', 'data'],
+  C03: ['dark', '#181A36', '#A7B8FF', 'ascii-scan', 'systems'],
+  C05: ['dark', '#102327', '#7CE8CB', 'cad-crosshair', 'mechanical'],
+  C06: ['light', '#F6F2E9', '#654720', 'cad-crosshair', 'business'],
+  C07: ['dark', '#152333', '#FFE29C', 'cad-crosshair', 'architecture'],
+  C08: ['dark', '#222536', '#CBD8FF', 'cad-crosshair', 'mechanical'],
+  C09: ['light', '#F0F7E9', '#265A34', 'clinical-lens', 'environment'],
+  C10: ['dark', '#2A1B10', '#FFC07E', 'cad-crosshair', 'mining'],
+  C11: ['light', '#ECF6FE', '#135A78', 'clinical-lens', 'care'],
+  C13: ['light', '#F5EEFB', '#603C83', 'clinical-lens', 'psychology'],
+  C14: ['light', '#EDF9F7', '#155C62', 'clinical-lens', 'dental'],
+  C15: ['light', '#FFF4E3', '#775215', 'clinical-lens', 'nutrition'],
+  C16: ['light', '#EFF4FB', '#27466E', 'folio-light', 'business'],
+  C17: ['dark', '#102C2C', '#8DDEC0', 'folio-light', 'finance'],
+  C18: ['dark', '#221D34', '#E3C581', 'network-ripple', 'finance'],
+  C19: ['light', '#FEF2F6', '#893657', 'network-ripple', 'media'],
+  C20: ['dark', '#11242F', '#A8DCB8', 'network-ripple', 'business'],
+  C22: ['light', '#FDF1E9', '#823B25', 'folio-light', 'media'],
+  C23: ['light', '#FFF8E3', '#624C14', 'folio-light', 'education'],
+  C24: ['light', '#F7F1F7', '#6E3E69', 'folio-light', 'education'],
+  C25: ['light', '#F1EDE4', '#4F5040', 'cad-crosshair', 'architecture'],
+  C26: ['dark', '#241431', '#EEB5F0', 'folio-light', 'design'],
+  C27: ['dark', '#101E1F', '#B9F096', 'ascii-scan', 'systems'],
+  C29: ['dark', '#141E28', '#9CE2D5', 'network-ripple', 'systems'],
+  C30: ['dark', '#211930', '#FFB4BC', 'ascii-scan', 'design'],
+  C31: ['dark', '#202318', '#D8EE98', 'cad-crosshair', 'mechanical'],
+  C33: ['dark', '#202336', '#FFDE69', 'cad-crosshair', 'mechanical'],
+  C34: ['light', '#F0FAFC', '#18566A', 'clinical-lens', 'pulse'],
+  C35: ['light', '#FFF1E9', '#873C25', 'folio-light', 'culinary'],
+  C36: ['light', '#F0F3FA', '#40507C', 'folio-light', 'business'],
+  C37: ['light', '#EFF7EE', '#365A37', 'folio-light', 'finance'],
+  C38: ['dark', '#1A2B35', '#B0E8FA', 'network-ripple', 'business'],
+  C39: ['dark', '#2B1630', '#FFB9E5', 'network-ripple', 'media'],
+  C40: ['light', '#EAF5F4', '#225D59', 'network-ripple', 'travel'],
+};
+
+function tint(surface: string, accent: string, ratio: number): string {
+  const components = [1, 3, 5].map((offset) => {
+    const base = Number.parseInt(surface.slice(offset, offset + 2), 16);
+    const target = Number.parseInt(accent.slice(offset, offset + 2), 16);
+    return Math.round(base + (target - base) * ratio).toString(16).padStart(2, '0');
+  });
+  return `#${components.join('')}`;
+}
+
+function createCareerWorld(id: ExpansionId, palette: CareerPalette): CompleteCareerWorld {
+  const { area } = getCarreraById(id);
+  const parent = BRANDS[BRAND_BY_CAREER[id] ?? BRAND_BY_AREA[area]];
+  const [tone, surface, accent, cursorEffect, stickerSet] = palette;
+  const light = tone === 'light';
+  const ink = light ? '#17202C' : '#F5F6F8';
+  return {
+    ...parent,
+    heroFrom: surface,
+    heroTo: tint(surface, accent, .07),
+    ink,
+    accent,
+    accent2: tint(accent, '#FFFFFF', light ? .46 : .24),
+    highlight: light ? '#FFFFFF' : surface,
+    calmBand: surface,
+    storyBand: tint(surface, accent, .06),
+    studyBand: tint(surface, '#FFFFFF', light ? .42 : .035),
+    closeBand: tint(surface, accent, .085),
+    bandInk: ink,
+    bandAccent: accent,
+    mascot: familyMascot(area, MASCOT_FILTER[area]),
+    cursorEffect,
+    stickerSet,
+    ascii: CAREER_ASCII_BY_ID[id],
+  };
+}
+
+const expandedWorlds = Object.fromEntries(
+  (Object.keys(EXPANSION_PALETTES) as ExpansionId[]).map((id) => [id, createCareerWorld(id, EXPANSION_PALETTES[id])])
+) as Record<ExpansionId, CompleteCareerWorld>;
+
+export const CAREER_WORLDS_BY_ID: Readonly<Record<CarreraId, CompleteCareerWorld>> = {
+  ...expandedWorlds,
+  ...PILOT_WORLDS,
+};
+
+function careerOverride(id: string): CompleteCareerWorld | undefined {
   return Object.hasOwn(CAREER_WORLDS_BY_ID, id) ? CAREER_WORLDS_BY_ID[id as CarreraId] : undefined;
 }
 
@@ -450,6 +552,8 @@ export function resolveCareerBrand(career: CareerWorldKey): CareerBrandId {
   return careerOverride(career.id)?.brand ?? BRAND_BY_CAREER[career.id] ?? BRAND_BY_AREA[career.area] ?? 'cloud';
 }
 
+export function resolveCareerWorld(career: CareerWorldKey & { id: CarreraId }): CompleteCareerWorld;
+export function resolveCareerWorld(career: CareerWorldKey): CareerWorld;
 export function resolveCareerWorld(career: CareerWorldKey): CareerWorld {
   const override = careerOverride(career.id);
   if (override) return override;

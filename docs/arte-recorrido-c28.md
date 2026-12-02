@@ -1,5 +1,13 @@
 # Brief Oficial de Arte y Sistema de Prompts — Worky
 
+## Recorrido inmersivo para las 40 carreras
+
+Las 40 carreras usan el mismo recorrido inmersivo, con paletas y selecciones de arte por carrera. `src/features/worky/lib/career-ascii-map.ts` define seis piezas distintas por carrera: portada, tres momentos del día, estudio y familia. El reproductor carga cada escena cuando se acerca al área visible y muestra un fotograma fijo al pausar los efectos, con movimiento reducido o sin hover.
+
+El hero conserva el orden `hero-isometrico.webp` → `card.webp` → ASCII. Las otras escenas usan su WebP si existe y, si falla la carga, muestran la pieza del registro. C28 conserva su hero fotográfico y usa ASCII en los tres momentos en lugar de los diagramas planos anteriores, que no se borraron. Las calcomanías se distribuyen entre los márgenes de las cinco bandas principales.
+
+La voz de Worky sigue siendo manual. Si falta la grabación del tramo activo, el mismo panel permite leer la transcripción o, cuando el navegador lo admite, escucharla con voz del navegador.
+
 ## Hito 1: piloto de cinco carreras
 
 El catálogo abre el recorrido inmersivo para C04, C21, C12, C32 y C28. Cada carrera carga primero `hero-isometrico.webp`, luego `card.webp` y, si ambos faltan, su propia ilustración SVG. El gráfico ligado al scroll es una capa independiente: queda visible y estático al pausar efectos, con movimiento reducido o sin hover.

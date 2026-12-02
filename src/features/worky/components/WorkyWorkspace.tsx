@@ -2,7 +2,6 @@
 
 import { CareerArtwork } from './CareerArtwork';
 import { CareerJourney } from './CareerJourney';
-import { hasCareerWorldOverride } from '../lib/career-worlds';
 import {
   AnimatePresence,
   MotionConfig,
@@ -46,19 +45,7 @@ import {
 } from '@/features/worky/lib/recommendations';
 
 type View = 'home' | 'chat' | 'explore' | 'results' | 'route' | 'career';
-type CareerTab = 'day' | 'study' | 'family';
-
 const ASSET = '/assets/worky-v6';
-const AREA_SCENES: Record<AreaCarrera, string> = {
-  Tecnología: `${ASSET}/10a24a1a492bc8dc.webp`,
-  Ingeniería: `${ASSET}/6e9e3bf52ca04035.webp`,
-  Salud: `${ASSET}/343db7fc7f1318e8.webp`,
-  Negocios: `${ASSET}/a496c2a77907bcdd.webp`,
-  'Sociales y comunicación': `${ASSET}/a496c2a77907bcdd.webp`,
-  'Arte y diseño': `${ASSET}/e1cce228d07a4c15.webp`,
-  Industria: `${ASSET}/6e9e3bf52ca04035.webp`,
-  Servicios: `${ASSET}/a1ef46a4570dfbc7.webp`,
-};
 const AREA_ISLANDS: Record<AreaCarrera, string> = {
   Tecnología: `${ASSET}/islas/tecnologia.webp`,
   Ingeniería: `${ASSET}/islas/ingenieria.webp`,
@@ -79,7 +66,7 @@ const AREA_ICONS: Record<AreaCarrera, string> = {
   Industria: '⌁',
   Servicios: '◇',
 };
-const AREAS = Object.keys(AREA_SCENES) as AreaCarrera[];
+const AREAS = Object.keys(AREA_ISLANDS) as AreaCarrera[];
 const HOME_AREAS = [
   { area: 'Tecnología', image: '02724a13f232bc8f.webp' },
   { area: 'Ingeniería', image: 'ffd8ec3fad98025b.webp' },
@@ -182,9 +169,6 @@ export function WorkyWorkspace({
   const [view, setView] = useState<View>('home');
   const [selectedArea, setSelectedArea] = useState<AreaCarrera | null>(null);
   const [selectedCareerId, setSelectedCareerId] = useState<CarreraId>(CARRERAS[0].id);
-  const [careerTab, setCareerTab] = useState<CareerTab>('day');
-  const [activeHotspot, setActiveHotspot] = useState(0);
-  const [cameraZoom, setCameraZoom] = useState(1);
   const [mapZoom, setMapZoom] = useState(1);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
@@ -194,8 +178,6 @@ export function WorkyWorkspace({
   const [profileId, setProfileId] = useState('');
   const [expandedCareerId, setExpandedCareerId] = useState<CarreraId | null>(null);
   const [draft, setDraft] = useState('');
-  const [isNarrating, setIsNarrating] = useState(false);
-  const [voiceStatus, setVoiceStatus] = useState('Voz del navegador opcional; no es audio SOL.');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showHowItWorks, setShowHowItWorks] = useState(false);
   const [motionPaused, setMotionPaused] = useState(false);
@@ -210,7 +192,7 @@ export function WorkyWorkspace({
   const parallaxY = useSpring(pointerY, { stiffness: 45, damping: 20, mass: 0.6 });
 
   const selectedCareer = CARRERAS.find((career) => career.id === selectedCareerId) ?? CARRERAS[0];
-  const immersiveCareer = view === 'career' && hasCareerWorldOverride(selectedCareer.id);
+  const immersiveCareer = view === 'career';
   const activeProfile = PERFILES.find((profile) => profile.id === profileId);
   const recommendationSignals = [
     ...(activeProfile?.intereses ?? []),
@@ -242,8 +224,6 @@ export function WorkyWorkspace({
   const areaCareers = selectedArea ? filteredCareers : [];
 
   function navigate(nextView: View) {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    setIsNarrating(false);
     setView(nextView);
     if (nextView === 'results') setHasSeenResults(true);
     setMobileMenuOpen(false);
@@ -253,9 +233,6 @@ export function WorkyWorkspace({
   function openCareer(career: Carrera) {
     setSelectedCareerId(career.id);
     setVisitedIds((current) => current.includes(career.id) ? current : [...current, career.id]);
-    setCareerTab('day');
-    setActiveHotspot(0);
-    setCameraZoom(1);
     navigate('career');
   }
 
@@ -286,30 +263,6 @@ export function WorkyWorkspace({
     setAnswers([]);
     setDraft('');
     navigate('chat');
-  }
-
-  function toggleNarration() {
-    if (!('speechSynthesis' in window)) {
-      setVoiceStatus('Este navegador no dispone de voz. Puedes leer el contenido de la carrera.');
-      return;
-    }
-    if (isNarrating) {
-      window.speechSynthesis.cancel();
-      setIsNarrating(false);
-      setVoiceStatus('Narración detenida.');
-      return;
-    }
-    const text = `${selectedCareer.nombre}. ${selectedCareer.guionDiaSol}`;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'es-PE';
-    utterance.onend = () => setIsNarrating(false);
-    utterance.onerror = () => {
-      setIsNarrating(false);
-      setVoiceStatus('No se pudo reproducir la voz local.');
-    };
-    window.speechSynthesis.speak(utterance);
-    setIsNarrating(true);
-    setVoiceStatus('Lectura del navegador; no es narración SOL.');
   }
 
   function renderHome() {
@@ -614,72 +567,17 @@ export function WorkyWorkspace({
   }
 
   function renderCareer() {
-    if (immersiveCareer) {
-      return (
-        <CareerJourney
-          key={selectedCareer.id}
-          career={selectedCareer}
-          motionOff={motionPaused}
-          saved={savedIds.includes(selectedCareer.id)}
-          onSave={() => toggleSaved(selectedCareer.id)}
-          onBack={() => navigate('explore')}
-          onResults={() => navigate('results')}
-          onToggleMotion={() => setMotionPaused((paused) => !paused)}
-        />
-      );
-    }
-    const scene = AREA_SCENES[selectedCareer.area];
-    const activeDay = selectedCareer.unDiaEnLaVida[activeHotspot] ?? selectedCareer.resumenSimple;
     return (
-      <section className="worky-career-detail">
-        <button className="worky-back-button" onClick={() => navigate('explore')}><ChevronLeft size={17} /> Volver a explorar</button>
-        <div className="worky-career-detail-heading">
-          <div><span className="worky-eyebrow"><Compass size={14} /> Explora esta carrera</span><h1>{selectedCareer.nombre}</h1><p>{selectedCareer.resumenSimple}</p><button className={`worky-button ${savedIds.includes(selectedCareer.id) ? 'worky-button-saved' : 'worky-button-glass'}`} onClick={() => toggleSaved(selectedCareer.id)}><Heart size={16} fill={savedIds.includes(selectedCareer.id) ? 'currentColor' : 'none'} />{savedIds.includes(selectedCareer.id) ? 'Guardada en mi ruta' : 'Guardar carrera'}</button></div>
-          <CareerArtwork id={selectedCareer.id} variant="detail" />
-        </div>
-        <div className="worky-career-detail-layout">
-          <div className="worky-career-scene">
-            <div className="worky-camera-toolbar">
-              <span>RECORRIDO INTERACTIVO</span>
-              <button onClick={() => setCameraZoom((zoom) => Math.max(1, Number((zoom - 0.1).toFixed(1))))} aria-label="Alejar escenario" disabled={cameraZoom <= 1}><Minus size={15} /></button>
-              <button onClick={() => setCameraZoom(1)} aria-label="Restablecer zoom">{Math.round(cameraZoom * 100)}%</button>
-              <button onClick={() => setCameraZoom((zoom) => Math.min(1.5, Number((zoom + 0.1).toFixed(1))))} aria-label="Acercar escenario" disabled={cameraZoom >= 1.5}><Plus size={15} /></button>
-            </div>
-            <div className="worky-career-canvas">
-              <motion.img animate={{ scale: cameraZoom }} transition={{ type: 'spring', stiffness: 120, damping: 22 }} src={scene} alt={`Ilustración conceptual del área ${selectedCareer.area}`} />
-              <svg viewBox="0 0 1000 650" preserveAspectRatio="none" aria-hidden="true"><motion.path d="M170 300 C260 185 360 425 480 300 S690 185 820 320" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.7 }} /></svg>
-              {[0, 1, 2].map((point) => (
-                <button
-                  key={point}
-                  className={`worky-career-hotspot ${activeHotspot === point ? 'active' : ''}`}
-                  style={{ left: `${[25, 50, 77][point]}%`, top: `${[44, 32, 58][point]}%` }}
-                  onClick={() => { setActiveHotspot(point); setCareerTab('day'); setCameraZoom(1.15); }}
-                  aria-label={`Punto interactivo ${point + 1}`}
-                  aria-pressed={activeHotspot === point}
-                >
-                  {point + 1}
-                </button>
-              ))}
-            </div>
-            <div className="worky-scene-caption"><b>{selectedCareer.nombre}</b><span>Escenario ilustrativo del área {selectedCareer.area}; no representa un centro de estudios real.</span></div>
-          </div>
-          <article className="worky-career-info">
-            <div className="worky-tabs">
-              <button className={careerTab === 'day' ? 'active' : ''} onClick={() => setCareerTab('day')}>Un día típico</button>
-              <button className={careerTab === 'study' ? 'active' : ''} onClick={() => setCareerTab('study')}>Qué aprenderás</button>
-              <button className={careerTab === 'family' ? 'active' : ''} onClick={() => setCareerTab('family')}>Información</button>
-            </div>
-            {careerTab === 'day' && <><span className="worky-eyebrow">Ejemplo ilustrativo · Punto {activeHotspot + 1}</span><h2>Un día en {selectedCareer.nombre}</h2><div className="worky-detail-list"><div><span>{activeHotspot + 1}</span><p>{activeDay}</p></div></div><div className="worky-day-points">{selectedCareer.unDiaEnLaVida.map((item, index) => <button key={item} className={activeHotspot === index ? 'active' : ''} onClick={() => { setActiveHotspot(index); setCameraZoom(1.15); }}>Punto {index + 1}<span>{item}</span></button>)}</div></>}
-            {careerTab === 'study' && <><span className="worky-eyebrow">Cursos relacionados</span><h2>Lo que podrías aprender</h2><div className="worky-study-tags">{selectedCareer.cursosRelacionados.map((course) => <span key={course}>{course}</span>)}</div><h3>Temas clave</h3><div className="worky-detail-list">{selectedCareer.temasClaveSimple.map((item) => <div key={item.titulo}><span><Sparkles size={14} /></span><p><b>{item.titulo}</b>{item.explicacion}</p></div>)}</div></>}
-            {careerTab === 'family' && <><span className="worky-eyebrow">Información para conversar en familia</span><h2>Datos de la carrera</h2><div className="worky-fact-list"><p><b>Formación</b>{selectedCareer.tipo}</p><p><b>Duración</b>{selectedCareer.duracionAnios} años</p><p><b>Pensión mensual referencial</b>{formatPensionRange(selectedCareer)}</p><p><b>Requisitos</b>{selectedCareer.requisitos.join(' · ')}</p><p><b>Salidas laborales</b>{selectedCareer.salidasLaborales.join(' · ')}</p></div></>}
-            <div className="worky-voice-player">
-              <button className="worky-button worky-button-glass" onClick={toggleNarration}>{isNarrating ? 'Detener narración' : 'Escuchar descripción'} <span aria-hidden="true">{isNarrating ? '■' : '▶'}</span></button>
-              <span role="status">{voiceStatus}</span>
-            </div>
-            <div className="worky-detail-actions"><button className="worky-button worky-button-primary" onClick={() => navigate('results')}>Volver a mis opciones <ArrowRight size={16} /></button><button className="worky-button worky-button-glass" onClick={() => navigate('route')}>Ver mi ruta</button></div>
-          </article>
-        </div>
-      </section>
+      <CareerJourney
+        key={selectedCareer.id}
+        career={selectedCareer}
+        motionOff={motionPaused}
+        saved={savedIds.includes(selectedCareer.id)}
+        onSave={() => toggleSaved(selectedCareer.id)}
+        onBack={() => navigate('explore')}
+        onResults={() => navigate('results')}
+        onToggleMotion={() => setMotionPaused((paused) => !paused)}
+      />
     );
   }
 
@@ -710,7 +608,7 @@ export function WorkyWorkspace({
             ['results', 'Resultados'],
             ['route', 'Mi ruta'],
           ] as const).filter(([target]) => target !== 'results' || hasSeenResults || view === 'results').map(([target, label]) => (
-            <button key={target} className={view === target || (target === 'explore' && view === 'career') ? 'active' : ''} onClick={() => navigate(target)}>{label}</button>
+            <button key={target} className={view === target ? 'active' : ''} onClick={() => navigate(target)}>{label}</button>
           ))}
         </nav>
         <div className="worky-header-actions">

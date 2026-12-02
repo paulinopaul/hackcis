@@ -96,18 +96,6 @@ function ScrollMark({ target, visual }: { target: RefObject<HTMLDivElement | nul
   }
 }
 
-export function CareerVisualCanvas({ visual }: { visual: CareerVisual }) {
-  return (
-    <svg viewBox="0 0 320 180" data-visual={visual} aria-hidden="true" focusable="false">
-      <rect width="320" height="180" fill="var(--world-scene-plate)" />
-      <g fill="none" stroke={accent} strokeWidth="1.25" strokeLinejoin="round" strokeLinecap="round">
-        <Illustration visual={visual} />
-        <StaticMark visual={visual} />
-      </g>
-    </svg>
-  );
-}
-
 export function CareerScrollGraphic({ visual, enabled }: { visual: CareerVisual; enabled: boolean }) {
   const target = useRef<HTMLDivElement>(null);
   return (

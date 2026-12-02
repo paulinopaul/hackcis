@@ -1,8 +1,10 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type { ReactElement, ReactNode } from 'react';
 import { getCarreraById } from '@/data/carreras';
+import { resolveCareerWorld } from '../lib/career-worlds';
 import { CareerJourney, SceneSlot } from './CareerJourney';
-import { CareerScrollGraphic, CareerVisualCanvas } from './CareerVisualCanvas';
+import { CareerScrollGraphic } from './CareerVisualCanvas';
+import { AsciiArtPiece } from './AsciiArtPiece';
 import { WorkyNarrator } from './WorkyNarrator';
 
 const hooks = vi.hoisted(() => ({ states: [] as unknown[], effects: [] as Array<() => unknown>, refs: [] as unknown[], state: 0, ref: 0 }));
@@ -163,10 +165,42 @@ it('requires a click to open Worky and does not play either clip automatically',
   tree.props.children[0].props.onClick();
   expect(render('dia').props['data-open']).toBe('false');
 });
-it('uses the career-specific SVG after both hero WebP requests fail', () => {
+it('keeps voluntary browser narration when a contextual recording is missing', () => {
+  const speak = vi.fn();
+  const cancel = vi.fn();
+  vi.stubGlobal('window', { speechSynthesis: { speak, cancel } });
+  vi.stubGlobal('SpeechSynthesisUtterance', class {
+    constructor(readonly text: string) {}
+  });
+  hooks.refs = [{ pause: vi.fn() }, null];
+  const render = (id: string) => {
+    hooks.state = hooks.ref = 0;
+    hooks.effects.length = 0;
+    return WorkyNarrator({ clip: { id, src: `/audio-${id}.mp3`, title: `Título ${id}`, text: `Guion ${id}` }, motionOff: true });
+  };
+  let tree = render('resumen');
+  hooks.effects.slice().forEach(effect => effect());
+  expect(speak).not.toHaveBeenCalled();
+  tree.props.children[0].props.onClick();
+  tree.props.children[2].props.onError();
+  tree = render('resumen');
+  const panel = tree.props.children[1];
+  expect(panel.props.onToggleBrowserVoice).toBeTypeOf('function');
+  panel.props.onToggleBrowserVoice();
+  expect(speak).toHaveBeenCalledWith(expect.objectContaining({ text: 'Título resumen. Guion resumen', lang: 'es-PE' }));
+  panel.props.onClose();
+  expect(cancel).toHaveBeenCalledOnce();
+  render('dia');
+  hooks.effects.slice().forEach(effect => effect());
+  expect(speak).toHaveBeenCalledOnce();
+});
+
+it('uses the career-specific ASCII after both hero WebP requests fail', () => {
+  const piece = resolveCareerWorld(getCarreraById('C21')).ascii.hero;
   const render = () => {
     hooks.state = hooks.ref = 0; hooks.effects.length = 0;
-    return SceneSlot({ src: ['/law/hero.webp', '/law/card.webp'], alt: '', children: CareerVisualCanvas({ visual: 'imprint' }) })!;
+    return SceneSlot({ src: ['/law/hero.webp', '/law/card.webp'], alt: '',
+      children: AsciiArtPiece({ piece, motionOff: true, variant: 'scene' }) })!;
   };
   let tree = render();
   expect(tree.props.children.props.src).toBe('/law/hero.webp');
@@ -175,6 +209,8 @@ it('uses the career-specific SVG after both hero WebP requests fail', () => {
   expect(tree.props.children.props.src).toBe('/law/card.webp');
   tree.props.children.props.onError();
   tree = render();
-  expect(tree.props.children.type).toBe('svg');
-  expect(tree.props.children.props['data-visual']).toBe('imprint');
+  expect(tree.props.children.props).toMatchObject({
+    'data-ascii-piece': piece,
+    'data-ascii-variant': 'scene',
+  });
 });

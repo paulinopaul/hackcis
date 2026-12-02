@@ -17,6 +17,15 @@ export interface NarratorClip {
 /** Side of the viewport the mascot sits on, so it never covers the content. */
 export type MascotDock = 'left' | 'right';
 
+function clearBrowserVoice(ref: { current: SpeechSynthesisUtterance | null }, synth?: SpeechSynthesis) {
+  const active = ref.current;
+  if (!active) return false;
+  ref.current = null;
+  active.onend = active.onerror = null;
+  synth?.cancel();
+  return true;
+}
+
 /**
  * The panel Worky opens. Extracted so both the closed and the open reading can
  * be asserted without a DOM; the parent owns the state and the audio element.
@@ -28,6 +37,8 @@ export function NarratorPanel({
   unavailable,
   transcriptOpen,
   onToggleSound,
+  browserSpeaking = false,
+  onToggleBrowserVoice,
   onToggleTranscript,
   onClose,
 }: {
@@ -37,6 +48,8 @@ export function NarratorPanel({
   unavailable: boolean;
   transcriptOpen: boolean;
   onToggleSound: () => void;
+  browserSpeaking?: boolean;
+  onToggleBrowserVoice?: () => void;
   onToggleTranscript: () => void;
   onClose: () => void;
 }) {
@@ -51,7 +64,14 @@ export function NarratorPanel({
       </div>
       <p className={styles.title}>{clip.title}</p>
       {unavailable ? (
-        <p role="status" className={styles.status}>El audio no está disponible. Puedes leerlo aquí.</p>
+        <>
+          <p role="status" className={styles.status}>El audio no está disponible. Puedes leerlo aquí.</p>
+          {onToggleBrowserVoice && (
+            <button type="button" className={styles.listen} onClick={onToggleBrowserVoice} aria-pressed={browserSpeaking}>
+              {browserSpeaking ? 'Detener voz del navegador' : 'Escuchar con voz del navegador'}
+            </button>
+          )}
+        </>
       ) : (
         <button type="button" className={styles.listen} onClick={onToggleSound} aria-pressed={playing}>
           {playing ? 'Pausar' : 'Escuchar'}
@@ -88,12 +108,16 @@ export function WorkyNarrator({
   dock?: MascotDock;
 }) {
   const player = useRef<HTMLAudioElement>(null);
+  const utterance = useRef<SpeechSynthesisUtterance | null>(null);
   const panelId = useId();
   const [playing, setPlaying] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [panelOpen, setPanelOpen] = useState(false);
   const [transcriptOpen, setTranscriptOpen] = useState(false);
   const [themedFailed, setThemedFailed] = useState(false);
+  const [browserSpeaking, setBrowserSpeaking] = useState(false);
+  const browserSpeech = typeof window !== 'undefined' && typeof SpeechSynthesisUtterance === 'function'
+    ? window.speechSynthesis : undefined;
 
   useEffect(() => {
     setThemedFailed(false);
@@ -104,8 +128,12 @@ export function WorkyNarrator({
     audio?.pause();
     setPlaying(false);
     setUnavailable(false);
-    return () => audio?.pause();
-  }, [clip.id]);
+    setBrowserSpeaking(false);
+    return () => {
+      audio?.pause();
+      clearBrowserVoice(utterance, browserSpeech);
+    };
+  }, [clip.id, browserSpeech]);
 
   async function toggleSound() {
     const audio = player.current;
@@ -121,8 +149,35 @@ export function WorkyNarrator({
     }
   }
 
+  function stopBrowserVoice() {
+    if (clearBrowserVoice(utterance, browserSpeech)) setBrowserSpeaking(false);
+  }
+
+  function toggleBrowserVoice() {
+    if (!browserSpeech) return;
+    if (utterance.current) {
+      stopBrowserVoice();
+      return;
+    }
+    const speech = new SpeechSynthesisUtterance(`${clip.title}. ${clip.text}`);
+    speech.lang = 'es-PE';
+    speech.onend = speech.onerror = () => {
+      if (utterance.current !== speech) return;
+      utterance.current = null;
+      setBrowserSpeaking(false);
+    };
+    utterance.current = speech;
+    setBrowserSpeaking(true);
+    try {
+      browserSpeech.speak(speech);
+    } catch {
+      stopBrowserVoice();
+    }
+  }
+
   function closePanel() {
     player.current?.pause();
+    stopBrowserVoice();
     setPanelOpen(false);
     setTranscriptOpen(false);
   }
@@ -172,6 +227,8 @@ export function WorkyNarrator({
           unavailable={unavailable}
           transcriptOpen={transcriptOpen}
           onToggleSound={toggleSound}
+          browserSpeaking={browserSpeaking}
+          onToggleBrowserVoice={browserSpeech ? toggleBrowserVoice : undefined}
           onToggleTranscript={() => setTranscriptOpen((shown) => !shown)}
           onClose={closePanel}
         />

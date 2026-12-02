@@ -4,7 +4,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { AVISO_ORIENTACION } from '@/ai/schemas';
-import { getCarreraById } from '@/data/carreras';
+import { CARRERAS, getCarreraById } from '@/data/carreras';
 import { formatPensionRange } from '@/domain/vocational/formatters';
 import type { CarreraId } from '@/domain/vocational/types';
 import {
@@ -20,7 +20,7 @@ import { contrastRatio } from '@/features/worky/lib/contrast';
 import { HUD_SECTIONS } from './CareerHud';
 import { CareerJourney, SceneSlot } from './CareerJourney';
 import { CareerStickers } from './CareerStickers';
-import { CareerVisualCanvas } from './CareerVisualCanvas';
+import { AsciiArtPiece } from './AsciiArtPiece';
 import { NarratorPanel, WorkyNarrator } from './WorkyNarrator';
 
 function markup(id: CarreraId, motionOff: boolean) {
@@ -39,6 +39,32 @@ const pilotWorlds = [
 ] as const;
 
 describe('Immersive career journey', () => {
+  it('assigns all 40 careers a complete, individually themed, accessible world', () => {
+    expect(CARRERAS).toHaveLength(40);
+    const palettes = new Set<string>();
+    for (const career of CARRERAS) {
+      const world = resolveCareerWorld(career);
+      expect(world, career.id).toHaveProperty('ascii');
+      expect(world, career.id).toHaveProperty('cursorEffect');
+      expect(world, career.id).toHaveProperty('stickerSet');
+      expect(hasCareerWorldOverride(career.id)).toBe(true);
+      expect(world.display).toContain('--font-');
+      palettes.add(`${world.heroFrom},${world.accent},${world.bandAccent}`);
+      for (const pair of brandContrastPairs(world)) {
+        expect(contrastRatio(pair.foreground, pair.background), `${career.id}: ${pair.label}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    expect(palettes.size).toBe(40);
+  });
+
+  it('keeps stickers in every main band and replaces the flat cloud story art', () => {
+    const html = markup('C28', true);
+    expect([...html.matchAll(/data-sticker-placement="([^"]+)"/g)].map(([, placement]) => placement))
+      .toEqual(['hero', 'calm', 'story', 'study', 'close']);
+    expect(html).not.toContain('/redes-y-computacion-en-la-nube/dia-1.webp');
+    expect(html.match(/data-ascii-variant="scene"/g)).toHaveLength(3);
+  });
+
   it.each(pilotWorlds)('gives %s a complete, readable %s world with static art when effects are off', (
     id, visual, cursorEffect, plate, accent, detail, display, body
   ) => {
@@ -66,17 +92,17 @@ describe('Immersive career journey', () => {
     }
 
     const fallback = renderToStaticMarkup(
-      <SceneSlot alt=""><CareerVisualCanvas visual={visual} /></SceneSlot>
+      <SceneSlot alt=""><AsciiArtPiece piece={world.ascii.hero} motionOff variant="scene" /></SceneSlot>
     );
-    expect(fallback).toContain(`data-visual="${visual}"`);
+    expect(fallback).toContain(`data-ascii-piece="${world.ascii.hero}"`);
     expect(fallback).toContain('aria-hidden="true"');
     expect(fallback).not.toContain('<img');
   });
 
-  it('keeps the existing area world for a career outside the pilot', () => {
+  it('retains the unknown-id area fallback while expanding the health family to C34', () => {
     const career = getCarreraById('C34');
-    expect(hasCareerWorldOverride(career.id)).toBe(false);
-    expect(resolveCareerWorld(career)).toMatchObject(ALL_BRANDS.health);
+    expect(resolveCareerWorld({ ...career, id: 'unknown' })).toMatchObject(ALL_BRANDS.health);
+    expect(resolveCareerWorld(career)).toMatchObject({ brand: 'health', cursorEffect: 'clinical-lens', stickerSet: 'pulse' });
     expect(markup('C34', true)).not.toContain('data-visual=');
   });
   it('renders the arrival hero and every band of the page in order', () => {
@@ -222,9 +248,9 @@ describe('Immersive career journey', () => {
     const slug = 'redes-y-computacion-en-la-nube';
     expect(html).toContain(`src="/assets/carreras/${slug}/hero-isometrico.webp"`);
     expect(html).toContain(`loading="eager"`);
-    expect(html).toContain(`src="/assets/carreras/${slug}/dia-1.webp"`);
-    expect(html).toContain(`src="/assets/carreras/${slug}/dia-2.webp"`);
-    expect(html).toContain(`src="/assets/carreras/${slug}/dia-3.webp"`);
+    for (const slug of resolveCareerWorld(getCarreraById('C28')).ascii.steps) {
+      expect(html).toContain(`data-ascii-piece="${slug}"`);
+    }
     expect(html).toContain(`src="/assets/carreras/${slug}/escena-estudio.webp"`);
     expect(html).toContain(`src="/assets/carreras/${slug}/escena-familia.webp"`);
 
@@ -361,24 +387,19 @@ describe('Immersive career journey', () => {
     expect(html).toContain(`--world-band-accent:${cloud.bandAccent}`);
   });
 
-  it('paints the drawn fallbacks from the brand variables, never from fixed hexes', () => {
-    const svgFallback = renderToStaticMarkup(
+  it('paints full ASCII scenes from inherited world ink and scene plate', () => {
+    const asciiFallback = renderToStaticMarkup(
       <SceneSlot src={[undefined, undefined]} alt="">
-        <svg>
-          <rect fill="var(--world-scene-plate)" />
-        </svg>
+        <AsciiArtPiece piece="network-topology" motionOff variant="scene" />
       </SceneSlot>
     );
-    expect(svgFallback).toContain('var(--world-scene-plate)');
-
-    const source = fs.readFileSync(
-      path.join(process.cwd(), 'src/features/worky/components/CareerJourney.tsx'),
+    expect(asciiFallback).toContain('data-ascii-variant="scene"');
+    const css = fs.readFileSync(
+      path.join(process.cwd(), 'src/features/worky/components/AsciiArtPiece.module.css'),
       'utf8'
     );
-    const art = source.slice(source.indexOf('function CloudRack'), source.indexOf('const STEP_ALT'));
-    expect(art).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
-    expect(art).toContain('var(--world-scene-plate)');
-    expect(art).toContain('var(--world-accent)');
+    expect(css).toContain('var(--world-scene-plate,');
+    expect(css).toContain('var(--world-ink,');
   });
 
   it('renders the floating HUD collapsed by default with beacon, dropdown toggle and return pill', () => {
@@ -520,13 +541,13 @@ describe('Immersive career journey', () => {
     expect(narrator).toContain('data-open="false"');
   });
 
-  it('keeps the legacy cursor and uses a decorative career effect with neutral defaults when paused', () => {
+  it('uses decorative career cursors and neutral defaults when paused', () => {
     const techHtml = markup('C28', false);
     expect(techHtml).toContain('data-cursor="network-ripple"');
     expect(techHtml).toMatch(/<div(?=[^>]*data-cursor-effect="network-ripple")(?=[^>]*aria-hidden="true")[^>]*>/);
 
     const healthHtml = markup('C34', false);
-    expect(healthHtml).toContain('data-cursor="editorial-arch"');
+    expect(healthHtml).toContain('data-cursor="clinical-lens"');
 
     const offHtml = markup('C28', true);
     expect(offHtml).toContain('data-cursor="off"');
