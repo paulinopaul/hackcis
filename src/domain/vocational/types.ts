@@ -88,6 +88,9 @@ export interface CarreraAssetPaths {
   escenaDia: string;
   escenaEstudio: string;
   escenaFamilia: string;
+  momentoUno: string;
+  momentoDos: string;
+  momentoTres: string;
   audioResumen: string;
   audioDia: string;
 }

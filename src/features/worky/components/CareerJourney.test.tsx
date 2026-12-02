@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { AVISO_ORIENTACION } from '@/ai/schemas';
 import { getCarreraById } from '@/data/carreras';
 import { resolveCareerWorld } from '@/features/worky/lib/career-worlds';
-import { CareerJourney } from './CareerJourney';
+import { CareerJourney, SceneSlot } from './CareerJourney';
 
 function markup(id: 'C28' | 'C34', motionOff: boolean) {
   return renderToStaticMarkup(
@@ -94,5 +94,30 @@ describe('Immersive career journey', () => {
       .slice(0, 3)
       .map((match) => match[1]);
     expect(pillarDelays).toEqual(['0ms', '90ms', '180ms']);
+  });
+
+  it('wires artwork slots to expected C28 paths and falls back cleanly when missing', () => {
+    const html = markup('C28', false);
+    const slug = 'redes-y-computacion-en-la-nube';
+    expect(html).toContain(`src="/assets/carreras/${slug}/card.webp"`);
+    expect(html).toContain(`loading="eager"`);
+    expect(html).toContain(`src="/assets/carreras/${slug}/dia-1.webp"`);
+    expect(html).toContain(`src="/assets/carreras/${slug}/dia-2.webp"`);
+    expect(html).toContain(`src="/assets/carreras/${slug}/dia-3.webp"`);
+    expect(html).toContain(`src="/assets/carreras/${slug}/escena-estudio.webp"`);
+    expect(html).toContain(`src="/assets/carreras/${slug}/escena-familia.webp"`);
+
+    const svgFallbackHtml = renderToStaticMarkup(
+      <SceneSlot alt="Escena de respaldo">
+        <svg data-testid="fallback-svg" />
+      </SceneSlot>
+    );
+    expect(svgFallbackHtml).toContain('data-testid="fallback-svg"');
+    expect(svgFallbackHtml).not.toContain('<img');
+
+    const emptyOptionalHtml = renderToStaticMarkup(<SceneSlot alt="" />);
+    expect(emptyOptionalHtml).toBe('');
+    expect(html).toContain('Qué aprenderás');
+    expect(html).toContain('Información para ti y tu familia');
   });
 });

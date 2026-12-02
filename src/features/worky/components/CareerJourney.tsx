@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState, type CSSProperties } from 'react';
+import React, { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AVISO_ORIENTACION } from '@/ai/schemas';
 import { formatPensionRange, getCarreraAssets } from '@/domain/vocational/formatters';
 import type { Carrera } from '@/domain/vocational/types';
@@ -127,6 +127,53 @@ function Lab({ step }: { step: SceneState }) {
   );
 }
 
+const STEP_ALT: Record<SceneState, string> = {
+  compare: 'Ilustración: comparas qué computadora sí se conecta',
+  trace: 'Ilustración: sigues el cable hacia el puerto de red y las luces del switch',
+  verify: 'Ilustración: compruebas que todas las computadoras vuelven a estar en línea',
+};
+
+export function SceneSlot({
+  src,
+  alt,
+  priority = false,
+  className,
+  children,
+}: {
+  src?: string;
+  alt: string;
+  priority?: boolean;
+  className?: string;
+  children?: ReactNode;
+}) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  const showFallback = !src || failed;
+  if (showFallback && !children) return null;
+
+  return (
+    <div className={className ? `${styles.slot} ${className}` : styles.slot}>
+      {showFallback ? (
+        children
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          width={1280}
+          height={720}
+          decoding="async"
+          loading={priority ? 'eager' : 'lazy'}
+          onError={() => setFailed(true)}
+        />
+      )}
+    </div>
+  );
+}
+
 const sections = [
   { id: 'inicio', label: 'Inicio' },
   { id: 'dia', label: 'Un día real' },
@@ -250,7 +297,9 @@ export function CareerJourney({
             <a className={styles.cue} href="#dia">Desliza para vivir un día en esta carrera ↓</a>
           </div>
         </div>
-        <CloudRack />
+        <SceneSlot src={assets.card} alt="" priority className={styles.heroSlot}>
+          <CloudRack />
+        </SceneSlot>
         <svg className={styles.edge} viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
           {world.edge === 'clouds' ? (
             <path d="M0 120V74c70-34 132 6 196-6 70-13 96-56 171-52 68 4 92 46 158 44 72-2 104-54 182-48 70 5 92 48 160 48 64 0 100-30 150-34 72-6 123 22 183 18v76Z" fill="currentColor" />
@@ -275,21 +324,27 @@ export function CareerJourney({
       <section id="dia" data-band {...revealAttrs()} data-clip="dia" className={`${styles.band} ${styles.story}`}>
         <h2>{copy.storyTitle}</h2>
         <ol className={styles.steps}>
-          {copy.steps.map(({ id, label, titulo, texto }, index) => (
-            <li key={id} data-step={id} {...revealAttrs(index * 90)}>
-              <Lab step={id} />
-              <div>
-                <p className={styles.place}>{index + 1} · {label}</p>
-                <h3>{titulo}</h3>
-                <p>{texto}</p>
-              </div>
-            </li>
-          ))}
+          {copy.steps.map(({ id, label, titulo, texto }, index) => {
+            const stepSrc = [assets.momentoUno, assets.momentoDos, assets.momentoTres][index];
+            return (
+              <li key={id} data-step={id} {...revealAttrs(index * 90)}>
+                <SceneSlot src={stepSrc} alt={STEP_ALT[id]}>
+                  <Lab step={id} />
+                </SceneSlot>
+                <div>
+                  <p className={styles.place}>{index + 1} · {label}</p>
+                  <h3>{titulo}</h3>
+                  <p>{texto}</p>
+                </div>
+              </li>
+            );
+          })}
         </ol>
       </section>
 
-      <section id="estudio" data-band {...revealAttrs()} data-clip="resumen" className={`${styles.band} ${styles.study}`}>
+      <section id="estudio" {...revealAttrs()} data-band data-clip="resumen" className={`${styles.band} ${styles.study}`}>
         <h2>Qué aprenderás</h2>
+        <SceneSlot src={assets.escenaEstudio} alt="" className={styles.bandMedia} />
         <div className={styles.pillars}>
           {career.temasClaveSimple.map(({ titulo, explicacion }, index) => (
             <article key={titulo} {...revealAttrs(index * 90)}>
@@ -306,6 +361,7 @@ export function CareerJourney({
 
       <section id="familia" data-band {...revealAttrs()} data-clip="resumen" className={`${styles.band} ${styles.close}`}>
         <h2>Información para ti y tu familia</h2>
+        <SceneSlot src={assets.escenaFamilia} alt="" className={styles.bandMedia} />
         <div className={styles.facts} {...revealAttrs()}>
           <p><strong>Formación</strong>{career.tipo}</p>
           <p><strong>Duración</strong>{career.duracionAnios} años</p>
