@@ -24,6 +24,15 @@ export interface MascotTheme {
 export type CareerLayout = 'isometric-split' | 'editorial-arch';
 export type CareerVisual = 'radar' | 'imprint' | 'pulse' | 'drafting' | 'topology';
 export type CareerCursorEffect = 'ascii-scan' | 'folio-light' | 'clinical-lens' | 'cad-crosshair' | 'network-ripple';
+export type CareerDisposition =
+  | 'split-showcase'
+  | 'poster-atelier'
+  | 'folio-editorial'
+  | 'clinic-glass'
+  | 'cad-telemetry'
+  | 'soc-terminal'
+  | 'ledger-journal'
+  | 'field-craft';
 
 /** Decorative vocabulary of a brand: nothing here carries meaning. */
 export type StickerKind =
@@ -66,6 +75,7 @@ export interface CareerWorld {
   brand: CareerBrandId;
   visual?: CareerVisual;
   cursorEffect?: CareerCursorEffect;
+  disposition?: CareerDisposition;
   layout: CareerLayout;
   /** Shape that closes the hero band and flows into the page. */
   edge: 'clouds' | 'arch';
@@ -83,6 +93,8 @@ export interface CareerWorld {
   closeBand: string;
   bandInk: string;
   bandAccent: string;
+  stickerInk?: string;
+  stickerFill?: string;
   display: string;
   body: string;
   mono: string;
@@ -115,8 +127,9 @@ function familyMascot(area: AreaCarrera, filter: string): MascotTheme {
 /** Programación y software: terminal oscura, verde código y tipografía 16-bit. */
 const CODE: Omit<CareerWorld, 'mascot'> = {
   brand: 'code',
-  layout: 'isometric-split',
-  edge: 'clouds',
+  disposition: 'soc-terminal',
+  layout: 'editorial-arch',
+  edge: 'arch',
   heroFrom: '#0D1117',
   heroTo: '#161B22',
   ink: '#F6F8FA',
@@ -129,6 +142,8 @@ const CODE: Omit<CareerWorld, 'mascot'> = {
   closeBand: '#161B22',
   bandInk: '#F6F8FA',
   bandAccent: '#39FF88',
+  stickerInk: '#0D1117',
+  stickerFill: '#B6FCD2',
   display: SYNE,
   body: JETBRAINS,
   mono: JETBRAINS,
@@ -143,6 +158,7 @@ const CODE: Omit<CareerWorld, 'mascot'> = {
 /** Redes y nube: azul Cloudhub, blanco puro y nubes recortadas. */
 const CLOUD: Omit<CareerWorld, 'mascot'> = {
   brand: 'cloud',
+  disposition: 'split-showcase',
   layout: 'isometric-split',
   edge: 'clouds',
   heroFrom: '#00264D',
@@ -157,6 +173,8 @@ const CLOUD: Omit<CareerWorld, 'mascot'> = {
   closeBand: '#EAF4FF',
   bandInk: '#06243F',
   bandAccent: '#0062C4',
+  stickerInk: '#06243F',
+  stickerFill: '#C9ECFF',
   display: SPACE_GROTESK,
   body: SPACE_GROTESK,
   mono: JETBRAINS,
@@ -171,6 +189,7 @@ const CLOUD: Omit<CareerWorld, 'mascot'> = {
 /** Salud: salvia botánico, marfil cálido y estampas orgánicas. */
 const HEALTH: Omit<CareerWorld, 'mascot'> = {
   brand: 'health',
+  disposition: 'clinic-glass',
   layout: 'editorial-arch',
   edge: 'arch',
   heroFrom: '#0E3F37',
@@ -185,6 +204,8 @@ const HEALTH: Omit<CareerWorld, 'mascot'> = {
   closeBand: '#F2F8F4',
   bandInk: '#16342E',
   bandAccent: '#15675A',
+  stickerInk: '#0E3F37',
+  stickerFill: '#E6F5EC',
   display: PLAYFAIR,
   body: LORA,
   mono: JETBRAINS,
@@ -199,6 +220,7 @@ const HEALTH: Omit<CareerWorld, 'mascot'> = {
 /** Arte, diseño y comunicación: coral terracota sobre crema papel. */
 const CREATIVE: Omit<CareerWorld, 'mascot'> = {
   brand: 'creative',
+  disposition: 'poster-atelier',
   layout: 'editorial-arch',
   edge: 'arch',
   heroFrom: '#1F1A17',
@@ -213,9 +235,11 @@ const CREATIVE: Omit<CareerWorld, 'mascot'> = {
   closeBand: '#FDF1E3',
   bandInk: '#1F1A17',
   bandAccent: '#B03E22',
+  stickerInk: '#1F1A17',
+  stickerFill: '#FFE8D1',
   display: SYNE,
-  body: JETBRAINS,
-  mono: JETBRAINS,
+  body: JAKARTA,
+  mono: IBM_PLEX_MONO,
   badge: PLAYFAIR,
   sticker: {
     kind: 'paper-print',
@@ -227,8 +251,9 @@ const CREATIVE: Omit<CareerWorld, 'mascot'> = {
 /** Ingeniería e industria: grafito, kraft cálido y naranja de seguridad. */
 const ENGINEERING: Omit<CareerWorld, 'mascot'> = {
   brand: 'engineering',
-  layout: 'isometric-split',
-  edge: 'clouds',
+  disposition: 'cad-telemetry',
+  layout: 'editorial-arch',
+  edge: 'arch',
   heroFrom: '#121A20',
   heroTo: '#1E2A33',
   ink: '#F3EDE2',
@@ -241,6 +266,8 @@ const ENGINEERING: Omit<CareerWorld, 'mascot'> = {
   closeBand: '#E7DECF',
   bandInk: '#182026',
   bandAccent: '#953A0C',
+  stickerInk: '#121A20',
+  stickerFill: '#F7A97E',
   display: ORBITRON,
   body: IBM_PLEX_MONO,
   mono: IBM_PLEX_MONO,
@@ -255,6 +282,7 @@ const ENGINEERING: Omit<CareerWorld, 'mascot'> = {
 /** Negocios: azul marino sobrio con oro y superficies claras. */
 const BUSINESS: Omit<CareerWorld, 'mascot'> = {
   brand: 'business',
+  disposition: 'ledger-journal',
   layout: 'editorial-arch',
   edge: 'arch',
   heroFrom: '#10233A',
@@ -269,6 +297,8 @@ const BUSINESS: Omit<CareerWorld, 'mascot'> = {
   closeBand: '#EEF3F9',
   bandInk: '#10233A',
   bandAccent: '#0B4F86',
+  stickerInk: '#10233A',
+  stickerFill: '#EAEFF6',
   display: SPACE_GROTESK,
   body: SPACE_GROTESK,
   mono: JETBRAINS,
@@ -283,6 +313,7 @@ const BUSINESS: Omit<CareerWorld, 'mascot'> = {
 /** Derecho, educación y trabajo social: ciruela editorial y papel cálido. */
 const CIVIC: Omit<CareerWorld, 'mascot'> = {
   brand: 'civic',
+  disposition: 'folio-editorial',
   layout: 'editorial-arch',
   edge: 'arch',
   heroFrom: '#241E2E',
@@ -297,6 +328,8 @@ const CIVIC: Omit<CareerWorld, 'mascot'> = {
   closeBand: '#F1ECE3',
   bandInk: '#241E2E',
   bandAccent: '#6A4FA3',
+  stickerInk: '#2C2013',
+  stickerFill: '#EDE1CE',
   display: PLAYFAIR,
   body: LORA,
   mono: JETBRAINS,
@@ -311,6 +344,7 @@ const CIVIC: Omit<CareerWorld, 'mascot'> = {
 /** Gastronomía y turismo: cacao tostado, durazno cálido y verde fresco. */
 const SERVICES: Omit<CareerWorld, 'mascot'> = {
   brand: 'services',
+  disposition: 'field-craft',
   layout: 'editorial-arch',
   edge: 'arch',
   heroFrom: '#2B1410',
@@ -325,6 +359,8 @@ const SERVICES: Omit<CareerWorld, 'mascot'> = {
   closeBand: '#FBEADA',
   bandInk: '#2B1410',
   bandAccent: '#A6451F',
+  stickerInk: '#2B1410',
+  stickerFill: '#FFE3C6',
   display: PLAYFAIR,
   body: LORA,
   mono: JETBRAINS,
@@ -388,7 +424,10 @@ const MASCOT_FILTER: Record<AreaCarrera, string> = {
 
 type CompleteCareerWorld = CareerWorld & {
   cursorEffect: CareerCursorEffect;
+  disposition: CareerDisposition;
   stickerSet: CareerStickerSet;
+  stickerInk: string;
+  stickerFill: string;
   ascii: CareerAsciiScenes;
 };
 type PilotId = 'C04' | 'C12' | 'C21' | 'C28' | 'C32';
@@ -397,8 +436,8 @@ type ExpansionId = Exclude<CarreraId, PilotId>;
 
 const PILOT_WORLDS: Record<PilotId, PilotWorld> = {
   C04: {
-    ...CLOUD, visual: 'radar', cursorEffect: 'ascii-scan', edge: 'arch',
-    stickerSet: 'radar', ascii: CAREER_ASCII_BY_ID.C04,
+    ...CLOUD, visual: 'radar', disposition: 'soc-terminal', cursorEffect: 'ascii-scan', layout: 'editorial-arch', edge: 'arch',
+    stickerSet: 'radar', stickerInk: '#BBF9C9', stickerFill: '#16382D', ascii: CAREER_ASCII_BY_ID.C04,
     heroFrom: '#050908', heroTo: '#122A20', ink: '#E5FCEE',
     accent: '#2EFF9B', accent2: '#FFB020', highlight: '#050908',
     calmBand: '#142B22', storyBand: '#19352A', studyBand: '#142B22', closeBand: '#19352A',
@@ -407,8 +446,8 @@ const PILOT_WORLDS: Record<PilotId, PilotWorld> = {
     mascot: familyMascot('Tecnología', 'hue-rotate(-103deg) saturate(1.25)'),
   },
   C21: {
-    ...CIVIC, visual: 'imprint', cursorEffect: 'folio-light',
-    stickerSet: 'imprint', ascii: CAREER_ASCII_BY_ID.C21,
+    ...CIVIC, visual: 'imprint', disposition: 'folio-editorial', cursorEffect: 'folio-light',
+    stickerSet: 'imprint', stickerInk: '#5C4120', stickerFill: '#ECD4A4', ascii: CAREER_ASCII_BY_ID.C21,
     heroFrom: '#F6EFE6', heroTo: '#EEE1CE', ink: '#2C2013',
     accent: '#5C4120', accent2: '#B89352', highlight: '#F6EFE6',
     calmBand: '#F6EFE6', storyBand: '#F2E7D8', studyBand: '#F6EFE6', closeBand: '#EDE3D2',
@@ -417,8 +456,8 @@ const PILOT_WORLDS: Record<PilotId, PilotWorld> = {
     mascot: familyMascot('Sociales y comunicación', 'hue-rotate(62deg) saturate(.65)'),
   },
   C12: {
-    ...HEALTH, visual: 'pulse', cursorEffect: 'clinical-lens',
-    stickerSet: 'pulse', ascii: CAREER_ASCII_BY_ID.C12,
+    ...HEALTH, visual: 'pulse', disposition: 'clinic-glass', cursorEffect: 'clinical-lens',
+    stickerSet: 'pulse', stickerInk: '#0E5A50', stickerFill: '#EBF4FB', ascii: CAREER_ASCII_BY_ID.C12,
     heroFrom: '#EBF4FB', heroTo: '#FFFFFF', ink: '#153946',
     accent: '#0E5A50', accent2: '#0284C7', highlight: '#FFFFFF',
     calmBand: '#FFFFFF', storyBand: '#EBF4FB', studyBand: '#F4F9FD', closeBand: '#EBF4FB',
@@ -427,8 +466,8 @@ const PILOT_WORLDS: Record<PilotId, PilotWorld> = {
     mascot: familyMascot('Salud', MASCOT_FILTER.Salud),
   },
   C32: {
-    ...ENGINEERING, visual: 'drafting', cursorEffect: 'cad-crosshair', edge: 'arch',
-    stickerSet: 'drafting', ascii: CAREER_ASCII_BY_ID.C32,
+    ...ENGINEERING, visual: 'drafting', disposition: 'cad-telemetry', cursorEffect: 'cad-crosshair', layout: 'editorial-arch', edge: 'arch',
+    stickerSet: 'drafting', stickerInk: '#271A15', stickerFill: '#F7905C', ascii: CAREER_ASCII_BY_ID.C32,
     heroFrom: '#111214', heroTo: '#181A1F', ink: '#F3F4F6',
     accent: '#FF6B2C', accent2: '#F3F4F6', highlight: '#111214',
     calmBand: '#111214', storyBand: '#181A1F', studyBand: '#111214', closeBand: '#181A1F',
@@ -436,52 +475,63 @@ const PILOT_WORLDS: Record<PilotId, PilotWorld> = {
     mascot: familyMascot('Industria', 'hue-rotate(116deg) saturate(1.1)'),
   },
   C28: {
-    ...CLOUD, visual: 'topology', cursorEffect: 'network-ripple', accent2: '#FFFFFF',
-    stickerSet: 'topology', ascii: CAREER_ASCII_BY_ID.C28,
+    ...CLOUD, visual: 'topology', disposition: 'split-showcase', cursorEffect: 'network-ripple', accent2: '#FFFFFF',
+    stickerSet: 'topology', stickerInk: '#0B4571', stickerFill: '#C5ECFF', ascii: CAREER_ASCII_BY_ID.C28,
     mascot: familyMascot('Tecnología', MASCOT_FILTER['Tecnología']),
   },
 };
 
+type FontRecipe = readonly [display: string, body: string, badge: string, mono?: string];
+type StickerColors = readonly [ink: string, fill: string];
+
 type CareerPalette = readonly [
-  tone: 'light' | 'dark', surface: string, accent: string, cursor: CareerCursorEffect, stickers: CareerStickerSet
+  tone: 'light' | 'dark',
+  surface: string,
+  accent: string,
+  cursor: CareerCursorEffect,
+  stickers: CareerStickerSet,
+  disposition: CareerDisposition,
+  fonts: FontRecipe,
+  stickerColors: StickerColors,
+  inkOverride?: string,
 ];
 
 const EXPANSION_PALETTES: Record<ExpansionId, CareerPalette> = {
-  C01: ['dark', '#081B2E', '#79D8FF', 'network-ripple', 'systems'],
-  C02: ['dark', '#1C1234', '#D7B5FF', 'ascii-scan', 'data'],
-  C03: ['dark', '#181A36', '#A7B8FF', 'ascii-scan', 'systems'],
-  C05: ['dark', '#102327', '#7CE8CB', 'cad-crosshair', 'mechanical'],
-  C06: ['light', '#F6F2E9', '#654720', 'cad-crosshair', 'business'],
-  C07: ['dark', '#152333', '#FFE29C', 'cad-crosshair', 'architecture'],
-  C08: ['dark', '#222536', '#CBD8FF', 'cad-crosshair', 'mechanical'],
-  C09: ['light', '#F0F7E9', '#265A34', 'clinical-lens', 'environment'],
-  C10: ['dark', '#2A1B10', '#FFC07E', 'cad-crosshair', 'mining'],
-  C11: ['light', '#ECF6FE', '#135A78', 'clinical-lens', 'care'],
-  C13: ['light', '#F5EEFB', '#603C83', 'clinical-lens', 'psychology'],
-  C14: ['light', '#EDF9F7', '#155C62', 'clinical-lens', 'dental'],
-  C15: ['light', '#FFF4E3', '#775215', 'clinical-lens', 'nutrition'],
-  C16: ['light', '#EFF4FB', '#27466E', 'folio-light', 'business'],
-  C17: ['dark', '#102C2C', '#8DDEC0', 'folio-light', 'finance'],
-  C18: ['dark', '#221D34', '#E3C581', 'network-ripple', 'finance'],
-  C19: ['light', '#FEF2F6', '#893657', 'network-ripple', 'media'],
-  C20: ['dark', '#11242F', '#A8DCB8', 'network-ripple', 'business'],
-  C22: ['light', '#FDF1E9', '#823B25', 'folio-light', 'media'],
-  C23: ['light', '#FFF8E3', '#624C14', 'folio-light', 'education'],
-  C24: ['light', '#F7F1F7', '#6E3E69', 'folio-light', 'education'],
-  C25: ['light', '#F1EDE4', '#4F5040', 'cad-crosshair', 'architecture'],
-  C26: ['dark', '#241431', '#EEB5F0', 'folio-light', 'design'],
-  C27: ['dark', '#101E1F', '#B9F096', 'ascii-scan', 'systems'],
-  C29: ['dark', '#141E28', '#9CE2D5', 'network-ripple', 'systems'],
-  C30: ['dark', '#211930', '#FFB4BC', 'ascii-scan', 'design'],
-  C31: ['dark', '#202318', '#D8EE98', 'cad-crosshair', 'mechanical'],
-  C33: ['dark', '#202336', '#FFDE69', 'cad-crosshair', 'mechanical'],
-  C34: ['light', '#F0FAFC', '#18566A', 'clinical-lens', 'pulse'],
-  C35: ['light', '#FFF1E9', '#873C25', 'folio-light', 'culinary'],
-  C36: ['light', '#F0F3FA', '#40507C', 'folio-light', 'business'],
-  C37: ['light', '#EFF7EE', '#365A37', 'folio-light', 'finance'],
-  C38: ['dark', '#1A2B35', '#B0E8FA', 'network-ripple', 'business'],
-  C39: ['dark', '#2B1630', '#FFB9E5', 'network-ripple', 'media'],
-  C40: ['light', '#EAF5F4', '#225D59', 'network-ripple', 'travel'],
+  C01: ['dark', '#081B2E', '#79D8FF', 'network-ripple', 'systems', 'split-showcase', [SPACE_GROTESK, JAKARTA, IBM_PLEX_MONO], ['#082540', '#C9ECFF']],
+  C02: ['dark', '#141129', '#C7A6FF', 'ascii-scan', 'data', 'soc-terminal', [SPACE_GROTESK, JAKARTA, JETBRAINS, JETBRAINS], ['#1E1238', '#E5D3FF']],
+  C03: ['dark', '#0D1117', '#39FF88', 'ascii-scan', 'systems', 'soc-terminal', [SYNE, JAKARTA, VT323, JETBRAINS], ['#0D1117', '#B6FCD2'], '#F6F8FA'],
+  C05: ['dark', '#0D211D', '#6EE7C8', 'cad-crosshair', 'mechanical', 'cad-telemetry', [ORBITRON, IBM_PLEX_MONO, SPACE_GROTESK, IBM_PLEX_MONO], ['#0B2620', '#BDFAEA']],
+  C06: ['light', '#F6F2E9', '#654720', 'cad-crosshair', 'business', 'field-craft', [SPACE_GROTESK, NUNITO, IBM_PLEX_MONO], ['#3F2B11', '#EFE3CC']],
+  C07: ['dark', '#122338', '#F8D57E', 'cad-crosshair', 'architecture', 'cad-telemetry', [ORBITRON, JAKARTA, IBM_PLEX_MONO], ['#15253A', '#FCE5AE']],
+  C08: ['dark', '#162238', '#CBD8FF', 'cad-crosshair', 'mechanical', 'cad-telemetry', [SPACE_GROTESK, IBM_PLEX_MONO, ORBITRON, IBM_PLEX_MONO], ['#162238', '#DDE6FF']],
+  C09: ['light', '#F0F7E9', '#225930', 'clinical-lens', 'environment', 'field-craft', [PLAYFAIR, NUNITO, IBM_PLEX_MONO], ['#184423', '#E3F2D8']],
+  C10: ['dark', '#241811', '#FFB870', 'cad-crosshair', 'mining', 'field-craft', [ORBITRON, NUNITO, IBM_PLEX_MONO], ['#2A1A10', '#FFD8AD']],
+  C11: ['light', '#ECF6FE', '#0E4D6B', 'clinical-lens', 'care', 'clinic-glass', [PLAYFAIR, JAKARTA, IBM_PLEX_MONO], ['#0E4D6B', '#DCF0FC']],
+  C13: ['light', '#F6F0FC', '#5A367C', 'clinical-lens', 'psychology', 'clinic-glass', [PLAYFAIR, NUNITO, LORA], ['#4B2B69', '#EFE3FA']],
+  C14: ['light', '#ECF9F7', '#0F5B61', 'clinical-lens', 'dental', 'clinic-glass', [JAKARTA, NUNITO, IBM_PLEX_MONO], ['#0E4D52', '#DBF4F0']],
+  C15: ['light', '#FFF6E8', '#734D12', 'clinical-lens', 'nutrition', 'field-craft', [PLAYFAIR, NUNITO, NUNITO], ['#5E3E0D', '#FBEBD0']],
+  C16: ['light', '#EFF4FB', '#1E3E68', 'folio-light', 'business', 'ledger-journal', [SPACE_GROTESK, JAKARTA, IBM_PLEX_MONO], ['#1E3E68', '#E2ECF9']],
+  C17: ['dark', '#102928', '#8DE4C3', 'folio-light', 'finance', 'ledger-journal', [SPACE_GROTESK, IBM_PLEX_MONO, SPACE_GROTESK, IBM_PLEX_MONO], ['#0E2625', '#C2F4DF']],
+  C18: ['dark', '#1F1B2E', '#E8C77B', 'network-ripple', 'finance', 'ledger-journal', [PLAYFAIR, LORA, IBM_PLEX_MONO], ['#1F1B2E', '#F7E1AB']],
+  C19: ['light', '#FEF2F6', '#872E52', 'network-ripple', 'media', 'poster-atelier', [SYNE, JAKARTA, SPACE_GROTESK], ['#722042', '#FCE3EC']],
+  C20: ['dark', '#0F2330', '#99DFBA', 'network-ripple', 'business', 'ledger-journal', [SPACE_GROTESK, JAKARTA, IBM_PLEX_MONO], ['#0F2330', '#C6F2DC']],
+  C22: ['light', '#FCF3EA', '#8A2E1B', 'folio-light', 'media', 'folio-editorial', [SYNE, LORA, IBM_PLEX_MONO], ['#6F2212', '#FBE4D5'], '#1E1815'],
+  C23: ['light', '#FFF8E3', '#5E4612', 'folio-light', 'education', 'folio-editorial', [PLAYFAIR, NUNITO, SYNE], ['#533D0E', '#FAF0CE']],
+  C24: ['light', '#F8F1F6', '#683862', 'folio-light', 'education', 'folio-editorial', [PLAYFAIR, LORA, JAKARTA], ['#5B2C55', '#F3E3EE']],
+  C25: ['light', '#F2EDE4', '#4F5040', 'cad-crosshair', 'architecture', 'poster-atelier', [SYNE, SPACE_GROTESK, IBM_PLEX_MONO], ['#3C3D2F', '#EAE4D8']],
+  C26: ['light', '#FAF4EB', '#9F2512', 'folio-light', 'design', 'poster-atelier', [SYNE, JAKARTA, PLAYFAIR, IBM_PLEX_MONO], ['#9F2512', '#FFF6EA'], '#18141E'],
+  C27: ['dark', '#101E1F', '#B9F096', 'ascii-scan', 'systems', 'soc-terminal', [SYNE, JETBRAINS, VT323, JETBRAINS], ['#102122', '#D4F8BA']],
+  C29: ['dark', '#121C26', '#8DE0D2', 'network-ripple', 'systems', 'split-showcase', [SPACE_GROTESK, JAKARTA, IBM_PLEX_MONO], ['#121C26', '#C3F2EA']],
+  C30: ['dark', '#1B162B', '#FFA6B4', 'ascii-scan', 'design', 'poster-atelier', [SYNE, JAKARTA, SPACE_GROTESK], ['#1D162E', '#FFD2DA']],
+  C31: ['dark', '#1B1E14', '#D6ED8E', 'cad-crosshair', 'mechanical', 'cad-telemetry', [ORBITRON, IBM_PLEX_MONO, SPACE_GROTESK, IBM_PLEX_MONO], ['#1E2215', '#E6F5B3']],
+  C33: ['dark', '#1B1E32', '#FFDE69', 'cad-crosshair', 'mechanical', 'cad-telemetry', [ORBITRON, IBM_PLEX_MONO, SPACE_GROTESK, IBM_PLEX_MONO], ['#1B1E32', '#FFEAA3']],
+  C34: ['light', '#EFFAFD', '#135368', 'clinical-lens', 'pulse', 'clinic-glass', [NUNITO, LORA, JAKARTA], ['#0E4A5C', '#DEF4FA']],
+  C35: ['light', '#FFF1E8', '#873C25', 'folio-light', 'culinary', 'field-craft', [PLAYFAIR, NUNITO, SYNE], ['#742E19', '#FCE3D4']],
+  C36: ['light', '#F1F4FB', '#334474', 'folio-light', 'business', 'ledger-journal', [SPACE_GROTESK, JAKARTA, IBM_PLEX_MONO], ['#293864', '#E3E9F7']],
+  C37: ['light', '#EFF7EE', '#2E5830', 'folio-light', 'finance', 'ledger-journal', [SPACE_GROTESK, JAKARTA, IBM_PLEX_MONO], ['#234825', '#DFEFDD']],
+  C38: ['dark', '#182832', '#9EE4FA', 'network-ripple', 'business', 'ledger-journal', [SPACE_GROTESK, JAKARTA, IBM_PLEX_MONO], ['#152733', '#CBEFFF']],
+  C39: ['dark', '#25132B', '#FFAEE0', 'network-ripple', 'media', 'poster-atelier', [SYNE, JAKARTA, SPACE_GROTESK], ['#25132B', '#FFD1EE']],
+  C40: ['light', '#EAF5F4', '#1D5A55', 'network-ripple', 'travel', 'field-craft', [PLAYFAIR, NUNITO, LORA], ['#154945', '#D9EFEC']],
 };
 
 function tint(surface: string, accent: string, ratio: number): string {
@@ -496,11 +546,17 @@ function tint(surface: string, accent: string, ratio: number): string {
 function createCareerWorld(id: ExpansionId, palette: CareerPalette): CompleteCareerWorld {
   const { area } = getCarreraById(id);
   const parent = BRANDS[BRAND_BY_CAREER[id] ?? BRAND_BY_AREA[area]];
-  const [tone, surface, accent, cursorEffect, stickerSet] = palette;
+  const [tone, surface, accent, cursorEffect, stickerSet, disposition, fonts, stickerColors, inkOverride] = palette;
+  const [display, body, badge, mono] = fonts;
+  const [stickerInk, stickerFill] = stickerColors;
   const light = tone === 'light';
-  const ink = light ? '#17202C' : '#F5F6F8';
+  const ink = inkOverride ?? (light ? '#17202C' : '#F5F6F8');
+  const isSplit = disposition === 'split-showcase';
   return {
     ...parent,
+    disposition,
+    layout: isSplit ? 'isometric-split' : 'editorial-arch',
+    edge: isSplit ? 'clouds' : 'arch',
     heroFrom: surface,
     heroTo: tint(surface, accent, .07),
     ink,
@@ -513,6 +569,12 @@ function createCareerWorld(id: ExpansionId, palette: CareerPalette): CompleteCar
     closeBand: tint(surface, accent, .085),
     bandInk: ink,
     bandAccent: accent,
+    stickerInk,
+    stickerFill,
+    display,
+    body,
+    mono: mono ?? parent.mono,
+    badge,
     mascot: familyMascot(area, MASCOT_FILTER[area]),
     cursorEffect,
     stickerSet,
@@ -581,6 +643,8 @@ export function worldCssVars(world: CareerWorld): Record<string, string> {
     '--world-band-ink': world.bandInk,
     '--world-band-accent': world.bandAccent,
     '--world-band-accent-soft': `color-mix(in srgb, ${world.bandAccent} 16%, transparent)`,
+    '--world-sticker-ink': world.stickerInk ?? world.bandInk,
+    '--world-sticker-fill': world.stickerFill ?? '#FFF7E7',
     '--world-scene-plate': world.heroFrom,
     '--world-scene-plate-2': world.heroTo,
     '--world-display': world.display,
@@ -602,12 +666,18 @@ export function brandContrastPairs(
     ['closeBand', world.closeBand],
   ] as const;
 
+  const stickerPairs =
+    world.stickerInk && world.stickerFill
+      ? [{ label: 'stickerInk on stickerFill', foreground: world.stickerInk, background: world.stickerFill }]
+      : [];
+
   return [
     { label: 'ink on heroFrom', foreground: world.ink, background: world.heroFrom },
     { label: 'ink on heroTo', foreground: world.ink, background: world.heroTo },
     { label: 'accent on heroFrom', foreground: world.accent, background: world.heroFrom },
     { label: 'accent on heroTo', foreground: world.accent, background: world.heroTo },
     { label: 'highlight on accent', foreground: world.highlight, background: world.accent },
+    ...stickerPairs,
     ...bands.flatMap(([name, value]) => [
       { label: `bandInk on ${name}`, foreground: world.bandInk, background: value },
       { label: `bandAccent on ${name}`, foreground: world.bandAccent, background: value },

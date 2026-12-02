@@ -42,19 +42,58 @@ describe('Immersive career journey', () => {
   it('assigns all 40 careers a complete, individually themed, accessible world', () => {
     expect(CARRERAS).toHaveLength(40);
     const palettes = new Set<string>();
+    const dispositions = new Set<string>();
+    const splitCareers: string[] = [];
     for (const career of CARRERAS) {
       const world = resolveCareerWorld(career);
       expect(world, career.id).toHaveProperty('ascii');
       expect(world, career.id).toHaveProperty('cursorEffect');
       expect(world, career.id).toHaveProperty('stickerSet');
+      expect(world, career.id).toHaveProperty('disposition');
+      expect(world, career.id).toHaveProperty('stickerInk');
+      expect(world, career.id).toHaveProperty('stickerFill');
       expect(hasCareerWorldOverride(career.id)).toBe(true);
       expect(world.display).toContain('--font-');
       palettes.add(`${world.heroFrom},${world.accent},${world.bandAccent}`);
+      dispositions.add(world.disposition);
+      if (world.layout === 'isometric-split') {
+        splitCareers.push(career.id);
+      }
       for (const pair of brandContrastPairs(world)) {
         expect(contrastRatio(pair.foreground, pair.background), `${career.id}: ${pair.label}`).toBeGreaterThanOrEqual(4.5);
       }
     }
     expect(palettes.size).toBe(40);
+    expect(dispositions.size).toBe(8);
+    expect(splitCareers.sort()).toEqual(['C01', 'C28', 'C29']);
+  });
+
+  it('gives C26 Diseño Gráfico its own warm atelier poster brand and typography without cloning Cloudhub or repeating Momento', () => {
+    const design = resolveCareerWorld(getCarreraById('C26'));
+    expect(design.disposition).toBe('poster-atelier');
+    expect(design.layout).toBe('editorial-arch');
+    expect(design.edge).toBe('arch');
+    expect(design.heroFrom).toBe('#FAF4EB');
+    expect(design.accent).toBe('#9F2512');
+    expect(design.ink).toBe('#18141E');
+    expect(design.display).toContain('--font-syne');
+    expect(design.body).toContain('--font-jakarta');
+    expect(design.body).not.toContain('--font-jetbrains');
+
+    const html = markup('C26', true);
+    expect(html).toContain('data-disposition="poster-atelier"');
+    expect(html).toContain('--world-sticker-ink:#9F2512');
+    expect(html).toContain('--world-sticker-fill:#FFF6EA');
+
+    for (const career of CARRERAS) {
+      const rendered = markup(career.id, true);
+      expect(rendered, career.id).toContain(`data-disposition="${resolveCareerWorld(career).disposition}"`);
+      const stepMatches = [...rendered.matchAll(/<li[^>]*data-step="[^"]+"[^>]*>[\s\S]*?<p class="[^"]*place[^"]*">\d+\s*·\s*([^<]+)<\/p><h3>([^<]+)<\/h3>/g)];
+      expect(stepMatches, career.id).toHaveLength(3);
+      for (const [, stepLabel, stepTitle] of stepMatches) {
+        expect(stepLabel.trim().toLowerCase(), career.id).not.toBe(stepTitle.trim().toLowerCase());
+      }
+    }
   });
 
   it('gives every career five scattered sticker bands and its own six scene pieces', () => {

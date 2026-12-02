@@ -3,6 +3,7 @@
 import React, { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { formatPensionRange } from '@/domain/vocational/formatters';
 import type { Carrera } from '@/domain/vocational/types';
+import type { CareerDisposition } from '@/features/worky/lib/career-worlds';
 import styles from './CareerStats.module.css';
 
 interface StatDef {
@@ -65,9 +66,11 @@ function StatFigure({
 export function CareerStats({
   career,
   motionOff,
+  disposition,
 }: {
   career: Carrera;
   motionOff: boolean;
+  disposition?: CareerDisposition;
 }) {
   const headingId = useId();
   const sectionRef = useRef<HTMLElement>(null);
@@ -140,6 +143,7 @@ export function CareerStats({
       aria-labelledby={headingId}
       data-band
       data-clip="resumen"
+      data-disposition={disposition}
       data-mascot-dock="right"
       data-seen={instant || revealed ? 'true' : undefined}
       className={styles.band}

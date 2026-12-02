@@ -48,6 +48,25 @@ const C28: JourneyCopy = {
   reflection: '¿Te imaginas resolviendo fallas con calma, paso a paso, cuando otras personas se frustran? Conversen en casa qué les atrae de esta opción.',
 };
 
+const STEP_PHASE_LABELS = ['Primer momento', 'En acción', 'Cierre'] as const;
+const TRAILING_STOPWORDS = new Set([
+  'a', 'al', 'con', 'de', 'del', 'el', 'en', 'la', 'las', 'lo', 'los', 'o', 'para', 'por', 'que', 'su', 'sus', 'un', 'una', 'y',
+]);
+
+function stepTitleFromText(careerName: string, text: string, label: string, index: number): string {
+  const clean = text.replace(/\.$/, '').trim();
+  const clause = clean.split(',')[0]?.trim() ?? clean;
+  const words = clause.split(/\s+/).filter(Boolean).slice(0, 5);
+  while (words.length > 2 && TRAILING_STOPWORDS.has(words[words.length - 1].toLowerCase())) {
+    words.pop();
+  }
+  const candidate = words.join(' ');
+  if (candidate && candidate.toLowerCase() !== label.toLowerCase()) {
+    return candidate;
+  }
+  return `${careerName} · ${index + 1}`;
+}
+
 function copyFor(career: Carrera): JourneyCopy {
   if (career.id === 'C28') return C28;
   const [first, second, third] = career.unDiaEnLaVida;
@@ -59,12 +78,16 @@ function copyFor(career: Carrera): JourneyCopy {
     pillarsTitle: `¿Qué hace alguien de ${career.nombre} en su día a día?`,
     pillars: career.temasClaveSimple.slice(0, 3),
     storyTitle: `Un día real en ${career.nombre}`,
-    steps: (['compare', 'trace', 'verify'] as SceneState[]).map((id, index) => ({
-      id,
-      label: `Momento ${index + 1}`,
-      titulo: `Momento ${index + 1}`,
-      texto: [first, second, third][index] ?? career.resumenSimple,
-    })),
+    steps: (['compare', 'trace', 'verify'] as SceneState[]).map((id, index) => {
+      const texto = [first, second, third][index] ?? career.resumenSimple;
+      const label = STEP_PHASE_LABELS[index];
+      return {
+        id,
+        label,
+        titulo: stepTitleFromText(career.nombre, texto, label, index),
+        texto,
+      };
+    }),
     reflection: 'Conversen en casa qué les atrae de esta opción y qué dudas les quedan.',
   };
 }
@@ -357,6 +380,7 @@ export function CareerJourney({
       className={styles.page}
       style={worldCssVars(world) as CSSProperties}
       data-layout={world.layout}
+      data-disposition={world.disposition ?? 'split-showcase'}
       data-brand={world.brand}
       data-career={career.id}
       data-world={world.visual}
@@ -428,7 +452,7 @@ export function CareerJourney({
         </svg>
       </section>
 
-      <CareerStats career={career} motionOff={motionOff} />
+      <CareerStats career={career} motionOff={motionOff} disposition={world.disposition} />
 
       <section data-band data-clip="resumen" data-mascot-dock="left" className={`${styles.band} ${styles.calm}`}>
         <CareerStickers sticker={world.sticker} motionOff={sceneMotionOff} set={stickerSet} placement="calm" />

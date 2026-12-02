@@ -97,8 +97,8 @@
 .pilotLayer {
   --edge-outer: #e7cead;
   --edge-inner: #fff7e7;
-  --sticker-ink: var(--world-band-ink, #302a27);
-  --sticker-fill: color-mix(in srgb, var(--world-band-accent, #b48e61) 24%, #fff7e7);
+  --sticker-ink: var(--world-sticker-ink, #17202c);
+  --sticker-fill: var(--world-sticker-fill, #fff7e7);
   --sticker-size: min(4.4rem, calc(var(--gutter, 6vw) * .74));
   --rail-offset: calc(var(--gutter, 6vw) * .1);
   position: absolute;
@@ -168,11 +168,11 @@
   inset-inline-end: var(--rail-offset);
 }
 
-.pilotLayer[data-sticker-set='pulse'] { --sticker-ink: #0e5a50; --sticker-fill: #ebf4fb; }
-.pilotLayer[data-sticker-set='imprint'] { --sticker-ink: #5c4120; --sticker-fill: #ecd4a4; }
-.pilotLayer[data-sticker-set='drafting'] { --sticker-ink: #271a15; --sticker-fill: #f7905c; }
-.pilotLayer[data-sticker-set='radar'] { --sticker-ink: #bbf9c9; --sticker-fill: #16382d; }
-.pilotLayer[data-sticker-set='topology'] { --sticker-ink: #0b4571; --sticker-fill: #c5ecff; }
+.pilotLayer[data-sticker-set='pulse'] { --sticker-ink: var(--world-sticker-ink, #0e5a50); --sticker-fill: var(--world-sticker-fill, #ebf4fb); }
+.pilotLayer[data-sticker-set='imprint'] { --sticker-ink: var(--world-sticker-ink, #5c4120); --sticker-fill: var(--world-sticker-fill, #ecd4a4); }
+.pilotLayer[data-sticker-set='drafting'] { --sticker-ink: var(--world-sticker-ink, #271a15); --sticker-fill: var(--world-sticker-fill, #f7905c); }
+.pilotLayer[data-sticker-set='radar'] { --sticker-ink: var(--world-sticker-ink, #bbf9c9); --sticker-fill: var(--world-sticker-fill, #16382d); }
+.pilotLayer[data-sticker-set='topology'] { --sticker-ink: var(--world-sticker-ink, #0b4571); --sticker-fill: var(--world-sticker-fill, #c5ecff); }
 
 .dieCut,
 .pilotSeal {
