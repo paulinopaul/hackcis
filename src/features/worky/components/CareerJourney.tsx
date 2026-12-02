@@ -330,20 +330,32 @@ export function CareerJourney({
     if (zones.length === 0) return;
 
     let observer: IntersectionObserver | undefined;
+    let readingLine = 0;
+    let wasAtEnd = false;
+    const atScrollEnd = () => {
+      const scroller = document.scrollingElement;
+      return Boolean(scroller && scroller.scrollHeight > scroller.clientHeight
+        && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1);
+    };
+    const sync = () => {
+      wasAtEnd = atScrollEnd();
+      // At the scroll limit, the last band may never reach the reading line.
+      const leader = wasAtEnd ? zones.at(-1) : zones.find((zone) => {
+        const { top, bottom } = zone.getBoundingClientRect();
+        return top <= readingLine && bottom > readingLine;
+      });
+      const next = leader?.dataset.mascotDock;
+      if (next === 'left' || next === 'right') setDock(next);
+      const nextClip = leader?.dataset.clip;
+      if (nextClip === 'resumen' || nextClip === 'dia') setNarrating(nextClip);
+    };
+    const syncScrollEnd = () => {
+      if (atScrollEnd() !== wasAtEnd) sync();
+    };
     const observe = () => {
       observer?.disconnect();
-      const height = window.innerHeight;
-      const readingLine = Math.min(180, Math.floor(height / 4));
-      const sync = () => {
-        const leader = zones.find((zone) => {
-          const { top, bottom } = zone.getBoundingClientRect();
-          return top <= readingLine && bottom > readingLine;
-        });
-        const next = leader?.dataset.mascotDock;
-        if (next === 'left' || next === 'right') setDock(next);
-        const nextClip = leader?.dataset.clip;
-        if (nextClip === 'resumen' || nextClip === 'dia') setNarrating(nextClip);
-      };
+      const height = Math.max(1, window.innerHeight);
+      readingLine = Math.min(180, Math.floor(height / 4));
       // A one-pixel viewport strip lets even shorter bands lead for their turn.
       observer = new IntersectionObserver(sync, {
         rootMargin: `-${readingLine}px 0px -${height - readingLine - 1}px 0px`,
@@ -353,10 +365,12 @@ export function CareerJourney({
     };
     observe();
     window.addEventListener('resize', observe);
+    window.addEventListener('scroll', syncScrollEnd, { passive: true });
 
     return () => {
       observer?.disconnect();
       window.removeEventListener('resize', observe);
+      window.removeEventListener('scroll', syncScrollEnd);
     };
   }, [career.id]);
 

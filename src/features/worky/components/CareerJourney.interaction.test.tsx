@@ -1,0 +1,136 @@
+import { afterEach, expect, it, vi } from 'vitest';
+import type { ReactElement, ReactNode } from 'react';
+import { getCarreraById } from '@/data/carreras';
+import { CareerJourney, SceneSlot } from './CareerJourney';
+import { CareerVisualCanvas } from './CareerVisualCanvas';
+import { CareerStickers } from './CareerStickers';
+import { WorkyNarrator } from './WorkyNarrator';
+
+const hooks = vi.hoisted(() => ({ states: [] as unknown[], effects: [] as Array<() => unknown>, refs: [] as unknown[], state: 0, ref: 0 }));
+vi.mock('react', async (original) => ({ ...await original<typeof import('react')>(),
+  useEffect: (effect: () => unknown) => hooks.effects.push(effect),
+  useId: () => 'probe-id',
+  useRef: () => ({ current: hooks.refs[hooks.ref++] }),
+  useState: (initial: unknown) => {
+    const i = hooks.state++;
+    if (!(i in hooks.states)) hooks.states[i] = typeof initial === 'function' ? initial() : initial;
+    return [hooks.states[i], (value: unknown) => { hooks.states[i] = typeof value === 'function' ? value(hooks.states[i]) : value; }];
+  },
+}));
+afterEach(() => { vi.unstubAllGlobals(); hooks.states.length = hooks.effects.length = hooks.refs.length = hooks.state = hooks.ref = 0; });
+
+it('docks on the family margin when End fully exposes that band, even if its start is below the reading line', () => {
+  const height = 1080;
+  let scroll = 0;
+  const zones = [0, 850, 1290, 1650, 3054, 3481, 4259].slice(0, 6).map((top, i) => {
+    const bottom = [850, 1290, 1650, 3054, 3481, 4259][i];
+    const dataset = { mascotDock: i % 2 ? 'right' : 'left', clip: i === 3 ? 'dia' : 'resumen' };
+    return { dataset, getBoundingClientRect: () => ({ top: top - scroll, bottom: bottom - scroll }),
+      getAttribute: (name: string) => name === 'data-clip' ? dataset.clip : null };
+  });
+  const observers: Observer[] = [];
+  class Observer {
+    targets: typeof zones = [];
+    constructor(readonly callback: IntersectionObserverCallback, readonly options?: IntersectionObserverInit) { observers.push(this); }
+    observe = (zone: typeof zones[number]) => { this.targets.push(zone); };
+    update() {
+      const line = this.options?.rootMargin?.startsWith('-180px') ? 180 : 0;
+      const end = line ? line + 1 : height;
+      this.callback(this.targets.map(target => {
+        const { top, bottom } = target.getBoundingClientRect();
+        return { target, isIntersecting: bottom >= line && top <= end,
+          intersectionRatio: Math.max(0, Math.min(bottom, end) - Math.max(top, line)) / (bottom - top) };
+      }) as unknown as IntersectionObserverEntry[], this as unknown as IntersectionObserver);
+    }
+  }
+  vi.stubGlobal('IntersectionObserver', Observer);
+  const handlers = new Map<string, Set<() => void>>();
+  const doc = { scrollHeight: 4318, clientHeight: height, get scrollTop() { return scroll; } };
+  vi.stubGlobal('document', { documentElement: doc, scrollingElement: doc });
+  vi.stubGlobal('window', { innerHeight: height, get scrollY() { return scroll; }, scrollTo() {},
+    addEventListener(name: string, handler: () => void) {
+      if (!handlers.has(name)) handlers.set(name, new Set());
+      handlers.get(name)!.add(handler);
+    },
+    removeEventListener(name: string, handler: () => void) { handlers.get(name)?.delete(handler); },
+    matchMedia: () => ({ matches: true, addEventListener() {} }) });
+  hooks.refs = [{ querySelectorAll: (selector: string) => selector === '[data-reveal]' ? [] : zones, querySelector: () => null }];
+  const render = () => {
+    hooks.state = hooks.ref = 0; hooks.effects.length = 0;
+    const tree = CareerJourney({ career: getCarreraById('C28'), motionOff: true, saved: false, onBack() {}, onResults() {}, onSave() {} });
+    return tree.props.children.find((child: ReactElement<Record<string, unknown>>) => child.type === WorkyNarrator).props;
+  };
+  expect(render().dock).toBe('left');
+  hooks.effects.slice().forEach(effect => effect());
+  const update = (top: number) => { scroll = top; handlers.get('scroll')?.forEach(handler => handler()); observers.forEach(observer => observer.update()); return render(); };
+  expect(update(2000)).toMatchObject({ dock: 'right', clip: { id: 'C28-dia' } });
+  expect(update(3100)).toMatchObject({ dock: 'left', clip: { id: 'C28-resumen' } });
+  expect(update(3238)).toMatchObject({ dock: 'right' });
+  expect(update(3100)).toMatchObject({ dock: 'left', clip: { id: 'C28-resumen' } });
+});
+
+it('responds to live platform preference changes without losing the manual motion pause', () => {
+  const media = new Map<string, { matches: boolean; listener?: () => void; addEventListener: (name: string, sync: () => void) => void }>();
+  vi.stubGlobal('window', { scrollTo() {}, matchMedia(query: string) {
+    const queryState = { matches: false, addEventListener(_name: string, sync: () => void) { media.get(query)!.listener = sync; } };
+    media.set(query, queryState);
+    return queryState;
+  } });
+  function graphics(node: ReactNode): boolean | undefined {
+    if (Array.isArray(node)) return node.map(graphics).find(flag => flag !== undefined);
+    if (!node || typeof node !== 'object' || !('props' in node)) return;
+    const el = node as ReactElement<{ scrollEnabled?: boolean; children?: ReactNode }>;
+    return el.type === CareerStickers ? el.props.scrollEnabled : graphics(el.props.children);
+  }
+  function render(motionOff = false) {
+    hooks.state = hooks.ref = 0; hooks.effects.length = 0;
+    return graphics(CareerJourney({ career: getCarreraById('C12'), motionOff, saved: false, onBack() {}, onResults() {}, onSave() {} }));
+  }
+  const set = (query: string, matches: boolean) => { const state = media.get(query)!; state.matches = matches; state.listener?.(); };
+  expect(render()).toBe(false);
+  hooks.effects.slice().forEach(effect => effect());
+  expect(render()).toBe(true);
+  set('(hover: none)', true);
+  expect(render()).toBe(false);
+  set('(prefers-reduced-motion: reduce)', true);
+  set('(hover: none)', false);
+  expect(render()).toBe(false);
+  set('(prefers-reduced-motion: reduce)', false);
+  expect(render(true)).toBe(false);
+  expect(render()).toBe(true);
+});
+
+it('requires a click to open Worky and does not play either clip automatically', () => {
+  const pause = vi.fn();
+  const play = vi.fn();
+  hooks.refs = [{ pause, play }];
+  const render = (id: string) => {
+    hooks.state = hooks.ref = 0; hooks.effects.length = 0;
+    return WorkyNarrator({ clip: { id, src: `/audio-${id}.mp3`, title: id, text: 'Orientación' }, motionOff: true });
+  };
+  let tree = render('resumen');
+  expect(tree.props['data-open']).toBe('false');
+  tree.props.children[0].props.onClick();
+  tree = render('dia');
+  hooks.effects.slice().forEach(effect => effect());
+  expect(tree.props['data-open']).toBe('true');
+  expect(tree.props.children[2].props.src).toBe('/audio-dia.mp3');
+  expect(play).not.toHaveBeenCalled();
+  tree.props.children[0].props.onClick();
+  expect(render('dia').props['data-open']).toBe('false');
+});
+it('uses the career-specific SVG after both hero WebP requests fail', () => {
+  const render = () => {
+    hooks.state = hooks.ref = 0; hooks.effects.length = 0;
+    return SceneSlot({ src: ['/law/hero.webp', '/law/card.webp'], alt: '', children: CareerVisualCanvas({ visual: 'imprint' }) })!;
+  };
+  let tree = render();
+  expect(tree.props.children.props.src).toBe('/law/hero.webp');
+  tree.props.children.props.onError();
+  tree = render();
+  expect(tree.props.children.props.src).toBe('/law/card.webp');
+  tree.props.children.props.onError();
+  tree = render();
+  expect(tree.props.children.type).toBe('svg');
+  expect(tree.props.children.props['data-visual']).toBe('imprint');
+});
