@@ -15,6 +15,16 @@ function normalizeText(value: string) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
 }
 
+export function getMatchingSignals(signals: string[], interests: string[]) {
+  return signals.filter((signal) => {
+    const value = normalizeText(signal);
+    return value.length > 2 && interests.some((interest) => {
+      const term = normalizeText(interest);
+      return value.includes(term) || term.includes(value);
+    });
+  });
+}
+
 export function getDemoRecommendations(signals: string[]): CareerRecommendation[] {
   const normalizedSignals = signals.map(normalizeText).filter((signal) => signal.length > 2);
   const ranked = CARRERAS.map((career) => {

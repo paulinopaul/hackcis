@@ -6,6 +6,38 @@ Prototipo del equipo **IASTAMOS** para la Hack[CIS] UNI 2026 (track IA & Educaci
 
 Datos: `manantial-carreras.csv` (40 carreras) y `manantial-perfiles.csv` (10 perfiles **ficticios**). No usamos datos reales de menores.
 
+## Frontend de Worky
+
+La demo web está en la rama `frontend`. Usa Next.js, React, TypeScript y Framer Motion. La ilustración papercraft acompaña el recorrido desde la portada hasta los escenarios interactivos.
+
+```bash
+npm ci
+npm run dev
+```
+
+Abre [http://localhost:3000](http://localhost:3000). La demo visual funciona con el catálogo local y presenta rutas de muestra identificadas como tales. Los requisitos de Ollama que aparecen más abajo corresponden a la ejecución del agente.
+
+- **Conversar** guía al estudiante por cuatro preguntas y ofrece perfiles ficticios para la demo.
+- **Explorar** reúne 40 carreras y programas en ocho islas. Las fichas incluyen escenarios navegables con hotspots, datos del catálogo y actividades ilustrativas en carreras seleccionadas.
+- **Resultados y Mi ruta** permiten comparar opciones, guardar favoritas y consultar el progreso de la exploración.
+- **Familias** ofrece una comparación separada a partir de opciones del catálogo y de lo que el estudiante elija compartir. Las respuestas del chat se mantienen en la pestaña y solo se guardan localmente los identificadores de favoritas.
+
+La interfaz incluye navegación inferior y panel de islas en móvil, control de pausa y soporte para la preferencia de movimiento reducido del sistema. El recorrido principal vive en [WorkyWorkspace.tsx](src/features/worky/components/WorkyWorkspace.tsx), y los recursos visuales están en [public/assets/worky-v6](public/assets/worky-v6).
+
+### Capturas de la demo
+
+| Inicio | Mapa vocacional |
+| --- | --- |
+| ![Portada de Worky con su mascota](docs/capturas/inicio.png) | ![Mapa de áreas profesionales](docs/capturas/mapa.png) |
+
+| Conversación | Resultados |
+| --- | --- |
+| ![Preguntas del recorrido vocacional](docs/capturas/chat.png) | ![Tarjetas de las rutas de muestra](docs/capturas/resultados.png) |
+
+| Escenario profesional | Familias |
+| --- | --- |
+| ![Escenario de Ingeniería de Sistemas con puntos interactivos](docs/capturas/escenario.png) | ![Vista de orientación familiar](docs/capturas/familias.png) |
+
 ---
 
 ## Cómo ejecutarlo
