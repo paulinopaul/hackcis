@@ -1,5 +1,7 @@
 import {
+  IBM_Plex_Mono,
   JetBrains_Mono,
+  Lora,
   Nunito_Sans,
   Orbitron,
   Playfair_Display,
@@ -65,6 +67,19 @@ const vt323 = VT323({
   variable: '--font-vt323',
 });
 
+const lora = Lora({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-lora',
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  display: 'swap',
+  weight: ['400', '500', '700'],
+  variable: '--font-ibm-plex-mono',
+});
+
 /** Applied once on `<html>` so every career brand can pick its faces. */
 export const expressiveFontClassName = [
   syne.variable,
@@ -75,4 +90,6 @@ export const expressiveFontClassName = [
   nunito.variable,
   jetbrains.variable,
   vt323.variable,
+  lora.variable,
+  ibmPlexMono.variable,
 ].join(' ');

@@ -94,6 +94,8 @@ const PLAYFAIR = 'var(--font-playfair), "Playfair Display", Georgia, "Times New 
 const JAKARTA = `var(--font-jakarta), "Plus Jakarta Sans", ${SYSTEM_SANS}`;
 const NUNITO = `var(--font-nunito), "Nunito Sans", ${SYSTEM_SANS}`;
 const JETBRAINS = 'var(--font-jetbrains), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+const IBM_PLEX_MONO = 'var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace';
+const LORA = 'var(--font-lora), "Lora", Georgia, "Times New Roman", serif';
 const VT323 = `var(--font-vt323), "VT323", ${JETBRAINS}`;
 
 function familyMascot(area: AreaCarrera, filter: string): MascotTheme {
@@ -121,7 +123,7 @@ const CODE: Omit<CareerWorld, 'mascot'> = {
   bandInk: '#F6F8FA',
   bandAccent: '#39FF88',
   display: SYNE,
-  body: JAKARTA,
+  body: JETBRAINS,
   mono: JETBRAINS,
   badge: VT323,
   sticker: {
@@ -149,7 +151,7 @@ const CLOUD: Omit<CareerWorld, 'mascot'> = {
   bandInk: '#06243F',
   bandAccent: '#0062C4',
   display: SPACE_GROTESK,
-  body: JAKARTA,
+  body: SPACE_GROTESK,
   mono: JETBRAINS,
   badge: ORBITRON,
   sticker: {
@@ -177,7 +179,7 @@ const HEALTH: Omit<CareerWorld, 'mascot'> = {
   bandInk: '#16342E',
   bandAccent: '#15675A',
   display: PLAYFAIR,
-  body: NUNITO,
+  body: LORA,
   mono: JETBRAINS,
   badge: PLAYFAIR,
   sticker: {
@@ -205,7 +207,7 @@ const CREATIVE: Omit<CareerWorld, 'mascot'> = {
   bandInk: '#1F1A17',
   bandAccent: '#B03E22',
   display: SYNE,
-  body: JAKARTA,
+  body: JETBRAINS,
   mono: JETBRAINS,
   badge: PLAYFAIR,
   sticker: {
@@ -233,8 +235,8 @@ const ENGINEERING: Omit<CareerWorld, 'mascot'> = {
   bandInk: '#182026',
   bandAccent: '#953A0C',
   display: ORBITRON,
-  body: JAKARTA,
-  mono: JETBRAINS,
+  body: IBM_PLEX_MONO,
+  mono: IBM_PLEX_MONO,
   badge: SPACE_GROTESK,
   sticker: {
     kind: 'blueprint',
@@ -261,7 +263,7 @@ const BUSINESS: Omit<CareerWorld, 'mascot'> = {
   bandInk: '#10233A',
   bandAccent: '#0B4F86',
   display: SPACE_GROTESK,
-  body: JAKARTA,
+  body: SPACE_GROTESK,
   mono: JETBRAINS,
   badge: SPACE_GROTESK,
   sticker: {
@@ -289,7 +291,7 @@ const CIVIC: Omit<CareerWorld, 'mascot'> = {
   bandInk: '#241E2E',
   bandAccent: '#6A4FA3',
   display: PLAYFAIR,
-  body: NUNITO,
+  body: LORA,
   mono: JETBRAINS,
   badge: SYNE,
   sticker: {
@@ -317,7 +319,7 @@ const SERVICES: Omit<CareerWorld, 'mascot'> = {
   bandInk: '#2B1410',
   bandAccent: '#A6451F',
   display: PLAYFAIR,
-  body: NUNITO,
+  body: LORA,
   mono: JETBRAINS,
   badge: SYNE,
   sticker: {

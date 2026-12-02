@@ -282,9 +282,20 @@ describe('Immersive career journey', () => {
       '--font-syne',
       '--font-jakarta',
       '--font-nunito',
+      '--font-lora',
+      '--font-ibm-plex-mono',
     ]) {
       expect(fonts).toContain(variable);
     }
+
+    const codeBody = resolveCareerWorld(getCarreraById('C27')).body;
+    const cloudBody = resolveCareerWorld(getCarreraById('C28')).body;
+    const healthBody = resolveCareerWorld(getCarreraById('C34')).body;
+    const engBody = resolveCareerWorld(getCarreraById('C05')).body;
+    expect(codeBody).toContain('--font-jetbrains');
+    expect(cloudBody).toContain('--font-space-grotesk');
+    expect(healthBody).toContain('--font-lora');
+    expect(engBody).toContain('--font-ibm-plex-mono');
   });
 
   it('gives C28 the Cloudhub reading: saturated sky blue, white and clouds', () => {
@@ -330,9 +341,23 @@ describe('Immersive career journey', () => {
       expect(html).toContain(`href="#${id}"`);
       expect(html).toContain(label);
     }
-    expect(html).toContain('Volver a opciones');
+    expect(html).toContain('aria-label="Volver a opciones"');
     expect(html).toContain('Volver al mapa de Worky');
     expect(html).toContain(AVISO_ORIENTACION);
+
+    const withMotionToggle = renderToStaticMarkup(
+      <CareerJourney
+        career={c28}
+        motionOff={false}
+        saved={false}
+        onBack={() => {}}
+        onResults={() => {}}
+        onSave={() => {}}
+        onToggleMotion={() => {}}
+      />
+    );
+    expect(withMotionToggle).toContain('Pausar efectos');
+    expect(withMotionToggle.match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0]).not.toContain(AVISO_ORIENTACION);
     // The first section leads before any scroll happens.
     expect(html).toMatch(/href="#inicio"[^>]*aria-current="true"|aria-current="true"[^>]*href="#inicio"/);
 
