@@ -36,6 +36,7 @@ export function getCarreraAssets(slug: string): CarreraAssetPaths {
   const base = `/assets/carreras/${slug}`;
   return {
     card: `${base}/card.webp`,
+    heroIsometrico: `${base}/hero-isometrico.webp`,
     escenaDia: `${base}/escena-dia.webp`,
     escenaEstudio: `${base}/escena-estudio.webp`,
     escenaFamilia: `${base}/escena-familia.webp`,

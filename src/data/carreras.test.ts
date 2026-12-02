@@ -22,6 +22,7 @@ describe('Etapa 0 — Contratos de datos de Worky', () => {
     for (const carrera of CARRERAS) {
       const assets = getCarreraAssets(carrera.slug);
       expect(assets.card).toBe(`/assets/carreras/${carrera.slug}/card.webp`);
+      expect(assets.heroIsometrico).toBe(`/assets/carreras/${carrera.slug}/hero-isometrico.webp`);
       expect(assets.escenaDia).toBe(`/assets/carreras/${carrera.slug}/escena-dia.webp`);
       expect(assets.escenaEstudio).toBe(`/assets/carreras/${carrera.slug}/escena-estudio.webp`);
       expect(assets.escenaFamilia).toBe(`/assets/carreras/${carrera.slug}/escena-familia.webp`);

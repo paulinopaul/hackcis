@@ -141,19 +141,24 @@ export function SceneSlot({
   className,
   children,
 }: {
-  src?: string;
+  src?: string | readonly (string | undefined)[];
   alt: string;
   priority?: boolean;
   className?: string;
   children?: ReactNode;
 }) {
-  const [failed, setFailed] = useState(false);
+  const candidates = (Array.isArray(src) ? src : [src]).filter(
+    (item): item is string => Boolean(item)
+  );
+  const candidatesKey = candidates.join('|');
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    setFailed(false);
-  }, [src]);
+    setAttempt(0);
+  }, [candidatesKey]);
 
-  const showFallback = !src || failed;
+  const currentSrc = candidates[attempt];
+  const showFallback = !currentSrc;
   if (showFallback && !children) return null;
 
   return (
@@ -162,13 +167,13 @@ export function SceneSlot({
         children
       ) : (
         <img
-          src={src}
+          src={currentSrc}
           alt={alt}
           width={1280}
           height={720}
           decoding="async"
           loading={priority ? 'eager' : 'lazy'}
-          onError={() => setFailed(true)}
+          onError={() => setAttempt((prev) => prev + 1)}
         />
       )}
     </div>
@@ -371,7 +376,7 @@ export function CareerJourney({
             )}
           </div>
         </div>
-        <SceneSlot src={assets.card} alt="" priority className={styles.heroSlot}>
+        <SceneSlot src={[assets.heroIsometrico, assets.card]} alt="" priority className={styles.heroSlot}>
           <CloudRack />
         </SceneSlot>
         {world.layout === 'isometric-split' && (

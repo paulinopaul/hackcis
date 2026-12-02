@@ -165,7 +165,7 @@ describe('Immersive career journey', () => {
   it('wires artwork slots to expected C28 paths and falls back cleanly when missing', () => {
     const html = markup('C28', false);
     const slug = 'redes-y-computacion-en-la-nube';
-    expect(html).toContain(`src="/assets/carreras/${slug}/card.webp"`);
+    expect(html).toContain(`src="/assets/carreras/${slug}/hero-isometrico.webp"`);
     expect(html).toContain(`loading="eager"`);
     expect(html).toContain(`src="/assets/carreras/${slug}/dia-1.webp"`);
     expect(html).toContain(`src="/assets/carreras/${slug}/dia-2.webp"`);
@@ -173,8 +173,15 @@ describe('Immersive career journey', () => {
     expect(html).toContain(`src="/assets/carreras/${slug}/escena-estudio.webp"`);
     expect(html).toContain(`src="/assets/carreras/${slug}/escena-familia.webp"`);
 
+    const stepTwoFallbackHtml = renderToStaticMarkup(
+      <SceneSlot src={[undefined, `/assets/carreras/${slug}/card.webp`]} alt="">
+        <svg data-testid="fallback-svg" />
+      </SceneSlot>
+    );
+    expect(stepTwoFallbackHtml).toContain(`src="/assets/carreras/${slug}/card.webp"`);
+
     const svgFallbackHtml = renderToStaticMarkup(
-      <SceneSlot alt="Escena de respaldo">
+      <SceneSlot src={[undefined, undefined]} alt="Escena de respaldo">
         <svg data-testid="fallback-svg" />
       </SceneSlot>
     );
