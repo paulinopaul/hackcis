@@ -168,13 +168,35 @@ export function CareerJourney({
   }, [career.id]);
 
   useEffect(() => {
-    const bands = page.current?.querySelectorAll<HTMLElement>('[data-band]');
-    if (!bands || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
+    const root = page.current;
+    if (!root) return;
+    const bands = root.querySelectorAll<HTMLElement>('[data-band]');
+    const reveals = root.querySelectorAll<HTMLElement>('[data-reveal]');
+
+    if (motionOff || typeof IntersectionObserver === 'undefined') {
+      for (const el of reveals) el.dataset.seen = 'true';
+      return;
+    }
+
+    const revealObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           (entry.target as HTMLElement).dataset.seen = 'true';
+          revealObserver.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
+    );
+    for (const el of reveals) {
+      if (el.dataset.seen === 'true') continue;
+      revealObserver.observe(el);
+    }
+
+    const clipObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
           if (entry.intersectionRatio >= 0.35) {
             setNarrating(entry.target.getAttribute('data-clip') === 'dia' ? 'dia' : 'resumen');
           }
@@ -182,9 +204,19 @@ export function CareerJourney({
       },
       { threshold: [0.15, 0.35] }
     );
-    for (const band of bands) observer.observe(band);
-    return () => observer.disconnect();
-  }, [career.id]);
+    for (const band of bands) clipObserver.observe(band);
+
+    return () => {
+      revealObserver.disconnect();
+      clipObserver.disconnect();
+    };
+  }, [career.id, motionOff]);
+
+  const revealAttrs = (delayMs?: number) => ({
+    'data-reveal': '',
+    'data-seen': motionOff ? 'true' : undefined,
+    style: delayMs !== undefined ? ({ '--reveal-delay': `${delayMs}ms` } as CSSProperties) : undefined,
+  });
 
   return (
     <div
@@ -204,7 +236,7 @@ export function CareerJourney({
         <p className={styles.notice}>{AVISO_ORIENTACION}</p>
       </div>
 
-      <section id="inicio" data-band data-clip="resumen" data-seen="true" className={styles.hero} data-edge={world.edge}>
+      <section id="inicio" data-band data-reveal="" data-clip="resumen" data-seen="true" className={styles.hero} data-edge={world.edge}>
         <div className={styles.heroCopy}>
           <p className={styles.place}>{copy.place}</p>
           <h1 ref={heading} tabIndex={-1}>
@@ -228,11 +260,11 @@ export function CareerJourney({
         </svg>
       </section>
 
-      <section data-band data-clip="resumen" className={`${styles.band} ${styles.calm}`}>
+      <section data-band {...revealAttrs()} data-clip="resumen" className={`${styles.band} ${styles.calm}`}>
         <h2>{copy.pillarsTitle}</h2>
         <div className={styles.pillars}>
-          {copy.pillars.map(({ titulo, explicacion }) => (
-            <article key={titulo}>
+          {copy.pillars.map(({ titulo, explicacion }, index) => (
+            <article key={titulo} {...revealAttrs(index * 90)}>
               <h3>{titulo}</h3>
               <p>{explicacion}</p>
             </article>
@@ -240,11 +272,11 @@ export function CareerJourney({
         </div>
       </section>
 
-      <section id="dia" data-band data-clip="dia" className={`${styles.band} ${styles.story}`}>
+      <section id="dia" data-band {...revealAttrs()} data-clip="dia" className={`${styles.band} ${styles.story}`}>
         <h2>{copy.storyTitle}</h2>
         <ol className={styles.steps}>
           {copy.steps.map(({ id, label, titulo, texto }, index) => (
-            <li key={id} data-step={id}>
+            <li key={id} data-step={id} {...revealAttrs(index * 90)}>
               <Lab step={id} />
               <div>
                 <p className={styles.place}>{index + 1} · {label}</p>
@@ -256,11 +288,11 @@ export function CareerJourney({
         </ol>
       </section>
 
-      <section id="estudio" data-band data-clip="resumen" className={`${styles.band} ${styles.study}`}>
+      <section id="estudio" data-band {...revealAttrs()} data-clip="resumen" className={`${styles.band} ${styles.study}`}>
         <h2>Qué aprenderás</h2>
         <div className={styles.pillars}>
-          {career.temasClaveSimple.map(({ titulo, explicacion }) => (
-            <article key={titulo}>
+          {career.temasClaveSimple.map(({ titulo, explicacion }, index) => (
+            <article key={titulo} {...revealAttrs(index * 90)}>
               <h3>{titulo}</h3>
               <p>{explicacion}</p>
             </article>
@@ -272,16 +304,16 @@ export function CareerJourney({
         <p className={styles.fine}>Los temas son orientativos. La malla curricular depende de cada institución.</p>
       </section>
 
-      <section id="familia" data-band data-clip="resumen" className={`${styles.band} ${styles.close}`}>
+      <section id="familia" data-band {...revealAttrs()} data-clip="resumen" className={`${styles.band} ${styles.close}`}>
         <h2>Información para ti y tu familia</h2>
-        <div className={styles.facts}>
+        <div className={styles.facts} {...revealAttrs()}>
           <p><strong>Formación</strong>{career.tipo}</p>
           <p><strong>Duración</strong>{career.duracionAnios} años</p>
           <p><strong>Pensión mensual referencial</strong>{formatPensionRange(career)}</p>
           <p><strong>Requisitos</strong>{career.requisitos.join(' · ')}</p>
           <p><strong>Salidas laborales</strong>{career.salidasLaborales.join(' · ')}</p>
         </div>
-        <p className={styles.reflection}>{copy.reflection}</p>
+        <p className={styles.reflection} {...revealAttrs()}>{copy.reflection}</p>
         <div className={styles.actions}>
           <button type="button" onClick={onResults}>Volver a mis opciones</button>
           <button type="button" onClick={onBack}>Volver al mapa</button>

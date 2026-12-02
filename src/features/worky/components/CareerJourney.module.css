@@ -137,9 +137,25 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .page[data-motion='on'][data-ready='true'] [data-band]:not([data-seen='true']) {
+  .page[data-motion='on'][data-ready='true'] [data-reveal]:not([data-seen='true']) {
     opacity: 0;
-    transform: translateY(26px);
+    transform: translateY(30px);
+    filter: blur(14px);
   }
-  .page[data-motion='on'] [data-band] { transition: opacity .5s ease, transform .5s ease; }
+  .page[data-motion='on'] [data-reveal] {
+    transition:
+      opacity 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.75s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, transform, filter;
+  }
+}
+
+@media (scripting: none) {
+  .page [data-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
 }

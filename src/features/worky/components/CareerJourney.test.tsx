@@ -62,4 +62,37 @@ describe('Immersive career journey', () => {
     expect([...html.matchAll(/id="(inicio|dia|estudio|familia)"/g)].map((match) => match[1]))
       .toEqual(['inicio', 'dia', 'estudio', 'familia']);
   });
+
+  it('marks bands, story steps and pillar cards with data-reveal and hero-only initial data-seen', () => {
+    const html = markup('C28', false);
+    const seenTags = [...html.matchAll(/<[^>]*data-seen="true"[^>]*>/g)];
+    expect(seenTags).toHaveLength(1);
+    expect(seenTags[0][0]).toContain('id="inicio"');
+
+    expect([...html.matchAll(/<section[^>]*data-band[^>]*>/g)]).toHaveLength(5);
+    expect([...html.matchAll(/<section[^>]*data-reveal=""[^>]*>/g)]).toHaveLength(5);
+    expect([...html.matchAll(/<li[^>]*data-step="[^"]+"[^>]*data-reveal=""[^>]*>/g)]).toHaveLength(3);
+    expect([...html.matchAll(/<article[^>]*data-reveal=""[^>]*>/g)]).toHaveLength(6);
+  });
+
+  it('marks every data-reveal element as seen immediately when motion is off', () => {
+    const html = markup('C28', true);
+    const revealTags = [...html.matchAll(/<[^>]*data-reveal=""[^>]*>/g)];
+    expect(revealTags.length).toBeGreaterThanOrEqual(16);
+    for (const [tag] of revealTags) {
+      expect(tag).toContain('data-seen="true"');
+    }
+  });
+
+  it('staggers --reveal-delay on story steps and the first three pillar cards', () => {
+    const html = markup('C28', false);
+    const stepDelays = [...html.matchAll(/<li[^>]*data-step="[^"]+"[^>]*--reveal-delay:(\d+ms)/g)]
+      .map((match) => match[1]);
+    expect(stepDelays).toEqual(['0ms', '90ms', '180ms']);
+
+    const pillarDelays = [...html.matchAll(/<article[^>]*--reveal-delay:(\d+ms)/g)]
+      .slice(0, 3)
+      .map((match) => match[1]);
+    expect(pillarDelays).toEqual(['0ms', '90ms', '180ms']);
+  });
 });
