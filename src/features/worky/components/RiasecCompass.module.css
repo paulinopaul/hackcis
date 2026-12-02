@@ -1,0 +1,136 @@
+.compass {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #ffffff1a;
+}
+
+.header {
+  display: grid;
+  gap: 3px;
+}
+
+.header span {
+  color: #45d6c0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.header strong {
+  color: #f5f1e8;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.radar {
+  width: 100%;
+  max-width: 196px;
+  margin: 0 auto;
+  display: block;
+}
+
+.gridRing {
+  fill: none;
+  stroke: #ffffff1f;
+  stroke-width: 1;
+}
+
+.axis {
+  stroke: #ffffff16;
+  stroke-width: 1;
+}
+
+.area {
+  fill: color-mix(in srgb, #45d6c0 24%, #8662f5 14%);
+  stroke: #45d6c0;
+  stroke-width: 2;
+  transition: all 280ms ease-out;
+}
+
+.label,
+.labelActive {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.label {
+  fill: #9b93b8;
+}
+
+.labelActive {
+  font-size: 12px;
+}
+
+.bars {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bars li {
+  display: grid;
+  gap: 4px;
+}
+
+.barRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.barTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ddd5eb;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.barTop .barTitle {
+  color: #ffffff;
+}
+
+.barTitle i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.barRow small {
+  color: #9f96bc;
+  font-size: 10px;
+  text-align: right;
+}
+
+.track {
+  height: 5px;
+  border-radius: 999px;
+  background: #ffffff14;
+  overflow: hidden;
+}
+
+.track span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 320ms ease-out;
+}
+
+.reality {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border: 1px solid #45d6c038;
+  border-radius: 10px;
+  background: #45d6c014;
+  color: #d9f7f1;
+  font-size: 11px;
+  line-height: 1.4;
+}

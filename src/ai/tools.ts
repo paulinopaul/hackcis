@@ -41,6 +41,11 @@ export interface AgentContext {
   preguntasPrevias?: string[];
   /** Si es true, la próxima pregunta debe ser la restricción práctica. */
   debeSerRestriccion?: boolean;
+  /** Intereses situacionales y perfil RIASEC acumulados de las respuestas del estudiante. */
+  interesesConversacion?: string[];
+  riasecConversacion?: Partial<Record<RiasecCode, number>>;
+  /** Si el estudiante mencionó explícitamente interés en programación o tecnología. */
+  pideTecnologia?: boolean;
   /** Candidatas devueltas por puntuar_carreras en este turno. */
   candidatas?: CarreraScore[];
   /** Fichas CSV que el agente ya leyó en este turno (habilitan sus cifras). */
@@ -141,12 +146,24 @@ export const hacerPregunta: AgentTool<PresentarPreguntaPayload> = {
           'Esta pregunta debe ser la restricción práctica: pregunta cuántos años quiere estudiar y si su familia puede pagar pensión o necesita opción pública/beca, con esRestriccionPractica=true.',
       };
     }
+const SESGO_TECH_RE = /\bprogram\w*|\bvideojuego|\bsoftware\b|\bcodigo\b|\bcomputadora|\bapp\b/;
+
     const repetida = (ctx.preguntasPrevias ?? []).find((p) => parecido(p, parsed.data.pregunta) >= 0.5);
     if (repetida) {
       return {
         ok: false,
-        error: `Ya preguntaste algo muy parecido ("${repetida}"). Cambia de tema: cursos favoritos, forma de trabajar en grupo, lugar donde se imagina trabajando o cómo resuelve problemas.`,
+        error: `Ya preguntaste algo muy parecido ("${repetida}"). Cambia de tema: trabajo en equipo, imprevisto cotidiano, feria del barrio o ambiente de trabajo.`,
       };
+    }
+    if (!parsed.data.esRestriccionPractica && !ctx.pideTecnologia) {
+      const opcionesTech = parsed.data.opcionesRapidas.filter((o) => SESGO_TECH_RE.test(normalizar(o))).length;
+      if (SESGO_TECH_RE.test(normalizar(parsed.data.pregunta)) || opcionesTech >= 2) {
+        return {
+          ok: false,
+          error:
+            'No sesgues el dilema hacia programación ni computadoras: usa una escena cotidiana y reparte las opciones entre distintas dimensiones RIASEC (Realista, Investigador, Artístico, Social, Emprendedor, Convencional).',
+        };
+      }
     }
     return { ok: true, value: { numeroPregunta: ctx.preguntasHechas + 1, ...parsed.data } };
   },
@@ -214,19 +231,32 @@ export const puntuarCarreras: AgentTool<{ candidatas: Candidata[]; interesesIgno
       if (canon) intereses.push(canon);
       else interesesIgnorados.push(raw);
     }
-    if (intereses.length === 0) {
+    if (intereses.length === 0 && (ctx.interesesConversacion?.length ?? 0) === 0) {
       return { ok: false, error: `Ningún interés está en la lista permitida: ${INTERESES_CSV.join(', ')}` };
     }
 
-    const riasec = input.riasec
-      ? (Object.fromEntries(
-          Object.entries(input.riasec).map(([k, v]) => [k, Math.max(0, Math.min(3, Math.round(v ?? 0)))])
-        ) as Partial<Record<RiasecCode, number>>)
-      : undefined;
+    const interesesCombinados = [...new Set([
+      ...intereses,
+      ...(ctx.interesesConversacion ?? []),
+    ])];
+
+    const riasecCombinado: Partial<Record<RiasecCode, number>> = {
+      ...(ctx.riasecConversacion ?? {}),
+    };
+    if (input.riasec) {
+      for (const [k, v] of Object.entries(input.riasec)) {
+        const code = k as RiasecCode;
+        const clamped = Math.max(0, Math.min(3, Math.round(v ?? 0)));
+        if (clamped > (riasecCombinado[code] ?? 0)) {
+          riasecCombinado[code] = clamped;
+        }
+      }
+    }
+    const riasec = Object.keys(riasecCombinado).length > 0 ? riasecCombinado : undefined;
 
     // Los hechos del perfil ficticio (notas, presupuesto) mandan sobre lo que diga el modelo.
     const signals: ScoringSignals = {
-      intereses,
+      intereses: interesesCombinados,
       riasec,
       notas: ctx.perfil?.notas,
       presupuestoMensualSoles: input.presupuestoMensualSoles ?? ctx.perfil?.presupuestoMensualSoles,

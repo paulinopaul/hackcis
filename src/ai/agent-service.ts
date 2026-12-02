@@ -15,6 +15,7 @@ import { numerosEnTexto } from './guards';
 import type { LlmClient } from './llm';
 import { responderSiEsPreguntaDeSueldo, ultimaPreguntaDelEstudiante } from './sueldos';
 import { promptCareerQa, promptDiscovery, type FaseDiscovery } from './prompts';
+import { interesesSituacionalesEnTexto, riasecEnTexto } from './senales';
 import {
   AVISO_ORIENTACION,
   MAX_PREGUNTAS_DISCOVERY,
@@ -88,11 +89,20 @@ export async function agentDiscovery(
   const preguntasHechas = contarPreguntas(req.messages);
   const fase = faseDiscovery(req);
   const restriccionPreguntada = Boolean(perfil) || restriccionYaPreguntada(req.messages);
+  const userText = req.messages
+    .filter((m) => m.role === 'user')
+    .map((m) => m.content)
+    .join('. ');
   const ctx: AgentContext = {
     perfil,
     preguntasHechas,
     preguntasPrevias: req.messages.filter((m) => m.role === 'assistant').map((m) => m.content),
     debeSerRestriccion: debePreguntarRestriccion(req),
+    interesesConversacion: interesesSituacionalesEnTexto(userText),
+    riasecConversacion: riasecEnTexto(userText),
+    pideTecnologia:
+      Boolean(perfil?.intereses.some((i) => /tecnolog|program|comput|datos|sistema|videojuego/i.test(i))) ||
+      /\b(tecnolog|program|software|codigo|comput|videojuego|redes|web|ciber)/i.test(userText),
     fichasConsultadas: new Map(),
     cifrasDelEstudiante: new Set(
       req.messages.filter((m) => m.role === 'user').flatMap((m) => numerosEnTexto(m.content))

@@ -2,6 +2,14 @@
 
 import { CareerArtwork } from './CareerArtwork';
 import { CareerJourney } from './CareerJourney';
+import { RIASEC_DIMENSIONS, RiasecCompass } from './RiasecCompass';
+import { MOCK_PREGUNTAS } from '@/ai/mock-service';
+import {
+  interesesSituacionalesEnTexto,
+  preferenciaDesdeTexto,
+  riasecEnTexto,
+  riasecPorcentajes,
+} from '@/ai/senales';
 import {
   AnimatePresence,
   MotionConfig,
@@ -200,8 +208,49 @@ export function WorkyWorkspace({
   const immersiveCareer = view === 'career';
   const activeProfile = PERFILES.find((profile) => profile.id === profileId);
   const effectiveRecommendationPayload = recommendations ?? recommendationPayload ?? null;
-  const userTurns = chatMessages.filter((message) => message.role === 'user').length;
+  const userMessages = chatMessages.filter((message) => message.role === 'user');
+  const userTurns = Math.max(answers.length, userMessages.length - 1);
   const canRequestDirectResult = Boolean(activeProfile) || userTurns >= 3;
+  const liveRiasec = useMemo(
+    () => riasecPorcentajes(chatMessages, activeProfile),
+    [chatMessages, activeProfile]
+  );
+  const liveSignals = useMemo(() => {
+    const text = answers.join('. ');
+    const intereses = interesesSituacionalesEnTexto(text);
+    const pref = preferenciaDesdeTexto(text);
+    return {
+      intereses,
+      preferenceSummary:
+        pref.soloPublicaOBeca
+          ? 'Opción pública o con beca'
+          : pref.preferenciaDuracion === 'corta'
+            ? 'Preferencia: carrera corta (~3 años)'
+            : pref.preferenciaDuracion === 'larga'
+              ? 'Preferencia: universidad (5+ años)'
+              : activeProfile
+                ? `${activeProfile.preferencia} · S/ ${activeProfile.presupuestoMensualSoles.toLocaleString('es-PE')}/mes`
+                : undefined,
+    };
+  }, [answers, activeProfile]);
+  const lastAnswerFeedback = useMemo(() => {
+    const latest = answers[answers.length - 1];
+    if (!latest) return '';
+    const riasec = riasecEnTexto(latest);
+    const topCodes = Object.entries(riasec)
+      .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))
+      .slice(0, 2)
+      .map(([code]) => RIASEC_DIMENSIONS.find((d) => d.code === code)?.name ?? code);
+    if (topCodes.length > 0) {
+      return `Suma señal ${topCodes.join(' + ')} a tu brújula`;
+    }
+    const pref = preferenciaDesdeTexto(latest);
+    if (pref.soloPublicaOBeca) return 'Filtro práctico: prioridad opción pública o beca';
+    if (pref.preferenciaDuracion !== 'indiferente') {
+      return `Filtro práctico: duración ${pref.preferenciaDuracion}`;
+    }
+    return '';
+  }, [answers]);
   const aiStatusLabel = aiStatus
     ? aiStatus.ollamaDisponible && aiStatus.modeloInstalado
       ? `Ollama listo · ${aiStatus.model}`
@@ -317,16 +366,21 @@ export function WorkyWorkspace({
   }
 
   function beginDiscovery() {
-    const messages: ChatMessage[] = [{ role: 'user', content: 'Hola, quiero descubrir qué estudiar.' }];
+    discoveryRequestId.current += 1;
+    const opening = MOCK_PREGUNTAS[0];
     setAnswers([]);
     setDraft('');
-    setChatMessages([]);
-    setCurrentPregunta(null);
+    setChatMessages([
+      { role: 'user', content: 'Hola, quiero descubrir qué estudiar.' },
+      { role: 'assistant', content: opening.pregunta },
+    ]);
+    setCurrentPregunta(opening);
+    setChatLoading(false);
     setChatError('');
     setRecommendations(null);
     setResultFichas([]);
     setResponseMeta(null);
-    void runDiscovery(messages);
+    lastDiscoveryRequest.current = null;
   }
 
   function openChat() {
@@ -472,18 +526,29 @@ export function WorkyWorkspace({
           </div>
         </details>
         <div className="worky-chat-progress">
-          <span>{chatLoading ? 'Worky está pensando…' : `Pregunta ${questionNumber} de ${MAX_PREGUNTAS_DISCOVERY}`}</span>
-          <div><i style={{ width: `${Math.min(100, Math.max(0, progress))}%` }} /></div>
+          <span>
+            {chatLoading
+              ? 'Worky está preparando la siguiente escena…'
+              : `Escena ${questionNumber} de ${MAX_PREGUNTAS_DISCOVERY} · ${currentPregunta?.esRestriccionPractica ? 'Filtro de realidad' : 'Dilema RIASEC'}`}
+          </span>
+          <div><i style={{ width: `${Math.min(100, Math.max(8, (questionNumber / MAX_PREGUNTAS_DISCOVERY) * 100))}%` }} /></div>
         </div>
         <div className="worky-chat-layout">
           <div className="worky-chat-panel">
             <div className="worky-chat-history">
-              {historyMessages.map((message, index) => (
-                <div className={`worky-chat-turn ${message.role === 'assistant' ? 'is-assistant' : ''}`} key={`${message.role}-${index}`}>
-                  {message.role === 'assistant' ? <p>{message.content}</p> : <span>{message.content}</span>}
-                </div>
-              ))}
+              {historyMessages
+                .filter((_, index) => index > 0)
+                .map((message, index) => (
+                  <div className={`worky-chat-turn ${message.role === 'assistant' ? 'is-assistant' : ''}`} key={`${message.role}-${index}`}>
+                    {message.role === 'assistant' ? <p>{message.content}</p> : <span>{message.content}</span>}
+                  </div>
+                ))}
             </div>
+            {lastAnswerFeedback && (
+              <div className="worky-riasec-feedback" aria-live="polite">
+                <Sparkles size={13} /> {lastAnswerFeedback}
+              </div>
+            )}
             <motion.div
               key={questionNumber + (chatLoading ? '-loading' : '')}
               className="worky-chat-message"
@@ -497,7 +562,7 @@ export function WorkyWorkspace({
                 <strong>Worky</strong>
                 <p>
                   {chatLoading
-                    ? 'Estoy pensando la siguiente pregunta…'
+                    ? 'Analizando tu elección y preparando la siguiente escena…'
                     : chatError
                       ? 'No pude responder. Revisa la conexión y reintenta.'
                       : currentPregunta?.pregunta ?? 'Preparando tus opciones…'}
@@ -514,8 +579,12 @@ export function WorkyWorkspace({
             )}
             {currentPregunta && !chatLoading && (
               <div className="worky-quick-replies">
-                {currentPregunta.opcionesRapidas.map((choice) => (
-                  <button key={choice} onClick={() => submitAnswer(choice)}>{choice}<ArrowRight size={14} /></button>
+                {currentPregunta.opcionesRapidas.map((choice, index) => (
+                  <button key={choice} onClick={() => submitAnswer(choice)}>
+                    <span className="worky-choice-badge">{['A', 'B', 'C', 'D'][index] ?? index + 1}</span>
+                    <span className="worky-choice-text">{choice}</span>
+                    <ArrowRight size={14} />
+                  </button>
                 ))}
               </div>
             )}
@@ -530,7 +599,7 @@ export function WorkyWorkspace({
               <input
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
-                placeholder={chatLoading ? 'Espera la respuesta de Worky…' : 'Escribe tu respuesta aquí…'}
+                placeholder={chatLoading ? 'Espera la respuesta de Worky…' : 'O escribe libremente cómo actuarías tú…'}
                 aria-label="Tu respuesta"
                 maxLength={1000}
                 disabled={chatLoading}
@@ -543,7 +612,7 @@ export function WorkyWorkspace({
               onClick={requestDirectResult}
               disabled={chatLoading}
             >
-              {canRequestDirectResult ? 'Ver resultado directo' : 'Ver resultado directo (con lo que ya contaste)'}
+              {canRequestDirectResult ? 'Ver resultado directo ahora' : 'Ver resultado directo (con lo que ya contaste)'}
               <ArrowRight size={14} />
             </button>
             <p className="worky-note">
@@ -555,11 +624,12 @@ export function WorkyWorkspace({
           </div>
           <aside className="worky-chat-aside">
             <img src={mascotSource(companionPose)} alt="Worky, tu asistente de orientación" />
-            <span className="worky-eyebrow">{activeProfile ? `Perfil ficticio ${activeProfile.id}` : 'Tu perfil en construcción'}</span>
-            <h3>{activeProfile ? `${activeProfile.edad} años · ${activeProfile.ciudad}` : 'Vamos paso a paso'}</h3>
-            <p>{activeProfile ? activeProfile.preocupacion : 'Descubriremos intereses, fortalezas y opciones que quieras explorar.'}</p>
+            <span className="worky-eyebrow">{activeProfile ? `Perfil ficticio ${activeProfile.id}` : 'Tu brújula en vivo'}</span>
+            <h3>{activeProfile ? `${activeProfile.edad} años · ${activeProfile.ciudad}` : 'Tu perfil toma forma'}</h3>
+            <p>{activeProfile ? activeProfile.preocupacion : 'Cada dilema ilumina tu estilo de trabajo y viabilidad real.'}</p>
+            <RiasecCompass scores={liveRiasec} preferenceSummary={liveSignals.preferenceSummary} />
             <div className="worky-profile-chips">
-              {(activeProfile?.intereses ?? (answers.length ? answers : ['Intereses por descubrir', 'Fortalezas por descubrir'])).slice(0, 3).map((answer) => <span key={answer}>{answer}</span>)}
+              {(activeProfile?.intereses ?? (liveSignals.intereses.length ? liveSignals.intereses : answers.length ? answers : ['Intereses por descubrir'])).slice(0, 4).map((answer) => <span key={answer}>{answer}</span>)}
             </div>
             {activeProfile && <p className="worky-profile-budget">Presupuesto: S/ {activeProfile.presupuestoMensualSoles.toLocaleString('es-PE')} / mes</p>}
           </aside>

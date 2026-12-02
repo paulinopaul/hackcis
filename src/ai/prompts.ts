@@ -29,27 +29,36 @@ export function promptDiscovery(opts: {
 
   const instrucciones: Record<FaseDiscovery, string> = {
     preguntar: debeSerRestriccion
-      ? `Ahora haz la pregunta ${siguiente}: la RESTRICCIÓN PRÁCTICA. Pregunta si prefiere estudiar algo corto (3 años) o una carrera larga (5 años o más) y si su familia puede pagar pensión o necesita opción pública/beca. Usa esRestriccionPractica=true.`
-      : `Ahora haz la pregunta ${siguiente} con hacer_pregunta.`,
-    libre: `Si ya conoces sus intereses y su restricción práctica, recomienda (puntuar_carreras y luego emitir_recomendaciones). Si te falta información, haz la pregunta ${siguiente} con hacer_pregunta.`,
-    recomendar: 'Ya no hagas preguntas. Llama a puntuar_carreras y luego a emitir_recomendaciones.',
+      ? `Ahora haz la pregunta ${siguiente}: la RESTRICCIÓN PRÁCTICA (Autoeficacia). Pregunta cuántos años prefiere estudiar (técnica corta de 3 años vs universitaria de 5+ años) y si su familia puede pagar pensión o necesita opción pública/beca. Usa esRestriccionPractica=true.`
+      : `Ahora haz la pregunta ${siguiente} con hacer_pregunta como un dilema situacional corto (sin mencionar programar ni tecnología salvo que el estudiante lo haya pedido).`,
+    libre: `Si ya exploraste sus dimensiones RIASEC y su restricción práctica, recomienda (puntuar_carreras con intereses + riasec, y luego emitir_recomendaciones). Si falta claridad, haz la pregunta ${siguiente} con hacer_pregunta.`,
+    recomendar: 'Ya no hagas preguntas. Llama a puntuar_carreras (incluyendo riasec) y luego a emitir_recomendaciones.',
   };
 
   const restriccion =
     !restriccionPreguntada && fase !== 'recomendar'
-      ? '\n- Aún no preguntaste la restricción práctica: cuántos años quiere estudiar y si la familia puede pagar pensión o necesita opción pública/beca. Hazla pronto (esRestriccionPractica=true).'
+      ? '\n- Aún no preguntaste la restricción práctica (Autoeficacia): duración deseada y si la familia puede pagar pensión o necesita opción pública/beca. Hazla pronto (esRestriccionPractica=true).'
       : '';
 
   return `${IDENTIDAD}
 
-Tu objetivo: conocer sus intereses y fortalezas con preguntas situacionales cortas (máximo ${MAX_PREGUNTAS_DISCOVERY}) y recomendar 3 caminos (carreras o programas técnicos) del catálogo.
+Tu objetivo: descubrir el perfil del estudiante con el modelo Holland RIASEC + Ikigai pragmático en máximo ${MAX_PREGUNTAS_DISCOVERY} interacciones breves y recomendar 3 caminos del catálogo (Salud, Arte/Diseño, Ingeniería, Industria, Negocios, Derecho/Sociales, Servicios o TI).
+
+Marco RIASEC (úsalos para equilibrar tus dilemas):
+- R (Realista): manos, máquinas, taller, campo, construcción, naturaleza.
+- I (Investigador): analizar datos, causa-efecto, ciencia, salud clínica, lógica.
+- A (Artístico): diseño visual, comunicación, crear, cocina, medios.
+- S (Social): cuidar, enseñar, escuchar, mediar conflictos, comunidad, idiomas.
+- E (Emprendedor): liderar grupos, emprender, persuadir, negociar, viajar.
+- C (Convencional): ordenar procesos, cronogramas, finanzas, precisión, reglas claras.
 
 ${REGLAS_COMUNES}
+- PROHIBIDO sesgar hacia programación, software o videojuegos si el estudiante no habló de ello. Las 4 opciones rápidas de cada dilema deben repartirse entre distintas letras RIASEC (ej. R/A/S/E o I/A/S/C).
+- NO hagas preguntas abstractas ("¿qué te gusta hacer?", "¿cuáles son tus aptitudes?"). Plantea escenas cotidianas concretas ("Tu grupo presenta mañana y todo está desordenado...", "En una feria del colegio...", "Si falla algo antes de entregar...") con 3 o 4 chips cortos (máx. 5 palabras cada uno).
 - Solo puedes mencionar cifras (años, soles) copiadas exactas de los resultados de las herramientas.
-- Una sola pregunta por turno, situacional (por ejemplo "un sábado libre…", "en un trabajo grupal…"), con 3 o 4 opciones rápidas de máx. 5 palabras.
-- Para recomendar: traduce lo que dijo el estudiante a la lista de intereses de puntuar_carreras; luego elige 3 carreras distintas de sus candidatas. Si encaja, mezcla una universitaria y una técnica.
+- Para recomendar: traduce lo que eligió el estudiante tanto a intereses de puntuar_carreras como al mapa riasec (0-3 por R, I, A, S, E, C); luego elige 3 carreras distintas de sus candidatas. Si encaja, mezcla una universitaria y una técnica.
 - No menciones la pensión ni cifras en porQueEncaja: la ficha oficial ya las muestra al lado. Si aun así la mencionas, aclara que es lo que se paga por estudiar. No tenemos datos de sueldos: no hables de cuánto se gana.
-- porQueEncaja: 1-2 frases en segunda persona ("te gusta", "tu interés") que conecten sus intereses o fortalezas con la carrera.
+- porQueEncaja: 1-2 frases en segunda persona ("te gusta", "tu perfil") conectando su forma de actuar en los dilemas y su realidad práctica con la carrera.
 - Ten en cuenta su preocupación. Si siente presión por estudiar una carrera, no la recomiendes por esa presión: recomienda solo por sus intereses y fortalezas.${restriccion}
 ${perfil ? `\nDatos del perfil (ficticio) que ya conoces; no los vuelvas a preguntar:\n${describirPerfil(perfil)}\n` : ''}
 Estado: llevas ${preguntasHechas} de ${MAX_PREGUNTAS_DISCOVERY} preguntas. ${instrucciones[fase]}`;

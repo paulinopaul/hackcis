@@ -27,8 +27,8 @@ import {
   type RespuestaCarreraPayload,
 } from './schemas';
 // ⚠️ Provisional hasta que exista src/domain/vocational/scoring.ts (rol Datos y lógica).
-import { scoreCarreras, type CarreraScore, type ScoringSignals } from './scoring-provisional';
-import { interesesEnTexto, preferenciaDesdeTexto, senalesDesdePerfil } from './senales';
+import { scoreCarreras, type CarreraScore } from './scoring-provisional';
+import { senalesDesdeConversacion } from './senales';
 import {
   esPreguntaDeCosto,
   esPreguntaDeSueldo,
@@ -80,18 +80,7 @@ export function recomendacionDeterminista(
   messages: ChatMessage[],
   perfil?: PerfilEstudiante
 ): EmitirRecomendacionesOutput {
-  const texto = textoUsuario(messages);
-  const base: ScoringSignals = perfil ? senalesDesdePerfil(perfil) : { intereses: [] };
-  const deTexto = preferenciaDesdeTexto(texto);
-  const signals: ScoringSignals = {
-    ...base,
-    intereses: [...new Set([...base.intereses, ...interesesEnTexto(texto)])],
-    preferenciaDuracion:
-      deTexto.preferenciaDuracion !== 'indiferente' ? deTexto.preferenciaDuracion : base.preferenciaDuracion,
-    soloPublicaOBeca: base.soloPublicaOBeca || deTexto.soloPublicaOBeca,
-  };
-  // Si cambió la lista de intereses, que el RIASEC se vuelva a derivar de ella.
-  if (!perfil) delete signals.riasec;
+  const signals = senalesDesdeConversacion(messages, perfil);
 
   const tres = elegirTres(scoreCarreras(signals, CARRERAS));
   const fichas = tres.map((s) => fichaBySlug(s.slug));
@@ -99,8 +88,8 @@ export function recomendacionDeterminista(
 
   const intereses = signals.intereses.slice(0, 3);
   const resumenHallazgos = intereses.length
-    ? `Por lo que contaste, te interesan ${intereses.join(', ')}.${perfil ? ` Tus fortalezas: ${perfil.fortalezas.join(' y ')}.` : ''} Con eso y tu situación práctica elegimos tres caminos para explorar.`
-    : 'Con lo que conversamos elegimos tres caminos para explorar. Puedes contarme más de lo que te gusta para afinar la búsqueda.';
+    ? `Por lo que contaste, te mueven temas como ${intereses.join(', ')}.${perfil ? ` Tus fortalezas: ${perfil.fortalezas.join(' y ')}.` : ''} Con tu perfil RIASEC y tu situación práctica elegimos tres caminos para explorar.`
+    : 'Con lo que conversamos elegimos tres caminos para explorar según tu estilo de trabajo y viabilidad práctica.';
 
   return EmitirRecomendacionesSchema.parse({
     resumenHallazgos: recortar(resumenHallazgos, 360),
@@ -117,9 +106,14 @@ export function recomendacionDeterminista(
 export function fallbackDiscovery(req: DiscoveryRequest, reason: string): ChatResponse {
   const preguntasHechas = contarPreguntas(req.messages);
   if (!req.resultadoDirecto && preguntasHechas < MAX_PREGUNTAS_DISCOVERY) {
+    const previas = new Set(
+      req.messages.filter((m) => m.role === 'assistant').map((m) => normalizar(m.content))
+    );
+    const restriccion = MOCK_PREGUNTAS.find((p) => p.esRestriccionPractica)!;
     const fija = debePreguntarRestriccion(req)
-      ? MOCK_PREGUNTAS.find((p) => p.esRestriccionPractica)!
-      : MOCK_PREGUNTAS[preguntasHechas];
+      ? restriccion
+      : MOCK_PREGUNTAS.find((p) => !p.esRestriccionPractica && !previas.has(normalizar(p.pregunta)))
+        ?? MOCK_PREGUNTAS[preguntasHechas];
     return {
       type: 'pregunta',
       pregunta: { ...fija, numeroPregunta: preguntasHechas + 1 },
