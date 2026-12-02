@@ -51,10 +51,14 @@ Tests in `CareerJourney.test.tsx` cover: per-career brands and their fonts, the 
 
 ## Verification
 
-- `npm test`
-- `npm run typecheck -- --incremental false`
-- `npm run verify:assets -- --report-only`
-- `npm run build` — in a disposable copy under `/tmp/opencode` only
+Observed on `7e088e6`, every command run in the foreground:
+
+- `npm test` — `Test Files 8 passed (8)`, `Tests 141 passed (141)`.
+- `npm run typecheck -- --incremental false` — no output, exit 0.
+- `npm run verify:assets -- --report-only` — exit 0, 237 `Falta archivo` incidents for career art and audio. Pre-existing: the same report at the `68d0ac5` baseline ends with the identical `... y 213 incidencias adicionales.` line, and none of those files were touched here.
+- `npm run build` — `✓ Compiled successfully in 33.2s`, `✓ Generating static pages (4/4)`, `/` at 215 kB First Load JS. Run in the disposable copy `/tmp/opencode/hackcis-build-check` (deleted afterwards), never in this worktree, so the dev server on `:3001` was untouched. All eight faces self-hosted: 29 `.woff2` files under `.next/static/media` and all eight `--font-*` variables present in the emitted CSS.
+
+Risk: item 3 (shared code others already use). `resolveCareerWorld` changed from taking an `AreaCarrera` to taking the career, and `src/app/layout.tsx` now puts the eight font variables on `<html>` for the whole app. `globals.css` is untouched and the landing never reads a `--font-*` variable, so `/` keeps the official palette and its type; what it does gain is the self-hosted font payload shared with the career pages.
 
 ## Log
 
