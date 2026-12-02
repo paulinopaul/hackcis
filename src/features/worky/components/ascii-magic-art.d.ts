@@ -4,6 +4,7 @@ declare module 'ascii-magic-art/pieces/*.js' {
     cols: number;
     rows: number;
     fps: number;
+    cell?: 'square';
     palette?: Record<string, string>;
   }
   export const meta: PieceMetadata;

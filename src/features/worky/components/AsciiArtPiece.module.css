@@ -19,3 +19,29 @@
 .frame:not([hidden]) + .frame {
   display: none;
 }
+
+.scene {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: 16 / 9;
+  container-type: size;
+  color: var(--world-ink, currentColor);
+  background: var(--world-scene-plate, transparent);
+}
+
+.scene .frame {
+  /* Fit both axes with room for font fallback and fractional glyph widths. */
+  font-size: min(
+    calc(92cqi / (var(--ascii-cols, 17) * .65)),
+    calc(88cqb / (var(--ascii-rows, 5) * var(--ascii-cell-height, 1)))
+  );
+  letter-spacing: 0;
+  white-space: pre;
+}
+
+.scene .frame:last-child {
+  font-size: min(3cqi, 9cqb);
+  color: var(--world-accent, currentColor);
+}

@@ -1,11 +1,12 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { CAREER_ASCII_LOADERS } from '../lib/career-ascii-loaders';
 import { AsciiArtPiece } from './AsciiArtPiece';
 import { HeroCursorEffect } from './HeroCursorEffect';
 
 const probe = vi.hoisted(() => ({
   effect: undefined as (() => () => void) | undefined,
-  pre: { hidden: true },
+  pre: { hidden: true, innerHTML: '', parentElement: {}, style: { setProperty: vi.fn() } },
   play: vi.fn(),
 }));
 vi.mock('react', async (original) => ({
@@ -19,8 +20,12 @@ vi.mock('ascii-magic-art/pieces/matrix-rain.js', () => ({
   default: () => () => '01',
 }));
 
-function render(piece: Parameters<typeof AsciiArtPiece>[0]['piece'] = 'matrix-rain', motionOff = false) {
-  return renderToStaticMarkup(AsciiArtPiece({ piece, motionOff }));
+function render(
+  piece: Parameters<typeof AsciiArtPiece>[0]['piece'] = 'matrix-rain',
+  motionOff = false,
+  variant?: 'overlay' | 'scene',
+) {
+  return renderToStaticMarkup(AsciiArtPiece({ piece, motionOff, variant }));
 }
 
 const reduced = '(prefers-reduced-motion: reduce)';
@@ -45,7 +50,10 @@ function stubMedia(active: string[] = []) {
 afterEach(() => {
   probe.effect = undefined;
   probe.pre.hidden = true;
+  probe.pre.innerHTML = '';
+  probe.pre.style.setProperty.mockReset();
   probe.play.mockReset();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
 
@@ -142,4 +150,79 @@ it('leaves the frozen fallback visible when playback fails', async () => {
   expect(markup).toMatch(/<pre[^>]*aria-hidden="true"[^>]*>\s*\S[^<]*<\/pre>/);
   expect(probe.pre.hidden).toBe(true);
   cleanup();
+});
+
+it('keeps the overlay default and gives a scene its own decorative SSR fallback', () => {
+  expect(render()).toBe(render('matrix-rain', false, 'overlay'));
+  const markup = render('heart-blood-flow', true, 'scene');
+  expect(markup).toContain('data-ascii-variant="scene"');
+  expect(markup).toMatch(/<pre[^>]*aria-hidden="true"[^>]*>\s*\S[^<]*<\/pre>/);
+  expect(probe.play).not.toHaveBeenCalled();
+});
+
+function stubObserver() {
+  let notify!: IntersectionObserverCallback;
+  const disconnect = vi.fn();
+  const observe = vi.fn();
+  class Observer {
+    constructor(callback: IntersectionObserverCallback) { notify = callback; }
+    disconnect = disconnect;
+    observe = observe;
+  }
+  window.IntersectionObserver = Observer as unknown as typeof IntersectionObserver;
+  return {
+    disconnect, observe,
+    emit(isIntersecting: boolean) {
+      notify([{ isIntersecting } as IntersectionObserverEntry], {} as IntersectionObserver);
+    },
+  };
+}
+
+it('keeps the overlay immediate even when the browser supports intersection observers', async () => {
+  stubMedia();
+  const observer = stubObserver();
+  const stop = vi.fn();
+  probe.play.mockReturnValue(stop);
+  render();
+  const cleanup = probe.effect!();
+  await vi.dynamicImportSettled();
+  expect(observer.observe).not.toHaveBeenCalled();
+  expect(probe.play).toHaveBeenCalledOnce();
+  cleanup();
+  expect(stop).toHaveBeenCalledOnce();
+});
+
+it('defers scene loading until near the viewport and sizes a real frozen frame to its grid', async () => {
+  stubMedia([noHover]);
+  const observer = stubObserver();
+  const load = vi.spyOn(CAREER_ASCII_LOADERS, 'heart-blood-flow');
+  const { play, frameHTML } = await vi.importActual<{
+    play: typeof import('ascii-magic-art/runtime/player.js').play;
+    frameHTML: (frame: ReturnType<ReturnType<typeof art.default>>) => string;
+  }>('ascii-magic-art/runtime/player.js');
+  const art = await import('ascii-magic-art/pieces/heart-blood-flow.js');
+  probe.play.mockImplementation(play);
+  render('heart-blood-flow', false, 'scene');
+  const cleanup = probe.effect!();
+  expect(observer.observe).toHaveBeenCalledExactlyOnceWith(probe.pre.parentElement);
+  observer.emit(false);
+  await vi.dynamicImportSettled();
+  expect(load).not.toHaveBeenCalled();
+  expect(probe.play).not.toHaveBeenCalled();
+  expect(probe.pre.hidden).toBe(true);
+
+  observer.emit(true);
+  await vi.dynamicImportSettled();
+  expect(observer.disconnect).toHaveBeenCalledOnce();
+  expect(load).toHaveBeenCalledOnce();
+  expect(probe.play).toHaveBeenCalledWith(probe.pre, expect.objectContaining({ meta: art.meta }),
+    expect.objectContaining({ still: true, look: { mono: true } }));
+  const frame = art.default()(0);
+  expect(probe.pre.innerHTML).toBe(frameHTML(typeof frame === 'string' ? frame : frame.text));
+  expect(probe.pre.style.setProperty).toHaveBeenCalledWith('--ascii-cols', String(art.meta.cols));
+  expect(probe.pre.style.setProperty).toHaveBeenCalledWith('--ascii-rows', String(art.meta.rows));
+  expect(probe.pre.hidden).toBe(false);
+
+  cleanup();
+  expect(probe.pre.hidden).toBe(true);
 });
