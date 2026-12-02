@@ -1,0 +1,147 @@
+.band {
+  position: relative;
+  overflow: clip;
+  padding: clamp(3rem, 8vw, 6.5rem) var(--gutter);
+  background: var(--world-band-calm);
+  color: var(--world-band-ink);
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 68% 58% at 50% 48%,
+    color-mix(in srgb, var(--world-band-accent) 16%, transparent),
+    transparent 72%
+  );
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+}
+
+.heading {
+  margin: 0 0 clamp(1.75rem, 4vw, 2.75rem);
+  font-family: var(--world-display);
+  font-size: clamp(1.5rem, 3.4vw, 2.6rem);
+  line-height: 1.2;
+}
+
+.word {
+  display: inline-block;
+  margin-right: .32em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion='on'] .band:not([data-seen='true']) .word {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  [data-motion='on'] .word {
+    transition: opacity .5s ease, transform .5s ease;
+    transition-delay: var(--word-delay, 0ms);
+  }
+}
+
+.grid {
+  display: grid;
+  gap: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.item {
+  display: grid;
+  align-content: start;
+  gap: .4rem;
+}
+
+.stat {
+  display: grid;
+  gap: .35rem;
+  margin: 0;
+}
+
+.value {
+  font-family: var(--world-display);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.02em;
+  color: var(--world-band-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-size: .95rem;
+  color: color-mix(in srgb, var(--world-band-ink) 76%, transparent);
+}
+
+.note {
+  margin: .15rem 0 0;
+  max-width: 34ch;
+  font-size: .85rem;
+  line-height: 1.45;
+  color: color-mix(in srgb, var(--world-band-ink) 86%, transparent);
+}
+
+.band[data-disposition='poster-atelier'] .glow {
+  display: none;
+}
+.band[data-disposition='poster-atelier'] .item {
+  border-top: 4px solid var(--world-band-accent);
+  padding-top: 1rem;
+}
+
+.band[data-disposition='folio-editorial'] .grid {
+  border-block: 3px double color-mix(in srgb, var(--world-band-ink) 28%, transparent);
+  padding-block: 1.5rem;
+}
+.band[data-disposition='folio-editorial'] .item {
+  border-inline-start: 1px solid color-mix(in srgb, var(--world-band-ink) 22%, transparent);
+  padding-inline-start: 1.15rem;
+}
+
+.band[data-disposition='clinic-glass'] .item {
+  padding: 1.15rem 1.25rem;
+  border-radius: 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--world-band-accent) 22%, transparent);
+  background: color-mix(in srgb, var(--world-band-study) 84%, #ffffff);
+}
+
+.band[data-disposition='cad-telemetry'] .item {
+  padding: 1rem 1.15rem;
+  border: 1px solid color-mix(in srgb, var(--world-band-ink) 20%, transparent);
+  border-inline-start: 3px solid var(--world-band-accent);
+  border-radius: .2rem;
+  background: var(--world-band-story);
+}
+
+.band[data-disposition='soc-terminal'] .item {
+  border-top: 2px dashed color-mix(in srgb, var(--world-band-accent) 55%, transparent);
+  padding-top: .9rem;
+}
+
+.band[data-disposition='ledger-journal'] .item {
+  border-block: 1px solid color-mix(in srgb, var(--world-band-ink) 20%, transparent);
+  padding-block: 1.05rem;
+}
+
+.band[data-disposition='field-craft'] .item {
+  padding: 1.05rem 1.2rem;
+  border: 1.5px dashed color-mix(in srgb, var(--world-band-accent) 42%, transparent);
+  border-radius: .85rem;
+  background: var(--world-band-study);
+}
+
+@media (min-width: 680px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1080px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

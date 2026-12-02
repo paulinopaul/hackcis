@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { expressiveFontClassName } from './fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -14,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
+    <html lang="es" className={expressiveFontClassName}>
       <body className="min-h-screen antialiased">{children}</body>
     </html>
   );

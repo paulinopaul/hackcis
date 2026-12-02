@@ -85,6 +85,7 @@ export type Carrera = CarreraBase & CarreraEditorial;
 
 export interface CarreraAssetPaths {
   card: string;
+  heroIsometrico: string;
   escenaDia: string;
   escenaEstudio: string;
   escenaFamilia: string;
