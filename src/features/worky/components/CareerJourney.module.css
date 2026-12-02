@@ -21,39 +21,6 @@
 .page h3 { margin: 0 0 .4rem; font-size: clamp(1.05rem, 1.8vw, 1.35rem); }
 .page :focus-visible { outline: 3px solid var(--world-accent); outline-offset: 4px; }
 
-.bar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .5rem 1rem;
-  padding: .6rem var(--gutter);
-  border-bottom: 1px solid #ffffff2e;
-  background: color-mix(in srgb, var(--world-hero-from) 92%, transparent);
-  backdrop-filter: blur(12px);
-  color: var(--world-ink);
-}
-
-.back, .anchors a {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  padding: .35rem .7rem;
-  border: 1px solid #ffffff3d;
-  border-radius: 999px;
-  background: #ffffff14;
-  color: inherit;
-  font: inherit;
-  font-size: .85rem;
-  text-decoration: none;
-}
-
-.anchors { display: flex; flex-wrap: wrap; gap: .4rem; }
-.anchors a:hover, .back:hover { background: #ffffff2b; }
-.notice { margin: 0 0 0 auto; font-size: .78rem; opacity: .85; }
-
 .hero {
   position: relative;
   display: grid;
@@ -180,6 +147,8 @@
 /* Deja aire bajo el último texto para que el panel de Worky nunca lo tape. */
 .close { background: var(--world-band-close); padding-bottom: clamp(11rem, 26vh, 16rem); }
 .band :focus-visible { outline-color: var(--world-band-accent); }
+/* Keeps band text over its decorative sticker layer, never under it. */
+.story > *:not([aria-hidden='true']) { position: relative; z-index: 1; }
 
 .pillars { display: grid; gap: clamp(1rem, 3vw, 2.5rem); }
 .pillars article { max-width: 46ch; }

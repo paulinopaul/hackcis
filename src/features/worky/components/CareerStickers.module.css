@@ -1,0 +1,94 @@
+/* Decorative only: never interactive, never announced, never on top of text. */
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: clip;
+  pointer-events: none;
+  color: var(--world-accent);
+}
+
+.layer > * {
+  position: absolute;
+  pointer-events: none;
+}
+
+.seal {
+  top: clamp(6rem, 14vh, 11rem);
+  right: clamp(-2.5rem, -2vw, -1rem);
+  width: clamp(5.5rem, 13vw, 9rem);
+  height: auto;
+  opacity: .34;
+  color: var(--world-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layer[data-motion='on'] .seal { animation: worky-seal-spin 26s linear infinite; }
+  .layer[data-motion='on'] .starOne { animation: worky-sticker-twinkle 5.5s ease-in-out infinite; }
+  .layer[data-motion='on'] .starTwo { animation: worky-sticker-twinkle 7s ease-in-out infinite .8s; }
+  .layer[data-motion='on'] .starThree { animation: worky-sticker-twinkle 6.2s ease-in-out infinite 1.6s; }
+  .layer[data-motion='on'] .motifOne { animation: worky-sticker-drift 14s ease-in-out infinite; }
+  .layer[data-motion='on'] .motifTwo { animation: worky-sticker-drift 18s ease-in-out infinite reverse; }
+}
+
+@keyframes worky-seal-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes worky-sticker-twinkle {
+  0%, 100% { opacity: .22; transform: scale(.9); }
+  50% { opacity: .62; transform: scale(1.1); }
+}
+
+@keyframes worky-sticker-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
+}
+
+.starOne { top: clamp(5rem, 11vh, 8rem); left: clamp(.5rem, 4vw, 3rem); opacity: .34; }
+.starTwo { top: clamp(22rem, 46vh, 34rem); right: clamp(1rem, 7vw, 6rem); opacity: .3; }
+.starThree { bottom: clamp(8rem, 18vh, 14rem); left: clamp(1rem, 8vw, 7rem); opacity: .26; }
+
+.motifOne,
+.motifTwo {
+  width: clamp(6rem, 15vw, 11rem);
+  opacity: .2;
+  color: var(--world-accent-2);
+}
+.motifOne { bottom: clamp(9rem, 22vh, 17rem); right: clamp(-1.5rem, 1vw, 2rem); }
+.motifTwo { top: clamp(38rem, 72vh, 54rem); left: clamp(-2rem, -1vw, 0rem); }
+.motifOne svg,
+.motifTwo svg { width: 100%; height: auto; }
+
+.tags {
+  top: clamp(16rem, 34vh, 26rem);
+  left: clamp(.5rem, 3vw, 2.5rem);
+  display: grid;
+  gap: clamp(3rem, 9vh, 7rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--world-badge);
+  font-size: clamp(.75rem, 1.5vw, 1rem);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.tags li {
+  padding: .1rem .5rem;
+  border: 1px solid currentColor;
+  border-radius: .25rem;
+  opacity: .32;
+  white-space: nowrap;
+}
+.tags li[data-slot='1'] { margin-left: clamp(1rem, 6vw, 5rem); }
+.tags li[data-slot='2'] { margin-left: clamp(.5rem, 3vw, 2rem); }
+
+/* On narrow screens the decoration thins out so it never crowds the text. */
+@media (max-width: 720px) {
+  .motifTwo,
+  .starTwo,
+  .tags { display: none; }
+  .seal { opacity: .22; }
+}

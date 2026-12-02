@@ -5,7 +5,9 @@ import { AVISO_ORIENTACION } from '@/ai/schemas';
 import { formatPensionRange, getCarreraAssets } from '@/domain/vocational/formatters';
 import type { Carrera } from '@/domain/vocational/types';
 import { resolveCareerWorld, worldCssVars } from '@/features/worky/lib/career-worlds';
+import { CareerHud, HUD_SECTIONS } from './CareerHud';
 import { CareerStats } from './CareerStats';
+import { CareerStickers } from './CareerStickers';
 import { WorkyNarrator, type NarratorClip } from './WorkyNarrator';
 import styles from './CareerJourney.module.css';
 
@@ -206,14 +208,6 @@ export function SceneSlot({
   );
 }
 
-const sections = [
-  { id: 'inicio', label: 'Inicio' },
-  { id: 'cifras', label: 'Cifras' },
-  { id: 'dia', label: 'Un día real' },
-  { id: 'estudio', label: 'Qué aprenderás' },
-  { id: 'familia', label: 'Información' },
-] as const;
-
 export function CareerJourney({
   career,
   motionOff,
@@ -238,6 +232,7 @@ export function CareerJourney({
   const [ready, setReady] = useState(false);
   const [pointerDisabled, setPointerDisabled] = useState(motionOff);
   const [narrating, setNarrating] = useState<'resumen' | 'dia'>('resumen');
+  const [activeSection, setActiveSection] = useState<string>(HUD_SECTIONS[0].id);
 
   const clip: NarratorClip = narrating === 'dia'
     ? { id: `${career.id}-dia`, src: assets.audioDia, title: copy.storyTitle, text: career.guionDiaSol }
@@ -293,6 +288,40 @@ export function CareerJourney({
       clipObserver.disconnect();
     };
   }, [career.id, motionOff]);
+
+  /** Which section the HUD highlights. Navigation state, so motion never gates it. */
+  useEffect(() => {
+    const root = page.current;
+    if (!root || typeof IntersectionObserver === 'undefined') return;
+
+    const targets = HUD_SECTIONS.map(({ id }) => root.querySelector<HTMLElement>(`#${id}`)).filter(
+      (element): element is HTMLElement => Boolean(element)
+    );
+    if (targets.length === 0) return;
+
+    const ratios = new Map<string, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          ratios.set(entry.target.id, entry.isIntersecting ? entry.intersectionRatio : 0);
+        }
+        let leader = '';
+        let leaderRatio = 0;
+        for (const { id } of HUD_SECTIONS) {
+          const ratio = ratios.get(id) ?? 0;
+          if (ratio > leaderRatio) {
+            leaderRatio = ratio;
+            leader = id;
+          }
+        }
+        if (leader) setActiveSection(leader);
+      },
+      { threshold: [0, 0.15, 0.35, 0.6, 0.9] }
+    );
+    for (const target of targets) observer.observe(target);
+
+    return () => observer.disconnect();
+  }, [career.id]);
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -365,15 +394,13 @@ export function CareerJourney({
       data-motion={motionOff ? 'off' : 'on'}
       data-ready={ready}
     >
-      <div className={styles.bar}>
-        <button type="button" className={styles.back} onClick={onBack}>← Volver a explorar</button>
-        <nav aria-label="Secciones de esta carrera" className={styles.anchors}>
-          {sections.map(({ id, label }) => (
-            <a key={id} href={`#${id}`}>{label}</a>
-          ))}
-        </nav>
-        <p className={styles.notice}>{AVISO_ORIENTACION}</p>
-      </div>
+      <CareerHud
+        career={career}
+        active={activeSection}
+        motionOff={motionOff}
+        onBack={onBack}
+        onResults={onResults}
+      />
 
       <section
         ref={heroRef}
@@ -388,6 +415,7 @@ export function CareerJourney({
         data-edge={world.edge}
       >
         <div className={styles.heroGlow} aria-hidden="true" />
+        <CareerStickers sticker={world.sticker} motionOff={motionOff} />
         <div className={styles.heroCopy}>
           <p className={styles.place}>{copy.place}</p>
           <h1 ref={heading} tabIndex={-1}>
@@ -440,6 +468,7 @@ export function CareerJourney({
       </section>
 
       <section id="dia" data-band {...revealAttrs()} data-clip="dia" className={`${styles.band} ${styles.story}`}>
+        <CareerStickers sticker={world.sticker} motionOff={motionOff} />
         <h2>{copy.storyTitle}</h2>
         <ol className={styles.steps}>
           {copy.steps.map(({ id, label, titulo, texto }, index) => {
