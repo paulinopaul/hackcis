@@ -141,6 +141,7 @@ export function CareerStats({
       data-band
       data-clip="resumen"
       data-reveal=""
+      data-mascot-dock="right"
       data-seen={instant || revealed ? 'true' : undefined}
       className={styles.band}
     >

@@ -42,9 +42,9 @@ describe('Immersive career journey', () => {
 
   it('puts the narration on the mascot, keeps sound manual and the words readable', () => {
     const html = markup('C28', false);
-    expect(html).toContain('Worky te lo cuenta');
-    expect(html).toContain('Escuchar');
-    expect(html).toContain('Leer lo que dice');
+    expect(html).toContain('Worky te lo cuenta: abrir');
+    expect(html).not.toContain('Escuchar');
+    expect(html).not.toContain('Leer lo que dice');
     expect(html).toContain('/assets/carreras/redes-y-computacion-en-la-nube/audio-resumen.mp3');
     expect(html).toMatch(/<audio[^>]+preload="none"/);
     expect(html).not.toMatch(/\bautoplay\b/i);

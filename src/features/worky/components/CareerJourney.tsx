@@ -8,7 +8,7 @@ import { resolveCareerWorld, worldCssVars } from '@/features/worky/lib/career-wo
 import { CareerHud, HUD_SECTIONS } from './CareerHud';
 import { CareerStats } from './CareerStats';
 import { CareerStickers } from './CareerStickers';
-import { WorkyNarrator, type NarratorClip } from './WorkyNarrator';
+import { WorkyNarrator, type MascotDock, type NarratorClip } from './WorkyNarrator';
 import styles from './CareerJourney.module.css';
 
 type SceneState = 'compare' | 'trace' | 'verify';
@@ -233,6 +233,9 @@ export function CareerJourney({
   const [pointerDisabled, setPointerDisabled] = useState(motionOff);
   const [narrating, setNarrating] = useState<'resumen' | 'dia'>('resumen');
   const [activeSection, setActiveSection] = useState<string>(HUD_SECTIONS[0].id);
+  const [dock, setDock] = useState<MascotDock>(
+    world.layout === 'isometric-split' ? 'left' : 'right'
+  );
 
   const clip: NarratorClip = narrating === 'dia'
     ? { id: `${career.id}-dia`, src: assets.audioDia, title: copy.storyTitle, text: career.guionDiaSol }
@@ -319,6 +322,42 @@ export function CareerJourney({
       { threshold: [0, 0.15, 0.35, 0.6, 0.9] }
     );
     for (const target of targets) observer.observe(target);
+
+    return () => observer.disconnect();
+  }, [career.id]);
+
+  /**
+   * Worky moves to the margin the visible section leaves free, so the mascot
+   * never sits over a headline, a figure or a button.
+   */
+  useEffect(() => {
+    const root = page.current;
+    if (!root || typeof IntersectionObserver === 'undefined') return;
+
+    const zones = root.querySelectorAll<HTMLElement>('[data-mascot-dock]');
+    if (zones.length === 0) return;
+
+    const ratios = new Map<HTMLElement, number>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          ratios.set(entry.target as HTMLElement, entry.isIntersecting ? entry.intersectionRatio : 0);
+        }
+        let leader: HTMLElement | undefined;
+        let leaderRatio = 0;
+        for (const zone of zones) {
+          const ratio = ratios.get(zone) ?? 0;
+          if (ratio > leaderRatio) {
+            leaderRatio = ratio;
+            leader = zone;
+          }
+        }
+        const next = leader?.dataset.mascotDock;
+        if (next === 'left' || next === 'right') setDock(next);
+      },
+      { threshold: [0, 0.2, 0.45, 0.7] }
+    );
+    for (const zone of zones) observer.observe(zone);
 
     return () => observer.disconnect();
   }, [career.id]);
@@ -410,6 +449,7 @@ export function CareerJourney({
         data-clip="resumen"
         data-seen="true"
         data-cursor={motionOff || pointerDisabled ? 'off' : world.layout}
+        data-mascot-dock={world.layout === 'isometric-split' ? 'left' : 'right'}
         style={{ '--pointer-x': '50', '--pointer-y': '50' } as CSSProperties}
         className={styles.hero}
         data-edge={world.edge}
@@ -455,7 +495,7 @@ export function CareerJourney({
 
       <CareerStats career={career} motionOff={motionOff} />
 
-      <section data-band {...revealAttrs()} data-clip="resumen" className={`${styles.band} ${styles.calm}`}>
+      <section data-band {...revealAttrs()} data-clip="resumen" data-mascot-dock="left" className={`${styles.band} ${styles.calm}`}>
         <h2>{copy.pillarsTitle}</h2>
         <div className={styles.pillars}>
           {copy.pillars.map(({ titulo, explicacion }, index) => (
@@ -467,7 +507,7 @@ export function CareerJourney({
         </div>
       </section>
 
-      <section id="dia" data-band {...revealAttrs()} data-clip="dia" className={`${styles.band} ${styles.story}`}>
+      <section id="dia" data-band {...revealAttrs()} data-clip="dia" data-mascot-dock="right" className={`${styles.band} ${styles.story}`}>
         <CareerStickers sticker={world.sticker} motionOff={motionOff} />
         <h2>{copy.storyTitle}</h2>
         <ol className={styles.steps}>
@@ -489,7 +529,7 @@ export function CareerJourney({
         </ol>
       </section>
 
-      <section id="estudio" {...revealAttrs()} data-band data-clip="resumen" className={`${styles.band} ${styles.study}`}>
+      <section id="estudio" {...revealAttrs()} data-band data-clip="resumen" data-mascot-dock="left" className={`${styles.band} ${styles.study}`}>
         <h2>Qué aprenderás</h2>
         <SceneSlot src={assets.escenaEstudio} alt="" className={styles.bandMedia} />
         <div className={styles.pillars}>
@@ -506,7 +546,7 @@ export function CareerJourney({
         <p className={styles.fine}>Los temas son orientativos. La malla curricular depende de cada institución.</p>
       </section>
 
-      <section id="familia" data-band {...revealAttrs()} data-clip="resumen" className={`${styles.band} ${styles.close}`}>
+      <section id="familia" data-band {...revealAttrs()} data-clip="resumen" data-mascot-dock="right" className={`${styles.band} ${styles.close}`}>
         <h2>Información para ti y tu familia</h2>
         <SceneSlot src={assets.escenaFamilia} alt="" className={styles.bandMedia} />
         <div className={styles.facts} {...revealAttrs()}>
@@ -524,7 +564,7 @@ export function CareerJourney({
         <p className={styles.fine}>{AVISO_ORIENTACION}</p>
       </section>
 
-      <WorkyNarrator clip={clip} motionOff={motionOff} mascot={world.mascot} />
+      <WorkyNarrator clip={clip} motionOff={motionOff} mascot={world.mascot} dock={dock} />
     </div>
   );
 }
