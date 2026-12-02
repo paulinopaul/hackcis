@@ -238,9 +238,9 @@ export const EDITORIAL_BLOQUE_3: Record<Bloque3Id, CarreraEditorial> = {
       { titulo: 'Seguridad básica de red', explicacion: 'Controlar quién entra y proteger conexiones de trabajo.' },
     ],
     guionResumenSol:
-      'En Redes y Computación en la Nube aprendes en 3 años a mantener funcionando el internet, los servidores y la nube que sostienen a toda empresa moderna. Escucha un día típico.',
+      'En este programa técnico de tres años aprendes a conectar computadoras y a mantener en línea servicios como la plataforma donde un colegio comparte tareas y materiales de clase.',
     guionDiaSol:
-      'Imagina configurar por la mañana una red nueva para un colegio y por la tarde monitorear servidores en la nube para que miles de usuarios entren sin cortes. Combina manos en equipos con gestión digital.',
+      'Imagina que las computadoras de un salón pierden la conexión. Revisas si el problema está en un cable o en el wifi, lo solucionas y compruebas que la clase pueda volver a abrir sus tareas.',
     preguntasSugeridasMiniChat: [
       '¿Aquí se trabaja más con hardware o con código?',
       '¿Qué salidas laborales hay en 3 años?',

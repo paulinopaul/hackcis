@@ -39,6 +39,9 @@ export function getCarreraAssets(slug: string): CarreraAssetPaths {
     escenaDia: `${base}/escena-dia.webp`,
     escenaEstudio: `${base}/escena-estudio.webp`,
     escenaFamilia: `${base}/escena-familia.webp`,
+    momentoUno: `${base}/dia-1.webp`,
+    momentoDos: `${base}/dia-2.webp`,
+    momentoTres: `${base}/dia-3.webp`,
     audioResumen: `${base}/audio-resumen.mp3`,
     audioDia: `${base}/audio-dia.mp3`,
   };

@@ -118,9 +118,9 @@ export const EDITORIAL_BLOQUE_4: Record<Bloque4Id, CarreraEditorial> = {
       { titulo: 'Salud comunitaria en postas', explicacion: 'Trabajar cerca de tu barrio o ciudad en prevención.' },
     ],
     guionResumenSol:
-      'Enfermería Técnica te permite ingresar en 3 años al mundo de la salud con pensión accesible, cuidando pacientes en clínicas, postas y campañas comunitarias.',
+      'En este programa técnico de tres años aprendes a cuidar a pacientes y a apoyar al equipo de salud. Por ejemplo, practicas cómo preparar los materiales que se usan en una consulta.',
     guionDiaSol:
-      'Imagina empezar tu turno preparando el área de atención en una posta local, recibir con calidez a adultos mayores y apoyar al equipo de salud durante la jornada. También requiere examen médico para prácticas.',
+      'En una posta, recibes a una persona que viene a su control. Le explicas que vas a tomarle la presión, anotas el resultado y se lo comunicas al equipo de salud para que lo revise.',
     preguntasSugeridasMiniChat: [
       '¿En qué se diferencia de Enfermería universitaria de 5 años?',
       '¿Puedo estudiar luego la carrera universitaria si quiero?',
