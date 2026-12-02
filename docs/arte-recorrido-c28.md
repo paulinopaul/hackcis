@@ -67,3 +67,40 @@ Para cada archivo, concatena: **`[Prompt base bloqueado]` + `[Variación Tecnolo
 | **Momento 2** | `public/assets/carreras/redes-y-computacion-en-la-nube/dia-2.webp` | `Scene: close isometric diorama of folded-paper hands tracing a #45D6C0 network patch cable from a desk into a wall port and compact switch box with tiny #45D6C0 and #8662F5 status lights.` |
 | **Momento 3** | `public/assets/carreras/redes-y-computacion-en-la-nube/dia-3.webp` | `Scene: the same dark-toned school computer room now restored online, desktop screens glowing cleanly in #45D6C0 and #F5F1E8 paper highlights, linked neatly to the overhead cloud node so class can continue.` |
 | **Mascota Tecnología** | `public/assets/worky-v6/mascota/tecnologia.webp` | `Character shot: isolated full-body view of Worky matching attached reference 2dfc0e02a7c4309f.still.webp, dressed in a clean #45D6C0 turquoise network-technician vest and tiny headset/tool pouch with #8662F5 trim, friendly welcoming pose on a transparent or solid #101426 background.` |
+
+---
+
+## 6. Recursos por composición
+
+La página de cada carrera usa una de dos composiciones según su familia (`AreaCarrera`):
+
+- **`isometric-split`** (`Tecnología`, `Ingeniería`, `Industria`): hero en dos columnas con un diorama isométrico protagonista a la derecha. Orden de carga del hero: **`hero-isometrico.webp` → `card.webp` → SVG dibujado (`CloudRack`)**.
+- **`editorial-arch`** (`Salud`, `Negocios`, `Sociales y comunicación`, `Arte y diseño`, `Servicios`): composición editorial con arco orgánico. Orden de carga del hero: **`card.webp` → SVG dibujado**.
+
+### Tabla unificada de slots por composición
+
+| Slot | Ruta | Composición que lo usa | Prioridad / respaldo |
+|---|---|---|---|
+| **Hero isométrico** *(nuevo)* | `public/assets/carreras/<slug>/hero-isometrico.webp` | `isometric-split` | 1.º en el hero; si falta cae a `card.webp` |
+| **Portada** | `public/assets/carreras/<slug>/card.webp` | Ambas | 2.º en `isometric-split`, 1.º en `editorial-arch`; si falta cae a SVG |
+| **Momento 1–3** | `public/assets/carreras/<slug>/dia-1.webp` .. `dia-3.webp` | Ambas | Cada paso del día; si falta cae a SVG (`Lab`) |
+| **Mascota de familia** | `public/assets/worky-v6/mascota/<familia>.webp` | Ambas | Narrador flotante; si falta cae a mascota base con tinte CSS |
+
+### Prompt completo para `hero-isometrico.webp` de C28
+
+```text
+Premium 3D papercraft style, handcrafted folded paper and cardboard textures, isometric miniature diorama with crisp geometric shapes and realistic matte paper materials, soft directional shadows, rich ambient occlusion, cinematic lighting, subtle depth of field, dark cinematic atmosphere. Strict official palette: #101426 (deep night background), #20263D (surfaces and secondary structures), #8662F5 (purple accent), #45D6C0 (turquoise accent), and #F5F1E8 (light neutral paper highlights). Mascot consistency: whenever Worky appears, preserve the exact character silhouette, rounded proportions, simple dot eyes, and folded papercraft construction from the attached reference 2dfc0e02a7c4309f.still.webp, allowing only pose, expression, and career outfit or colour accent changes. Export target: 16:9 widescreen 1280x720 WebP. Avoid: generic cartoon, glossy plastic textures, excessive neon, photorealistic humans, childish aesthetics, visual clutter, text, letters, numbers, logos, or watermarks. Scene: single centered isometric diorama of stacked folded-paper server blocks, a layered disc stack, a folded cloud node, and a compact router, wired together with thin folded-paper cables over a #101426 void with generous negative space, lit by a cool #45D6C0 turquoise rim light and a soft #8662F5 purple bounce, transparent or #101426 background.
+```
+
+### Guía rápida de props y entorno para el hero del resto de familias
+
+| Familia | Composición | Props de hero en papel | Entorno (*environment*) |
+|---|---|---|---|
+| `Ingeniería` | `isometric-split` | Maqueta de puente o planta modular, engranajes, circuito plegado y plano enrollado en `#45D6C0` y `#20263D` | Vacío isométrico `#101426` con luz de borde `#45D6C0` y rebote `#8662F5` |
+| `Industria` | `isometric-split` | Brazo robótico compacto, faja transportadora, tablero de control y sensores conectados | Taller técnico oscuro en `#101426` y `#20263D` con acento `#45D6C0` |
+| `Salud` | `editorial-arch` | Botiquín plegado, estetoscopio, tensiómetro, carpeta clínica y lámpara cálida en `#F5F1E8` | Posta médica serena en cartulina `#101426` y `#20263D` con acento `#8662F5` |
+| `Negocios` | `editorial-arch` | Bloques de proyecto, brújula estratégica, libreta contable y gráfico modular | Estudio editorial limpio en `#101426` y `#20263D` con acento `#8662F5` |
+| `Sociales y comunicación` | `editorial-arch` | Micrófono de estudio, libro abierto en capas, tarjetas de historia y balanza | Espacio comunitario / cabina cálida en `#101426` y `#20263D` con acento `#8662F5` |
+| `Arte y diseño` | `editorial-arch` | Maqueta arquitectónica, paleta de muestras, pluma estilizada y bastidor en capas | Mesa de taller creativo nocturno en `#101426` y `#20263D` con acento `#8662F5` |
+| `Servicios` | `editorial-arch` | Brújula, mapa turístico, maleta o utensilios culinarios en papel mate | Escenario cálido de hospitalidad en `#101426` y `#20263D` con acento `#8662F5` |
+
