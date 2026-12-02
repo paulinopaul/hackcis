@@ -1,3 +1,4 @@
+import { slugifyEs } from '@/domain/vocational/formatters';
 import type { AreaCarrera } from '@/domain/vocational/types';
 
 export const OFFICIAL_PALETTE = {
@@ -7,6 +8,11 @@ export const OFFICIAL_PALETTE = {
   turquoise: '#45D6C0',
   ink: '#F5F1E8',
 } as const;
+
+export interface MascotTheme {
+  src?: string;
+  filter: string;
+}
 
 /** Visual world applied when a learner enters a career, never mid-scroll. */
 export interface CareerWorld {
@@ -23,14 +29,21 @@ export interface CareerWorld {
   accent2: string;
   display: string;
   body: string;
-  /** Tints the shared Worky mascot into this world. */
-  mascotFilter: string;
+  /** Family mascot skin with CSS tint fallback. */
+  mascot: MascotTheme;
 }
 
 const SYSTEM_BODY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const TECH_DISPLAY = '"Space Grotesk", "Futura", "Trebuchet MS", system-ui, sans-serif';
 const EDITORIAL_DISPLAY = 'Georgia, "Iowan Old Style", "Times New Roman", serif';
 const CLEAN_DISPLAY = '"Trebuchet MS", Verdana, system-ui, sans-serif';
+
+function familyMascot(area: AreaCarrera, filter: string): MascotTheme {
+  return {
+    src: `/assets/worky-v6/mascota/${slugifyEs(area)}.webp`,
+    filter,
+  };
+}
 
 export const DEFAULT_WORLD: CareerWorld = {
   edge: 'arch',
@@ -43,7 +56,7 @@ export const DEFAULT_WORLD: CareerWorld = {
   accent2: OFFICIAL_PALETTE.turquoise,
   display: CLEAN_DISPLAY,
   body: SYSTEM_BODY,
-  mascotFilter: 'none',
+  mascot: { filter: 'none' },
 };
 
 const WORLDS: Partial<Record<AreaCarrera, CareerWorld>> = {
@@ -53,7 +66,7 @@ const WORLDS: Partial<Record<AreaCarrera, CareerWorld>> = {
     accent: OFFICIAL_PALETTE.turquoise,
     accent2: OFFICIAL_PALETTE.violet,
     display: TECH_DISPLAY,
-    mascotFilter: 'hue-rotate(-54deg) saturate(1.15)',
+    mascot: familyMascot('Tecnología', 'hue-rotate(-54deg) saturate(1.15)'),
   },
   Ingeniería: {
     ...DEFAULT_WORLD,
@@ -61,7 +74,7 @@ const WORLDS: Partial<Record<AreaCarrera, CareerWorld>> = {
     accent: OFFICIAL_PALETTE.turquoise,
     accent2: OFFICIAL_PALETTE.violet,
     display: TECH_DISPLAY,
-    mascotFilter: 'hue-rotate(-40deg) saturate(1.08)',
+    mascot: familyMascot('Ingeniería', 'hue-rotate(-40deg) saturate(1.08)'),
   },
   Industria: {
     ...DEFAULT_WORLD,
@@ -69,7 +82,7 @@ const WORLDS: Partial<Record<AreaCarrera, CareerWorld>> = {
     accent: OFFICIAL_PALETTE.turquoise,
     accent2: OFFICIAL_PALETTE.violet,
     display: TECH_DISPLAY,
-    mascotFilter: 'hue-rotate(-68deg) saturate(1.05)',
+    mascot: familyMascot('Industria', 'hue-rotate(-68deg) saturate(1.05)'),
   },
   Salud: {
     ...DEFAULT_WORLD,
@@ -77,7 +90,7 @@ const WORLDS: Partial<Record<AreaCarrera, CareerWorld>> = {
     accent: OFFICIAL_PALETTE.violet,
     accent2: OFFICIAL_PALETTE.turquoise,
     display: EDITORIAL_DISPLAY,
-    mascotFilter: 'hue-rotate(-128deg) saturate(.92)',
+    mascot: familyMascot('Salud', 'hue-rotate(-128deg) saturate(.92)'),
   },
   Negocios: {
     ...DEFAULT_WORLD,
@@ -85,7 +98,7 @@ const WORLDS: Partial<Record<AreaCarrera, CareerWorld>> = {
     accent: OFFICIAL_PALETTE.violet,
     accent2: OFFICIAL_PALETTE.turquoise,
     display: CLEAN_DISPLAY,
-    mascotFilter: 'hue-rotate(18deg) saturate(1.05)',
+    mascot: familyMascot('Negocios', 'hue-rotate(18deg) saturate(1.05)'),
   },
   'Sociales y comunicación': {
     ...DEFAULT_WORLD,
@@ -93,7 +106,7 @@ const WORLDS: Partial<Record<AreaCarrera, CareerWorld>> = {
     accent: OFFICIAL_PALETTE.violet,
     accent2: OFFICIAL_PALETTE.turquoise,
     display: EDITORIAL_DISPLAY,
-    mascotFilter: 'hue-rotate(36deg) saturate(.98)',
+    mascot: familyMascot('Sociales y comunicación', 'hue-rotate(36deg) saturate(.98)'),
   },
   'Arte y diseño': {
     ...DEFAULT_WORLD,
@@ -101,7 +114,7 @@ const WORLDS: Partial<Record<AreaCarrera, CareerWorld>> = {
     accent: OFFICIAL_PALETTE.violet,
     accent2: OFFICIAL_PALETTE.turquoise,
     display: EDITORIAL_DISPLAY,
-    mascotFilter: 'hue-rotate(64deg) saturate(1.1)',
+    mascot: familyMascot('Arte y diseño', 'hue-rotate(64deg) saturate(1.1)'),
   },
   Servicios: {
     ...DEFAULT_WORLD,
@@ -109,7 +122,7 @@ const WORLDS: Partial<Record<AreaCarrera, CareerWorld>> = {
     accent: OFFICIAL_PALETTE.violet,
     accent2: OFFICIAL_PALETTE.turquoise,
     display: CLEAN_DISPLAY,
-    mascotFilter: 'hue-rotate(-24deg) saturate(1.02)',
+    mascot: familyMascot('Servicios', 'hue-rotate(-24deg) saturate(1.02)'),
   },
 };
 
@@ -129,6 +142,6 @@ export function worldCssVars(world: CareerWorld): Record<string, string> {
     '--world-accent-soft': `color-mix(in srgb, ${world.accent} 22%, transparent)`,
     '--world-display': world.display,
     '--world-body': world.body,
-    '--world-mascot-filter': world.mascotFilter,
+    '--world-mascot-filter': world.mascot.filter,
   };
 }

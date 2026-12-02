@@ -377,7 +377,7 @@ export function CareerJourney({
         <p className={styles.fine}>{AVISO_ORIENTACION}</p>
       </section>
 
-      <WorkyNarrator clip={clip} motionOff={motionOff} />
+      <WorkyNarrator clip={clip} motionOff={motionOff} mascot={world.mascot} />
     </div>
   );
 }

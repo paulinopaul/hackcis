@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import type { MascotTheme } from '@/features/worky/lib/career-worlds';
 import styles from './WorkyNarrator.module.css';
 
 const MASCOT = '/assets/worky-v6/2dfc0e02a7c4309f';
@@ -17,11 +18,24 @@ export interface NarratorClip {
  * Worky floats beside the learner through the career page and is the voice on
  * screen. Sound is always manual and the same words stay readable without it.
  */
-export function WorkyNarrator({ clip, motionOff }: { clip: NarratorClip; motionOff: boolean }) {
+export function WorkyNarrator({
+  clip,
+  motionOff,
+  mascot,
+}: {
+  clip: NarratorClip;
+  motionOff: boolean;
+  mascot?: MascotTheme;
+}) {
   const player = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [open, setOpen] = useState(false);
+  const [themedFailed, setThemedFailed] = useState(false);
+
+  useEffect(() => {
+    setThemedFailed(false);
+  }, [mascot?.src]);
 
   useEffect(() => {
     const audio = player.current;
@@ -45,14 +59,23 @@ export function WorkyNarrator({ clip, motionOff }: { clip: NarratorClip; motionO
     }
   }
 
+  const useThemed = Boolean(mascot?.src) && !themedFailed;
+  const mascotSrc = useThemed
+    ? (mascot?.src as string)
+    : `${MASCOT}.${motionOff ? 'still.webp' : 'gif'}`;
+
   return (
     <aside className={styles.narrator} aria-label="Worky te acompaña" data-motion={motionOff ? 'off' : 'on'}>
       <img
         className={styles.mascot}
-        src={`${MASCOT}.${motionOff ? 'still.webp' : 'gif'}`}
+        src={mascotSrc}
         alt="Worky, tu acompañante de orientación"
         width={96}
         height={96}
+        style={useThemed ? { filter: 'none' } : mascot ? { filter: mascot.filter } : undefined}
+        onError={() => {
+          if (useThemed) setThemedFailed(true);
+        }}
       />
       <div className={styles.panel}>
         <p className={styles.kicker}>Worky te lo cuenta</p>

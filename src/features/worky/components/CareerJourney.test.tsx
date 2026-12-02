@@ -7,6 +7,7 @@ import { AVISO_ORIENTACION } from '@/ai/schemas';
 import { getCarreraById } from '@/data/carreras';
 import { OFFICIAL_PALETTE, resolveCareerWorld, worldCssVars } from '@/features/worky/lib/career-worlds';
 import { CareerJourney, SceneSlot } from './CareerJourney';
+import { WorkyNarrator } from './WorkyNarrator';
 
 function markup(id: 'C28' | 'C34', motionOff: boolean) {
   return renderToStaticMarkup(
@@ -41,12 +42,29 @@ describe('Immersive career journey', () => {
     expect(html).toContain('la clase puede volver a abrir sus tareas');
   });
 
-  it('uses the still mascot and no reveal state when motion is off', () => {
+  it('uses the themed family mascot with base fallback and still asset when motion is off', () => {
     const html = markup('C28', true);
     expect(html).toContain('data-motion="off"');
-    expect(html).toContain('2dfc0e02a7c4309f.still.webp');
+    expect(html).toContain('/assets/worky-v6/mascota/tecnologia.webp');
+    expect(html).toContain('alt="Worky, tu acompañante de orientación"');
     expect(html).toContain('data-ready="false"');
-    expect(markup('C28', false)).toContain('2dfc0e02a7c4309f.gif');
+
+    const healthHtml = markup('C34', false);
+    expect(healthHtml).toContain('/assets/worky-v6/mascota/salud.webp');
+    expect(healthHtml).toContain('alt="Worky, tu acompañante de orientación"');
+
+    const sampleClip = { id: 'c28', src: '/assets/carreras/redes-y-computacion-en-la-nube/audio-resumen.mp3', title: 'Prueba', text: 'Texto' };
+    const fallbackAnimated = renderToStaticMarkup(
+      <WorkyNarrator clip={sampleClip} motionOff={false} mascot={{ filter: 'hue-rotate(-54deg) saturate(1.15)' }} />
+    );
+    expect(fallbackAnimated).toContain('2dfc0e02a7c4309f.gif');
+    expect(fallbackAnimated).toContain('hue-rotate(-54deg) saturate(1.15)');
+
+    const fallbackStill = renderToStaticMarkup(
+      <WorkyNarrator clip={sampleClip} motionOff={true} mascot={{ filter: 'hue-rotate(-54deg) saturate(1.15)' }} />
+    );
+    expect(fallbackStill).toContain('2dfc0e02a7c4309f.still.webp');
+    expect(fallbackStill).toContain('data-motion="off"');
   });
 
   it('gives each career family its own world on the official palette without changing structure', () => {
@@ -63,7 +81,9 @@ describe('Immersive career journey', () => {
     expect(health.heroFrom).toBe(OFFICIAL_PALETTE.deep);
     expect(health.heroTo).toBe(OFFICIAL_PALETTE.surface);
     expect(health.display).not.toBe(cloud.display);
-    expect(health.mascotFilter).not.toBe(cloud.mascotFilter);
+    expect(health.mascot.filter).not.toBe(cloud.mascot.filter);
+    expect(cloud.mascot.src).toBe('/assets/worky-v6/mascota/tecnologia.webp');
+    expect(health.mascot.src).toBe('/assets/worky-v6/mascota/salud.webp');
 
     const cloudVars = worldCssVars(cloud);
     expect(cloudVars['--world-accent-soft']).toBe('color-mix(in srgb, #45D6C0 22%, transparent)');
