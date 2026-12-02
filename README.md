@@ -24,6 +24,8 @@ Abre [http://localhost:3000](http://localhost:3000). La demo visual funciona con
 
 La interfaz incluye navegación inferior y panel de islas en móvil, control de pausa y soporte para la preferencia de movimiento reducido del sistema. El recorrido principal vive en [WorkyWorkspace.tsx](src/features/worky/components/WorkyWorkspace.tsx), y los recursos visuales están en [public/assets/worky-v6](public/assets/worky-v6).
 
+Para continuar el desarrollo, consulta la [guía de mantenimiento del frontend](docs/frontend.md). Incluye el mapa del código, las instrucciones para añadir escenarios y hotspots, y el estado de la integración con el agente.
+
 ### Capturas de la demo
 
 | Inicio | Mapa vocacional |
