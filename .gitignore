@@ -18,3 +18,5 @@ pnpm-debug.log*
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts
+# Local AI runtime state
+.atl/
