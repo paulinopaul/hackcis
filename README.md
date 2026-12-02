@@ -30,7 +30,9 @@ curl "http://localhost:3000/api/chat?warmup=1"
 
 ### Recorrido visual piloto
 
-En V6, entra a **Explorar → Tecnología → Redes y Computación en la Nube**. Baja por «Un día típico» para ver cómo cambia el aula en tres momentos. El audio SOL se activa manualmente; también puedes leer la narración y pausar los efectos. Las demás carreras conservan el recorrido de V6.
+Entra a **Explorar → Tecnología → Redes y Computación en la Nube**. La carrera se abre como una página completa: portada del mundo de nubes, qué hace esa persona, un día real en tres momentos, qué aprenderás e información para la familia. Worky flota a un costado, cambia de color según la familia de carreras y es quien narra: el audio SOL se activa con «Escuchar» y el mismo texto se puede leer en pantalla. Con «Pausar efectos» o movimiento reducido se ve todo sin animación. Las demás carreras conservan el recorrido de V6.
+
+El mundo visual de cada familia de carreras (fondo, borde, tipografía y tinte de la mascota) vive en [`src/features/worky/lib/career-worlds.ts`](src/features/worky/lib/career-worlds.ts).
 
 ### Probar la API a mano (PowerShell)
 

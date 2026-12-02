@@ -1,0 +1,65 @@
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { AVISO_ORIENTACION } from '@/ai/schemas';
+import { getCarreraById } from '@/data/carreras';
+import { resolveCareerWorld } from '@/features/worky/lib/career-worlds';
+import { CareerJourney } from './CareerJourney';
+
+function markup(id: 'C28' | 'C34', motionOff: boolean) {
+  return renderToStaticMarkup(
+    <CareerJourney career={getCarreraById(id)} motionOff={motionOff} saved={false}
+      onBack={() => {}} onResults={() => {}} onSave={() => {}} />
+  );
+}
+
+describe('Immersive career journey', () => {
+  it('renders the arrival hero and every band of the page in order', () => {
+    const html = markup('C28', false);
+    expect(html).toContain('Mantén el mundo');
+    expect(html).toContain('conectado');
+    expect(html).toContain('Aula de cómputo');
+    expect([...html.matchAll(/id="(inicio|dia|estudio|familia)"/g)].map((match) => match[1]))
+      .toEqual(['inicio', 'dia', 'estudio', 'familia']);
+    expect([...html.matchAll(/data-step="([^"]+)"/g)].map((match) => match[1]))
+      .toEqual(['compare', 'trace', 'verify']);
+    expect(html).toContain('Materias del colegio relacionadas');
+    expect(html).toContain('Salidas laborales');
+    expect(html).toContain(AVISO_ORIENTACION);
+  });
+
+  it('puts the narration on the mascot, keeps sound manual and the words readable', () => {
+    const html = markup('C28', false);
+    expect(html).toContain('Worky te lo cuenta');
+    expect(html).toContain('Escuchar');
+    expect(html).toContain('Leer lo que dice');
+    expect(html).toContain('/assets/carreras/redes-y-computacion-en-la-nube/audio-resumen.mp3');
+    expect(html).toMatch(/<audio[^>]+preload="none"/);
+    expect(html).not.toMatch(/\bautoplay\b/i);
+    expect(html).toContain('la clase puede volver a abrir sus tareas');
+  });
+
+  it('uses the still mascot and no reveal state when motion is off', () => {
+    const html = markup('C28', true);
+    expect(html).toContain('data-motion="off"');
+    expect(html).toContain('2dfc0e02a7c4309f.still.webp');
+    expect(html).toContain('data-ready="false"');
+    expect(markup('C28', false)).toContain('2dfc0e02a7c4309f.gif');
+  });
+
+  it('gives each career family its own world without changing the page structure', () => {
+    const cloud = resolveCareerWorld(getCarreraById('C28').area);
+    const health = resolveCareerWorld(getCarreraById('C34').area);
+    expect(cloud.edge).toBe('clouds');
+    expect(health.edge).toBe('arch');
+    expect(health.display).not.toBe(cloud.display);
+    expect(health.heroFrom).not.toBe(cloud.heroFrom);
+    expect(health.mascotFilter).not.toBe(cloud.mascotFilter);
+
+    const html = markup('C34', false);
+    expect(html).toContain(health.heroFrom);
+    expect(html).toContain('Worky te lo cuenta');
+    expect([...html.matchAll(/id="(inicio|dia|estudio|familia)"/g)].map((match) => match[1]))
+      .toEqual(['inicio', 'dia', 'estudio', 'familia']);
+  });
+});

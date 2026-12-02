@@ -1,7 +1,7 @@
 'use client';
 
 import { CareerArtwork } from './CareerArtwork';
-import { CareerDayJourney } from './CareerDayJourney';
+import { CareerJourney } from './CareerJourney';
 import {
   AnimatePresence,
   MotionConfig,
@@ -209,6 +209,8 @@ export function WorkyWorkspace({
   const parallaxY = useSpring(pointerY, { stiffness: 45, damping: 20, mass: 0.6 });
 
   const selectedCareer = CARRERAS.find((career) => career.id === selectedCareerId) ?? CARRERAS[0];
+  /** Piloto: solo esta carrera usa el recorrido inmersivo de página completa. */
+  const immersiveCareer = view === 'career' && selectedCareer.id === 'C28';
   const activeProfile = PERFILES.find((profile) => profile.id === profileId);
   const recommendationSignals = [
     ...(activeProfile?.intereses ?? []),
@@ -612,19 +614,15 @@ export function WorkyWorkspace({
   }
 
   function renderCareer() {
-    if (selectedCareer.id === 'C28' && careerTab === 'day') {
+    if (immersiveCareer) {
       return (
-        <CareerDayJourney
+        <CareerJourney
           career={selectedCareer}
           motionOff={motionPaused || Boolean(prefersReducedMotion)}
           saved={savedIds.includes(selectedCareer.id)}
           onSave={() => toggleSaved(selectedCareer.id)}
           onBack={() => navigate('explore')}
           onResults={() => navigate('results')}
-          onTab={(tab) => {
-            setCareerTab(tab);
-            window.scrollTo({ top: 0, behavior: 'instant' });
-          }}
         />
       );
     }
@@ -691,7 +689,7 @@ export function WorkyWorkspace({
     route: renderRoute,
     career: renderCareer,
   }[view]();
-  const immediateEntry = view === 'career' && selectedCareer.id === 'C28' && careerTab === 'day';
+
 
   return (
     <MotionConfig reducedMotion={motionPaused ? 'always' : 'user'}>
@@ -718,14 +716,14 @@ export function WorkyWorkspace({
           </button>
         </div>
       </header>
-      <main className="worky-main">
-        {immediateEntry ? <div className="worky-view-transition">{currentView}</div> : <AnimatePresence mode="wait" initial={false}>
+      <main className={immersiveCareer ? 'worky-main worky-main-bleed' : 'worky-main'}>
+        {immersiveCareer ? <div className="worky-view-transition">{currentView}</div> : <AnimatePresence mode="wait" initial={false}>
           <motion.div key={view} className="worky-view-transition" initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }} transition={{ duration: 0.32 }}>
             {currentView}
           </motion.div>
         </AnimatePresence>}
       </main>
-      <button className="worky-floating-chat" onClick={() => navigate('chat')} aria-label="Conversar con Worky"><MessageCircle size={20} /><img src={`${ASSET}/12a347f86a9c308c.still.webp`} alt="" /></button>
+      {!immersiveCareer && <button className="worky-floating-chat" onClick={() => navigate('chat')} aria-label="Conversar con Worky"><MessageCircle size={20} /><img src={`${ASSET}/12a347f86a9c308c.still.webp`} alt="" /></button>}
       <footer className="worky-footer"><span>Worky · Tu orientación empieza aquí</span><span>Prototipo visual · Sin backend conectado</span><button onClick={startChat}><MessageCircle size={14} /> Conversar</button></footer>
     </div>
     </MotionConfig>
