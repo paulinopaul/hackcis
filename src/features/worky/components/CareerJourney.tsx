@@ -270,6 +270,7 @@ export function CareerJourney({
       ref={page}
       className={styles.page}
       style={worldCssVars(world) as CSSProperties}
+      data-layout={world.layout}
       data-motion={motionOff ? 'off' : 'on'}
       data-ready={ready}
     >
@@ -294,12 +295,24 @@ export function CareerJourney({
             <button type="button" onClick={onSave} aria-pressed={saved}>
               {saved ? 'Guardada en mi ruta' : 'Guardar carrera'}
             </button>
-            <a className={styles.cue} href="#dia">Desliza para vivir un día en esta carrera ↓</a>
+            {world.layout === 'editorial-arch' && (
+              <a className={styles.cue} href="#dia">Desliza para vivir un día en esta carrera ↓</a>
+            )}
           </div>
         </div>
         <SceneSlot src={assets.card} alt="" priority className={styles.heroSlot}>
           <CloudRack />
         </SceneSlot>
+        {world.layout === 'isometric-split' && (
+          <div className={styles.trustRow}>
+            <p className={styles.trustHeading}>Dónde se trabaja</p>
+            <ul className={styles.trustList}>
+              {career.salidasLaborales.slice(0, 3).map((salida) => (
+                <li key={salida}>{salida}</li>
+              ))}
+            </ul>
+          </div>
+        )}
         <svg className={styles.edge} viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
           {world.edge === 'clouds' ? (
             <path d="M0 120V74c70-34 132 6 196-6 70-13 96-56 171-52 68 4 92 46 158 44 72-2 104-54 182-48 70 5 92 48 160 48 64 0 100-30 150-34 72-6 123 22 183 18v76Z" fill="currentColor" />

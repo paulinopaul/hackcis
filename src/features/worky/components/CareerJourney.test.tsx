@@ -90,9 +90,18 @@ describe('Immersive career journey', () => {
 
     const html = markup('C34', false);
     expect(html).toContain(health.accent);
+    expect(html).toContain('data-layout="editorial-arch"');
+    expect(html).not.toContain('Dónde se trabaja');
     expect(html).toContain('Worky te lo cuenta');
     expect([...html.matchAll(/id="(inicio|dia|estudio|familia)"/g)].map((match) => match[1]))
       .toEqual(['inicio', 'dia', 'estudio', 'familia']);
+
+    const techHtml = markup('C28', false);
+    expect(techHtml).toContain('data-layout="isometric-split"');
+    expect(techHtml).toContain('Dónde se trabaja');
+    for (const label of getCarreraById('C28').salidasLaborales.slice(0, 3)) {
+      expect(techHtml).toContain(label);
+    }
   });
 
   it('uses only the five official colours across the career-world modules', () => {

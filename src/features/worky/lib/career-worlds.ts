@@ -14,8 +14,11 @@ export interface MascotTheme {
   filter: string;
 }
 
+export type CareerLayout = 'isometric-split' | 'editorial-arch';
+
 /** Visual world applied when a learner enters a career, never mid-scroll. */
 export interface CareerWorld {
+  layout: CareerLayout;
   /** Shape that closes the hero band and flows into the page. */
   edge: 'clouds' | 'arch';
   heroFrom: string;
@@ -46,6 +49,7 @@ function familyMascot(area: AreaCarrera, filter: string): MascotTheme {
 }
 
 export const DEFAULT_WORLD: CareerWorld = {
+  layout: 'editorial-arch',
   edge: 'arch',
   heroFrom: OFFICIAL_PALETTE.deep,
   heroTo: OFFICIAL_PALETTE.surface,
@@ -62,6 +66,7 @@ export const DEFAULT_WORLD: CareerWorld = {
 const WORLDS: Partial<Record<AreaCarrera, CareerWorld>> = {
   Tecnología: {
     ...DEFAULT_WORLD,
+    layout: 'isometric-split',
     edge: 'clouds',
     accent: OFFICIAL_PALETTE.turquoise,
     accent2: OFFICIAL_PALETTE.violet,
@@ -70,6 +75,7 @@ const WORLDS: Partial<Record<AreaCarrera, CareerWorld>> = {
   },
   Ingeniería: {
     ...DEFAULT_WORLD,
+    layout: 'isometric-split',
     edge: 'clouds',
     accent: OFFICIAL_PALETTE.turquoise,
     accent2: OFFICIAL_PALETTE.violet,
@@ -78,6 +84,7 @@ const WORLDS: Partial<Record<AreaCarrera, CareerWorld>> = {
   },
   Industria: {
     ...DEFAULT_WORLD,
+    layout: 'isometric-split',
     edge: 'clouds',
     accent: OFFICIAL_PALETTE.turquoise,
     accent2: OFFICIAL_PALETTE.violet,
