@@ -140,13 +140,16 @@ export function CareerStats({
       aria-labelledby={headingId}
       data-band
       data-clip="resumen"
-      data-reveal=""
       data-mascot-dock="right"
       data-seen={instant || revealed ? 'true' : undefined}
       className={styles.band}
     >
       <div className={styles.glow} aria-hidden="true" />
-      <div className={styles.inner}>
+      <div
+        className={styles.inner}
+        data-reveal=""
+        data-seen={instant || revealed ? 'true' : undefined}
+      >
         <h2 id={headingId} className={styles.heading}>
           {HEADING_WORDS.map((word, index) => (
             <span

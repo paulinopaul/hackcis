@@ -27,7 +27,7 @@
   align-items: center;
   gap: clamp(1rem, 4vw, 3rem);
   min-height: min(86vh, 760px);
-  padding: clamp(2rem, 7vw, 5rem) var(--gutter) clamp(5rem, 11vw, 9rem);
+  padding: clamp(4.75rem, 9vw, 6.25rem) var(--gutter) clamp(5rem, 11vw, 9rem);
   background: linear-gradient(170deg, var(--world-hero-from), var(--world-hero-to));
   color: var(--world-ink);
   overflow: clip;

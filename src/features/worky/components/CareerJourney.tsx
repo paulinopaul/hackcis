@@ -448,7 +448,6 @@ export function CareerJourney({
         ref={heroRef}
         id="inicio"
         data-band
-        data-reveal=""
         data-clip="resumen"
         data-seen="true"
         data-cursor={motionOff || pointerDisabled ? 'off' : world.layout}
@@ -459,7 +458,7 @@ export function CareerJourney({
       >
         <div className={styles.heroGlow} aria-hidden="true" />
         <CareerStickers sticker={world.sticker} motionOff={motionOff} />
-        <div className={styles.heroCopy}>
+        <div className={styles.heroCopy} data-reveal="" data-seen="true">
           <p className={styles.place}>{copy.place}</p>
           <h1 ref={heading} tabIndex={-1}>
             {copy.lead} <span>{copy.highlight}</span> {copy.tail}
@@ -498,8 +497,8 @@ export function CareerJourney({
 
       <CareerStats career={career} motionOff={motionOff} />
 
-      <section data-band {...revealAttrs()} data-clip="resumen" data-mascot-dock="left" className={`${styles.band} ${styles.calm}`}>
-        <h2>{copy.pillarsTitle}</h2>
+      <section data-band data-clip="resumen" data-mascot-dock="left" className={`${styles.band} ${styles.calm}`}>
+        <h2 {...revealAttrs()}>{copy.pillarsTitle}</h2>
         <div className={styles.pillars}>
           {copy.pillars.map(({ titulo, explicacion }, index) => (
             <article key={titulo} {...revealAttrs(index * 90)}>
@@ -510,9 +509,9 @@ export function CareerJourney({
         </div>
       </section>
 
-      <section id="dia" data-band {...revealAttrs()} data-clip="dia" data-mascot-dock="right" className={`${styles.band} ${styles.story}`}>
+      <section id="dia" data-band data-clip="dia" data-mascot-dock="right" className={`${styles.band} ${styles.story}`}>
         <CareerStickers sticker={world.sticker} motionOff={motionOff} />
-        <h2>{copy.storyTitle}</h2>
+        <h2 {...revealAttrs()}>{copy.storyTitle}</h2>
         <ol className={styles.steps}>
           {copy.steps.map(({ id, label, titulo, texto }, index) => {
             const stepSrc = [assets.momentoUno, assets.momentoDos, assets.momentoTres][index];
@@ -532,8 +531,8 @@ export function CareerJourney({
         </ol>
       </section>
 
-      <section id="estudio" {...revealAttrs()} data-band data-clip="resumen" data-mascot-dock="left" className={`${styles.band} ${styles.study}`}>
-        <h2>Qué aprenderás</h2>
+      <section id="estudio" data-band data-clip="resumen" data-mascot-dock="left" className={`${styles.band} ${styles.study}`}>
+        <h2 {...revealAttrs()}>Qué aprenderás</h2>
         <SceneSlot src={assets.escenaEstudio} alt="" className={styles.bandMedia} />
         <div className={styles.pillars}>
           {career.temasClaveSimple.map(({ titulo, explicacion }, index) => (
@@ -543,14 +542,14 @@ export function CareerJourney({
             </article>
           ))}
         </div>
-        <p className={styles.subjects}>
+        <p className={styles.subjects} {...revealAttrs()}>
           <strong>Materias del colegio relacionadas:</strong> {career.cursosRelacionados.join(' · ')}
         </p>
-        <p className={styles.fine}>Los temas son orientativos. La malla curricular depende de cada institución.</p>
+        <p className={styles.fine} {...revealAttrs()}>Los temas son orientativos. La malla curricular depende de cada institución.</p>
       </section>
 
-      <section id="familia" data-band {...revealAttrs()} data-clip="resumen" data-mascot-dock="right" className={`${styles.band} ${styles.close}`}>
-        <h2>Información para ti y tu familia</h2>
+      <section id="familia" data-band data-clip="resumen" data-mascot-dock="right" className={`${styles.band} ${styles.close}`}>
+        <h2 {...revealAttrs()}>Información para ti y tu familia</h2>
         <SceneSlot src={assets.escenaFamilia} alt="" className={styles.bandMedia} />
         <div className={styles.facts} {...revealAttrs()}>
           <p><strong>Formación</strong>{career.tipo}</p>
