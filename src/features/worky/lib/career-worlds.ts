@@ -20,6 +20,7 @@ export interface MascotTheme {
 
 export type CareerLayout = 'isometric-split' | 'editorial-arch';
 export type CareerVisual = 'radar' | 'imprint' | 'pulse' | 'drafting' | 'topology';
+export type CareerCursorEffect = 'ascii-scan' | 'folio-light' | 'clinical-lens' | 'cad-crosshair' | 'network-ripple';
 
 /** Decorative vocabulary of a brand: nothing here carries meaning. */
 export type StickerKind =
@@ -61,6 +62,7 @@ export type CareerBrandId =
 export interface CareerWorld {
   brand: CareerBrandId;
   visual?: CareerVisual;
+  cursorEffect?: CareerCursorEffect;
   layout: CareerLayout;
   /** Shape that closes the hero band and flows into the page. */
   edge: 'clouds' | 'arch';
@@ -381,40 +383,46 @@ const MASCOT_FILTER: Record<AreaCarrera, string> = {
   'Servicios': 'hue-rotate(-24deg) saturate(1.02)',
 };
 
-type PilotWorld = CareerWorld & { visual: CareerVisual };
+type PilotWorld = CareerWorld & { visual: CareerVisual; cursorEffect: CareerCursorEffect };
 
 export const CAREER_WORLDS_BY_ID: Readonly<Partial<Record<CarreraId, PilotWorld>>> = {
   C04: {
-    ...CLOUD, visual: 'radar', edge: 'arch',
-    heroFrom: '#050C09', heroTo: '#122A20', ink: '#E5FCEE',
-    accent: '#2EFF9B', accent2: '#FFB020', highlight: '#050C09',
+    ...CLOUD, visual: 'radar', cursorEffect: 'ascii-scan', edge: 'arch',
+    heroFrom: '#050908', heroTo: '#122A20', ink: '#E5FCEE',
+    accent: '#2EFF9B', accent2: '#FFB020', highlight: '#050908',
     calmBand: '#142B22', storyBand: '#19352A', studyBand: '#142B22', closeBand: '#19352A',
     bandInk: '#E5FCEE', bandAccent: '#73FFB5',
     display: ORBITRON, body: JETBRAINS, mono: JETBRAINS, badge: JETBRAINS,
     mascot: familyMascot('Tecnología', 'hue-rotate(-103deg) saturate(1.25)'),
   },
   C21: {
-    ...CIVIC, visual: 'imprint',
-    heroFrom: '#FBF7F0', heroTo: '#EFE3D1', ink: '#341D23',
-    accent: '#5A1E2B', accent2: '#C59B43', highlight: '#FBF7F0',
-    calmBand: '#FBF7F0', storyBand: '#F4EADC', studyBand: '#FBF7F0', closeBand: '#F4EADC',
-    bandInk: '#341D23', bandAccent: '#5A1E2B',
+    ...CIVIC, visual: 'imprint', cursorEffect: 'folio-light',
+    heroFrom: '#F6EFE6', heroTo: '#EEE1CE', ink: '#2C2013',
+    accent: '#5C4120', accent2: '#B89352', highlight: '#F6EFE6',
+    calmBand: '#F6EFE6', storyBand: '#F2E7D8', studyBand: '#F6EFE6', closeBand: '#EDE3D2',
+    bandInk: '#2C2013', bandAccent: '#5C4120',
     display: PLAYFAIR, body: LORA, mono: LORA, badge: LORA,
     mascot: familyMascot('Sociales y comunicación', 'hue-rotate(62deg) saturate(.65)'),
   },
   C12: {
-    ...HEALTH, visual: 'pulse',
-    heroTo: '#15675A', accent: '#FFFDF8',
+    ...HEALTH, visual: 'pulse', cursorEffect: 'clinical-lens',
+    heroFrom: '#EBF4FB', heroTo: '#FFFFFF', ink: '#153946',
+    accent: '#0E5A50', accent2: '#0284C7', highlight: '#FFFFFF',
+    calmBand: '#FFFFFF', storyBand: '#EBF4FB', studyBand: '#F4F9FD', closeBand: '#EBF4FB',
+    bandInk: '#153946', bandAccent: '#15675A',
     display: NUNITO, body: JAKARTA, badge: JAKARTA,
     mascot: familyMascot('Salud', MASCOT_FILTER.Salud),
   },
   C32: {
-    ...ENGINEERING, visual: 'drafting', edge: 'arch',
-    accent: '#F3EDE2', accent2: '#E86F2C', badge: IBM_PLEX_MONO,
+    ...ENGINEERING, visual: 'drafting', cursorEffect: 'cad-crosshair', edge: 'arch',
+    heroFrom: '#111214', heroTo: '#181A1F', ink: '#F3F4F6',
+    accent: '#FF6B2C', accent2: '#F3F4F6', highlight: '#111214',
+    calmBand: '#111214', storyBand: '#181A1F', studyBand: '#111214', closeBand: '#181A1F',
+    bandInk: '#F3F4F6', bandAccent: '#FF6B2C', badge: IBM_PLEX_MONO,
     mascot: familyMascot('Industria', 'hue-rotate(116deg) saturate(1.1)'),
   },
   C28: {
-    ...CLOUD, visual: 'topology', accent2: '#FFFFFF',
+    ...CLOUD, visual: 'topology', cursorEffect: 'network-ripple', accent2: '#FFFFFF',
     mascot: familyMascot('Tecnología', MASCOT_FILTER['Tecnología']),
   },
 };

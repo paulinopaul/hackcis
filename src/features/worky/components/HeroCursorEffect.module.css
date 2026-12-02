@@ -1,0 +1,121 @@
+.layer {
+  --x: 74%;
+  --y: 53%;
+  --tint: var(--world-accent, currentColor);
+  --line: color-mix(in srgb, var(--tint) 58%, transparent);
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lens {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: min(var(--lens-size, 10rem), 44vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+
+.art {
+  position: absolute;
+  inset-inline-end: clamp(.75rem, 7vw, 6rem);
+  inset-block-end: clamp(1rem, 12%, 5rem);
+  max-width: 44%;
+  color: var(--tint);
+  opacity: var(--art-opacity, .28);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 85%, transparent);
+}
+
+/* Terminal raster with a sweep inside a small scan tile. */
+.layer[data-cursor-effect='ascii-scan'] {
+  --ascii-size: 4.5px;
+  --art-opacity: .19;
+}
+.layer[data-cursor-effect='ascii-scan'] .lens {
+  aspect-ratio: 1.6;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: repeating-linear-gradient(0deg, transparent 0 4px, color-mix(in srgb, var(--tint) 16%, transparent) 4px 5px);
+}
+.layer[data-cursor-effect='ascii-scan'] .lens::after {
+  content: "";
+  position: absolute;
+  inset: 57% 0 auto;
+  height: 1px;
+  background: var(--line);
+  box-shadow: 0 -.35rem .9rem .2rem var(--line);
+}
+
+/* Warm reading light and a blind-stamped editorial mark, not a sticker. */
+.layer[data-cursor-effect='folio-light'] .lens {
+  --lens-size: 20rem;
+  background: radial-gradient(ellipse, #fff5ccaa, #e6bd6338 42%, transparent 70%);
+}
+.seal {
+  position: absolute;
+  width: 2.75rem;
+  right: 14%;
+  bottom: 23%;
+  color: var(--tint);
+  opacity: .42;
+}
+
+.layer[data-cursor-effect='clinical-lens'] .lens {
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 0 0 .34rem #ffffff66;
+  background: radial-gradient(circle at 32% 24%, #ffffff91, transparent 56%),
+    color-mix(in srgb, var(--tint) 8%, transparent);
+}
+.layer[data-cursor-effect='clinical-lens'] .lens::after {
+  content: "+";
+  position: absolute;
+  right: .22rem;
+  top: .3rem;
+  color: var(--tint);
+  font: 1rem monospace;
+}
+
+.layer[data-cursor-effect='cad-crosshair'] .lens {
+  --lens-size: 8.5rem;
+  border: 1px dashed var(--line);
+  background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat,
+    linear-gradient(90deg, var(--line), var(--line)) center / 100% 1px no-repeat,
+    radial-gradient(ellipse at 46% 42%, #dbe7f42b, #73869a14 48%, transparent 74%);
+}
+.layer[data-cursor-effect='cad-crosshair'] .lens::after {
+  content: "";
+  position: absolute;
+  inset: 41%;
+  border: 1px solid var(--tint);
+}
+
+.layer[data-cursor-effect='network-ripple'] .lens {
+  --lens-size: 13rem;
+  background: radial-gradient(circle, var(--tint) 0 2px, transparent 3px 19%, var(--line) 20%, transparent 21% 38%, var(--line) 39%, transparent 40%);
+}
+.layer[data-cursor-effect='network-ripple'] .lens::after {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border: 1px dashed var(--line);
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .layer[data-motion='on'] {
+    --x: calc(var(--pointer-x, 74) * 1%);
+    --y: calc(var(--pointer-y, 53) * 1%);
+  }
+  .layer[data-motion='on'] .lens { transition: left 140ms ease-out, top 140ms ease-out; }
+  .layer[data-motion='on'][data-cursor-effect='ascii-scan'] .lens::after { animation: sweep 3.2s ease-in-out infinite alternate; }
+  .layer[data-motion='on'] .seal { animation: rotate 38s linear infinite; }
+  .layer[data-motion='on'][data-cursor-effect='network-ripple'] .lens::after { animation: ripple 3.4s ease-out infinite; }
+}
+
+@keyframes sweep { from { top: 10%; } to { top: 90%; } }
+@keyframes rotate { to { transform: rotate(1turn); } }
+@keyframes ripple { from { transform: scale(.38); } to { transform: scale(1); opacity: 0; } }
