@@ -131,6 +131,7 @@
 .steps p:last-child { margin-bottom: 0; max-width: 56ch; }
 
 .slot {
+  position: relative;
   aspect-ratio: 16 / 9;
   width: 100%;
   overflow: hidden;
@@ -142,6 +143,12 @@
   height: 100%;
   object-fit: cover;
 }
+/* Over a drawn scene the photo stays hidden until the file really decodes. */
+.slot img[data-loaded] {
+  position: absolute;
+  inset: 0;
+}
+.slot img[data-loaded='false'] { visibility: hidden; }
 .slot svg { width: 100%; height: 100%; max-height: none; }
 .heroSlot { max-height: 46vh; }
 .page[data-layout='isometric-split'] .heroSlot {

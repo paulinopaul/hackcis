@@ -57,12 +57,31 @@ describe('Immersive career journey', () => {
     expect(palettes.size).toBe(40);
   });
 
+  it('gives every career five scattered sticker bands and its own six scene pieces', () => {
+    for (const career of CARRERAS) {
+      const html = markup(career.id, true);
+      for (const placement of ['hero', 'calm', 'story', 'study', 'close']) {
+        const band = html.match(new RegExp(`data-sticker-placement="${placement}"[\\s\\S]*?</div>`))?.[0];
+        const motifs = [...(band ?? '').matchAll(/data-sticker-motif="([^"]+)"/g)].map(([, motif]) => motif);
+        expect(motifs.length, `${career.id}/${placement}`).toBeGreaterThanOrEqual(2);
+        expect(motifs.length, `${career.id}/${placement}`).toBeLessThanOrEqual(3);
+        expect(new Set(motifs).size, `${career.id}/${placement}: ${motifs.join(', ')}`).toBe(motifs.length);
+      }
+      // The hero keeps its photo first and the ASCII scene stays behind it.
+      expect(html, career.id).toContain(`/assets/carreras/${career.slug}/hero-isometrico.webp`);
+      const { hero, steps, study, family } = resolveCareerWorld(career).ascii;
+      const scenes = [...html.matchAll(/data-ascii-piece="([^"]+)" data-ascii-variant="scene"/g)];
+      expect(scenes.map(([, piece]) => piece), career.id).toEqual([hero, ...steps, study, family]);
+    }
+  });
+
   it('keeps stickers in every main band and replaces the flat cloud story art', () => {
     const html = markup('C28', true);
     expect([...html.matchAll(/data-sticker-placement="([^"]+)"/g)].map(([, placement]) => placement))
       .toEqual(['hero', 'calm', 'story', 'study', 'close']);
     expect(html).not.toContain('/redes-y-computacion-en-la-nube/dia-1.webp');
-    expect(html.match(/data-ascii-variant="scene"/g)).toHaveLength(3);
+    // Hero, the three moments, study and family each draw their own scene.
+    expect(html.match(/data-ascii-variant="scene"/g)).toHaveLength(6);
   });
 
   it.each(pilotWorlds)('gives %s a complete, readable %s world with static art when effects are off', (

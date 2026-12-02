@@ -87,20 +87,25 @@ export function SceneSlot({
   );
   const candidatesKey = candidates.join('|');
   const [attempt, setAttempt] = useState(0);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     setAttempt(0);
+    setLoaded(false);
   }, [candidatesKey]);
 
   const currentSrc = candidates[attempt];
-  const showFallback = !currentSrc;
-  if (showFallback && !children) return null;
+  if (!currentSrc && !children) return null;
 
+  /**
+   * The drawn scene is the base layer and the photo covers it only once it
+   * really decodes, so a career whose `.webp` does not exist yet shows its
+   * own art from the first paint instead of an empty frame.
+   */
   return (
     <div className={className ? `${styles.slot} ${className}` : styles.slot}>
-      {showFallback ? (
-        children
-      ) : (
+      {children}
+      {currentSrc && (
         <img
           src={currentSrc}
           alt={alt}
@@ -108,7 +113,12 @@ export function SceneSlot({
           height={720}
           decoding="async"
           loading={priority ? 'eager' : 'lazy'}
-          onError={() => setAttempt((prev) => prev + 1)}
+          data-loaded={children ? String(loaded) : undefined}
+          onLoad={() => setLoaded(true)}
+          onError={() => {
+            setLoaded(false);
+            setAttempt((prev) => prev + 1);
+          }}
         />
       )}
     </div>

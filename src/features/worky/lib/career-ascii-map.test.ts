@@ -44,3 +44,17 @@ it('loads exactly the curated pieces and samples animation within each grid', as
     expect(frames.size, slug).toBeGreaterThan(1);
   }
 }, 15_000);
+
+it('paints a non-empty still frame through the real player with the options the scene uses', async () => {
+  const { play } = await import('ascii-magic-art/runtime/player.js');
+
+  for (const slug of Object.keys(CAREER_ASCII_LOADERS) as (keyof typeof CAREER_ASCII_LOADERS)[]) {
+    const art = await CAREER_ASCII_LOADERS[slug]();
+    // The DOM player only touches these three fields of its <pre>.
+    const pre = { style: {}, innerHTML: '', _canvas: null } as unknown as HTMLPreElement;
+    const stop = play(pre, art, { still: true, dom: true, maxFps: 12, look: { mono: true } });
+    expect(String(pre.innerHTML).replace(/<[^>]*>/g, '').trim(), slug).not.toBe('');
+    expect(stop, slug).toBeTypeOf('function');
+    stop();
+  }
+}, 30_000);

@@ -202,15 +202,22 @@ it('uses the career-specific ASCII after both hero WebP requests fail', () => {
     return SceneSlot({ src: ['/law/hero.webp', '/law/card.webp'], alt: '',
       children: AsciiArtPiece({ piece, motionOff: true, variant: 'scene' }) })!;
   };
-  let tree = render();
-  expect(tree.props.children.props.src).toBe('/law/hero.webp');
-  tree.props.children.props.onError();
+  type Scene = { props: Record<string, string> };
+  type Photo = { props: { src: string; 'data-loaded': string; onLoad: () => void; onError: () => void } };
+  type Slot = { props: { children: [Scene, Photo | false] } };
+  const scene = (slot: Slot) => slot.props.children[0];
+  const photo = (slot: Slot) => slot.props.children[1] as Photo;
+  let tree = render() as unknown as Slot;
+  // The scene is the base layer and the hidden photo covers it only once it loads.
+  expect(scene(tree).props).toMatchObject({ 'data-ascii-piece': piece, 'data-ascii-variant': 'scene' });
+  expect(photo(tree).props).toMatchObject({ src: '/law/hero.webp', 'data-loaded': 'false' });
+  photo(tree).props.onLoad();
+  expect(photo(render()).props['data-loaded']).toBe('true');
+  photo(tree).props.onError();
   tree = render();
-  expect(tree.props.children.props.src).toBe('/law/card.webp');
-  tree.props.children.props.onError();
+  expect(photo(tree).props).toMatchObject({ src: '/law/card.webp', 'data-loaded': 'false' });
+  photo(tree).props.onError();
   tree = render();
-  expect(tree.props.children.props).toMatchObject({
-    'data-ascii-piece': piece,
-    'data-ascii-variant': 'scene',
-  });
+  expect(tree.props.children.filter(Boolean)).toHaveLength(1);
+  expect(scene(tree).props['data-ascii-piece']).toBe(piece);
 });
