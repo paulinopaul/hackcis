@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { AVISO_ORIENTACION } from '@/ai/schemas';
 import { getCarreraById } from '@/data/carreras';
 import { formatPensionRange } from '@/domain/vocational/formatters';
+import type { CarreraId } from '@/domain/vocational/types';
 import {
   ALL_BRANDS,
   OFFICIAL_PALETTE,
@@ -15,10 +16,12 @@ import {
   worldCssVars,
 } from '@/features/worky/lib/career-worlds';
 import { contrastRatio } from '@/features/worky/lib/contrast';
+import { HUD_SECTIONS } from './CareerHud';
 import { CareerJourney, SceneSlot } from './CareerJourney';
-import { WorkyNarrator } from './WorkyNarrator';
+import { CareerStickers } from './CareerStickers';
+import { NarratorPanel, WorkyNarrator } from './WorkyNarrator';
 
-function markup(id: 'C28' | 'C34', motionOff: boolean) {
+function markup(id: CarreraId, motionOff: boolean) {
   return renderToStaticMarkup(
     <CareerJourney career={getCarreraById(id)} motionOff={motionOff} saved={false}
       onBack={() => {}} onResults={() => {}} onSave={() => {}} />
@@ -209,6 +212,256 @@ describe('Immersive career journey', () => {
     expect(html).toContain('salidas laborales en la ficha');
     expect(html).toContain(`${c28.cursosRelacionados.length}`);
     expect(html).toContain('materias del colegio relacionadas');
+  });
+
+  it('brands each career by its own id first and by its family second', () => {
+    const byId: Record<string, string> = {
+      C28: 'cloud',
+      C01: 'cloud',
+      C04: 'cloud',
+      C29: 'cloud',
+      C03: 'code',
+      C27: 'code',
+      C30: 'code',
+      C02: 'code',
+      C22: 'creative',
+      C39: 'creative',
+      C21: 'civic',
+      C23: 'civic',
+    };
+    for (const [id, brand] of Object.entries(byId)) {
+      expect(resolveCareerBrand(getCarreraById(id as CarreraId)), id).toBe(brand);
+    }
+
+    const byFamily: Record<string, string> = {
+      C11: 'health',
+      C34: 'health',
+      C07: 'engineering',
+      C31: 'engineering',
+      C16: 'business',
+      C38: 'business',
+      C25: 'creative',
+      C35: 'services',
+      C40: 'services',
+    };
+    for (const [id, brand] of Object.entries(byFamily)) {
+      expect(resolveCareerBrand(getCarreraById(id as CarreraId)), id).toBe(brand);
+    }
+
+    expect(markup('C28', false)).toContain('data-brand="cloud"');
+    expect(markup('C34', false)).toContain('data-brand="health"');
+  });
+
+  it('gives programming its 16-bit face and cloud, editorial and technical families their own', () => {
+    const code = ALL_BRANDS.code;
+    expect(code.badge).toContain('--font-vt323');
+    expect(code.mono).toContain('--font-jetbrains');
+    expect(code.display).toContain('--font-syne');
+
+    expect(ALL_BRANDS.cloud.display).toContain('--font-space-grotesk');
+    expect(ALL_BRANDS.cloud.badge).toContain('--font-orbitron');
+    expect(ALL_BRANDS.engineering.display).toContain('--font-orbitron');
+    expect(ALL_BRANDS.health.display).toContain('--font-playfair');
+    expect(ALL_BRANDS.creative.display).toContain('--font-syne');
+
+    // Every face falls back to a locally available stack if the variable is missing.
+    for (const world of Object.values(ALL_BRANDS)) {
+      for (const stack of [world.display, world.body, world.mono, world.badge]) {
+        expect(stack.split(',').length).toBeGreaterThan(1);
+      }
+    }
+
+    const fonts = fs.readFileSync(path.join(process.cwd(), 'src/app/fonts.ts'), 'utf8');
+    expect(fonts).toContain("from 'next/font/google'");
+    for (const variable of [
+      '--font-vt323',
+      '--font-jetbrains',
+      '--font-space-grotesk',
+      '--font-orbitron',
+      '--font-playfair',
+      '--font-syne',
+      '--font-jakarta',
+      '--font-nunito',
+    ]) {
+      expect(fonts).toContain(variable);
+    }
+  });
+
+  it('gives C28 the Cloudhub reading: saturated sky blue, white and clouds', () => {
+    const cloud = ALL_BRANDS.cloud;
+    expect(cloud.ink).toBe('#FFFFFF');
+    expect(cloud.calmBand).toBe('#FFFFFF');
+    expect(cloud.edge).toBe('clouds');
+    expect(cloud.sticker.kind).toBe('clouds');
+    expect(cloud.layout).toBe('isometric-split');
+    const html = markup('C28', false);
+    expect(html).toContain(`--world-hero-from:${cloud.heroFrom}`);
+    expect(html).toContain(`--world-band-accent:${cloud.bandAccent}`);
+  });
+
+  it('paints the drawn fallbacks from the brand variables, never from fixed hexes', () => {
+    const svgFallback = renderToStaticMarkup(
+      <SceneSlot src={[undefined, undefined]} alt="">
+        <svg>
+          <rect fill="var(--world-scene-plate)" />
+        </svg>
+      </SceneSlot>
+    );
+    expect(svgFallback).toContain('var(--world-scene-plate)');
+
+    const source = fs.readFileSync(
+      path.join(process.cwd(), 'src/features/worky/components/CareerJourney.tsx'),
+      'utf8'
+    );
+    const art = source.slice(source.indexOf('function CloudRack'), source.indexOf('const STEP_ALT'));
+    expect(art).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(art).toContain('var(--world-scene-plate)');
+    expect(art).toContain('var(--world-accent)');
+  });
+
+  it('renders the floating HUD with its beacon, section capsules, return and notice', () => {
+    const html = markup('C28', false);
+    const c28 = getCarreraById('C28');
+
+    expect(html).toContain(c28.nombre);
+    expect(html).toContain(`Técnica · ${c28.duracionAnios}a`);
+    expect(html).toContain('aria-label="Secciones de esta carrera"');
+    for (const { id, label } of HUD_SECTIONS) {
+      expect(html).toContain(`href="#${id}"`);
+      expect(html).toContain(label);
+    }
+    expect(html).toContain('Volver a opciones');
+    expect(html).toContain('Volver al mapa de Worky');
+    expect(html).toContain(AVISO_ORIENTACION);
+    // The first section leads before any scroll happens.
+    expect(html).toMatch(/href="#inicio"[^>]*aria-current="true"|aria-current="true"[^>]*href="#inicio"/);
+
+    const university = getCarreraById('C11');
+    const universityHtml = markup('C11', false);
+    expect(universityHtml).toContain(`Univ · ${university.duracionAnios}a`);
+  });
+
+  it('keeps the sticker layer decorative: aria-hidden, no pointer events and still when motion is off', () => {
+    const cloud = ALL_BRANDS.cloud;
+    const stickers = renderToStaticMarkup(
+      <CareerStickers sticker={cloud.sticker} motionOff={false} />
+    );
+    expect(stickers).toContain('aria-hidden="true"');
+    expect(stickers).toContain('data-kind="clouds"');
+    expect(stickers).toContain('data-motion="on"');
+    expect(stickers).not.toContain('<button');
+    // The only href is the seal's own textPath reference: no links, no targets.
+    expect(stickers).not.toContain('<a ');
+    expect([...stickers.matchAll(/href="([^"]*)"/g)].map((match) => match[1])).toEqual([
+      stickers.match(/<path id="([^"]+)"/)?.[1] ? `#${stickers.match(/<path id="([^"]+)"/)?.[1]}` : '',
+    ]);
+    expect(stickers).toContain(cloud.sticker.seal.repeat(3));
+
+    const still = renderToStaticMarkup(<CareerStickers sticker={cloud.sticker} motionOff={true} />);
+    expect(still).toContain('data-motion="off"');
+
+    const code = renderToStaticMarkup(<CareerStickers sticker={ALL_BRANDS.code.sticker} motionOff={false} />);
+    expect(code).toContain('data-kind="retro-code"');
+    for (const tag of ALL_BRANDS.code.sticker.tags) {
+      // React escapes the angle brackets of a tag like `<app />`, as it should.
+      const escaped = tag.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+      expect(code).toContain(escaped);
+    }
+
+    const css = fs.readFileSync(
+      path.join(process.cwd(), 'src/features/worky/components/CareerStickers.module.css'),
+      'utf8'
+    );
+    expect(css).toContain('pointer-events: none');
+    expect(css).toContain('prefers-reduced-motion: no-preference');
+
+    // Every brand has its own motif vocabulary.
+    const kinds = Object.values(ALL_BRANDS).map((world) => world.sticker.kind);
+    expect(new Set(kinds).size).toBe(kinds.length);
+  });
+
+  it('leaves Worky closed at rest and only the mascot visible', () => {
+    const html = markup('C28', false);
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('Worky te lo cuenta: abrir');
+    expect(html).not.toContain('Worky te lo cuenta<');
+    expect(html).not.toContain('Escuchar');
+    expect(html).not.toContain('Leer lo que dice');
+    expect(html).not.toContain('Ocultar lo que dice');
+    // The audio stays mounted outside the panel so closing never cuts playback.
+    expect(html).toMatch(/<audio[^>]+preload="none"/);
+    expect(html).toContain('alt="Worky, tu acompañante de orientación"');
+  });
+
+  it('opens the narration panel with sound, transcript and a visible way out', () => {
+    const clip = {
+      id: 'c28-resumen',
+      src: '/assets/carreras/redes-y-computacion-en-la-nube/audio-resumen.mp3',
+      title: 'Qué es Redes y Computación en la Nube',
+      text: 'Texto de la narración',
+    };
+    const base = {
+      clip,
+      panelId: 'panel-1',
+      onToggleSound: () => {},
+      onToggleTranscript: () => {},
+      onClose: () => {},
+    };
+
+    const closedTranscript = renderToStaticMarkup(
+      <NarratorPanel {...base} playing={false} unavailable={false} transcriptOpen={false} />
+    );
+    expect(closedTranscript).toContain('Worky te lo cuenta');
+    expect(closedTranscript).toContain(clip.title);
+    expect(closedTranscript).toContain('Escuchar');
+    expect(closedTranscript).toContain('Leer lo que dice');
+    expect(closedTranscript).toContain('Cerrar lo que Worky te cuenta');
+    expect(closedTranscript).toContain('aria-pressed="false"');
+    expect(closedTranscript).not.toContain(clip.text);
+
+    const openTranscript = renderToStaticMarkup(
+      <NarratorPanel {...base} playing={true} unavailable={false} transcriptOpen={true} />
+    );
+    expect(openTranscript).toContain('Pausar');
+    expect(openTranscript).toContain('Ocultar lo que dice');
+    expect(openTranscript).toContain(clip.text);
+
+    const noAudio = renderToStaticMarkup(
+      <NarratorPanel {...base} playing={false} unavailable={true} transcriptOpen={false} />
+    );
+    expect(noAudio).toContain('El audio no está disponible. Puedes leerlo aquí.');
+    expect(noAudio).toContain('role="status"');
+    expect(noAudio).not.toContain('Escuchar');
+  });
+
+  it('docks Worky on the free margin of every section', () => {
+    const techHtml = markup('C28', false);
+    // The isometric hero puts its diorama on the right, so Worky starts left.
+    expect(techHtml).toContain('data-dock="left"');
+    expect([...techHtml.matchAll(/data-mascot-dock="(left|right)"/g)].map((match) => match[1])).toEqual([
+      'left',
+      'right',
+      'left',
+      'right',
+      'left',
+      'right',
+    ]);
+
+    const healthHtml = markup('C34', false);
+    expect(healthHtml).toContain('data-dock="right"');
+    expect([...healthHtml.matchAll(/data-mascot-dock="(left|right)"/g)].map((match) => match[1])[0]).toBe(
+      'right'
+    );
+
+    const narrator = renderToStaticMarkup(
+      <WorkyNarrator
+        clip={{ id: 'x', src: '/x.mp3', title: 'T', text: 'Texto' }}
+        motionOff={false}
+        dock="left"
+      />
+    );
+    expect(narrator).toContain('data-dock="left"');
+    expect(narrator).toContain('data-open="false"');
   });
 
   it('sets per-layout hero cursor attributes, aria-hidden glow layer and neutral 50/50 defaults when motionOff', () => {

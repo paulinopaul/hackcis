@@ -18,6 +18,59 @@ export interface NarratorClip {
 export type MascotDock = 'left' | 'right';
 
 /**
+ * The panel Worky opens. Extracted so both the closed and the open reading can
+ * be asserted without a DOM; the parent owns the state and the audio element.
+ */
+export function NarratorPanel({
+  clip,
+  panelId,
+  playing,
+  unavailable,
+  transcriptOpen,
+  onToggleSound,
+  onToggleTranscript,
+  onClose,
+}: {
+  clip: NarratorClip;
+  panelId: string;
+  playing: boolean;
+  unavailable: boolean;
+  transcriptOpen: boolean;
+  onToggleSound: () => void;
+  onToggleTranscript: () => void;
+  onClose: () => void;
+}) {
+  return (
+    <div className={styles.panel} id={panelId}>
+      <div className={styles.head}>
+        <p className={styles.kicker}>Worky te lo cuenta</p>
+        <button type="button" className={styles.close} onClick={onClose}>
+          <span aria-hidden="true">✕</span>
+          <span className={styles.srOnly}>Cerrar lo que Worky te cuenta</span>
+        </button>
+      </div>
+      <p className={styles.title}>{clip.title}</p>
+      {unavailable ? (
+        <p role="status" className={styles.status}>El audio no está disponible. Puedes leerlo aquí.</p>
+      ) : (
+        <button type="button" className={styles.listen} onClick={onToggleSound} aria-pressed={playing}>
+          {playing ? 'Pausar' : 'Escuchar'}
+        </button>
+      )}
+      <button
+        type="button"
+        className={styles.read}
+        onClick={onToggleTranscript}
+        aria-expanded={transcriptOpen}
+      >
+        {transcriptOpen ? 'Ocultar lo que dice' : 'Leer lo que dice'}
+      </button>
+      {transcriptOpen && <p className={styles.transcript}>{clip.text}</p>}
+    </div>
+  );
+}
+
+/**
  * Worky walks beside the learner through the career page and is the voice on
  * screen. At rest only the mascot shows: the panel with sound and transcript
  * opens on click and closes on a second click or with its own ✕. Sound stays
@@ -112,32 +165,16 @@ export function WorkyNarrator({
       </button>
 
       {panelOpen && (
-        <div className={styles.panel} id={panelId}>
-          <div className={styles.head}>
-            <p className={styles.kicker}>Worky te lo cuenta</p>
-            <button type="button" className={styles.close} onClick={closePanel}>
-              <span aria-hidden="true">✕</span>
-              <span className={styles.srOnly}>Cerrar lo que Worky te cuenta</span>
-            </button>
-          </div>
-          <p className={styles.title}>{clip.title}</p>
-          {unavailable ? (
-            <p role="status" className={styles.status}>El audio no está disponible. Puedes leerlo aquí.</p>
-          ) : (
-            <button type="button" className={styles.listen} onClick={toggleSound} aria-pressed={playing}>
-              {playing ? 'Pausar' : 'Escuchar'}
-            </button>
-          )}
-          <button
-            type="button"
-            className={styles.read}
-            onClick={() => setTranscriptOpen((shown) => !shown)}
-            aria-expanded={transcriptOpen}
-          >
-            {transcriptOpen ? 'Ocultar lo que dice' : 'Leer lo que dice'}
-          </button>
-          {transcriptOpen && <p className={styles.transcript}>{clip.text}</p>}
-        </div>
+        <NarratorPanel
+          clip={clip}
+          panelId={panelId}
+          playing={playing}
+          unavailable={unavailable}
+          transcriptOpen={transcriptOpen}
+          onToggleSound={toggleSound}
+          onToggleTranscript={() => setTranscriptOpen((shown) => !shown)}
+          onClose={closePanel}
+        />
       )}
 
       <audio
