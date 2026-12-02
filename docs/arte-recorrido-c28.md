@@ -1,6 +1,22 @@
 # Brief Oficial de Arte y Sistema de Prompts — Worky
 
-> **Estado actual:** La página inmersiva de carrera ya funciona sin estos archivos usando sus ilustraciones SVG (`CloudRack` y `Lab`) y el respaldo de la mascota base (`2dfc0e02a7c4309f.gif` / `.still.webp`) con tinte CSS. Al colocar cada `.webp` en su ruta de destino, la aplicación lo carga automáticamente sin tocar código.
+## Hito 1: piloto de cinco carreras
+
+El catálogo abre el recorrido inmersivo para C04, C21, C12, C32 y C28. Cada carrera carga primero `hero-isometrico.webp`, luego `card.webp` y, si ambos faltan, su propia ilustración SVG. El gráfico ligado al scroll es una capa independiente: queda visible y estático al pausar efectos, con movimiento reducido o sin hover.
+
+| Carrera | Lenguaje visual | Archivos entregados |
+| --- | --- | --- |
+| C04 · Ciberseguridad | Radar SOC verde, alertas ámbar y retícula | Hero y ficha |
+| C21 · Derecho | Imprenta jurídica: balanza, papel y filetes borgoña/oro | Hero y ficha |
+| C12 · Enfermería | Monitor ECG, ficha clínica y salvia/coral | Hero y ficha |
+| C32 · Mecatrónica Automotriz | Transmisión en alambre, cotas y telemetría CAD | Hero y ficha |
+| C28 · Redes y Nube | Topología plana azul y blanca, sin diorama de papel | Hero, ficha y `dia-1.webp` a `dia-3.webp` |
+
+Las piezas se exportaron a WebP desde composiciones SVG con `rsvg-convert` e ImageMagick. La balanza usa trazados de VectorCraft; el monitor parte de FigCraft; las vistas CAD proyectan mallas de Blender; la topología de nube parte de un grafo validado en draw.io. Los 13 archivos tienen 1280×720 píxeles y no contienen texto incrustado. El límite por archivo sigue siendo 150 KB.
+
+Worky usa la piel de su área o la mascota base (`2dfc0e02a7c4309f.gif` / `.still.webp`) con tinte CSS. Este hito no agrega grabaciones: cuando no hay audio, el panel conserva el guion escrito.
+
+> Los prompts de papercraft que siguen documentan la dirección anterior; no se aplican al piloto de cinco carreras.
 
 ---
 
@@ -103,4 +119,3 @@ Premium 3D papercraft style, handcrafted folded paper and cardboard textures, is
 | `Sociales y comunicación` | `editorial-arch` | Micrófono de estudio, libro abierto en capas, tarjetas de historia y balanza | Espacio comunitario / cabina cálida en `#101426` y `#20263D` con acento `#8662F5` |
 | `Arte y diseño` | `editorial-arch` | Maqueta arquitectónica, paleta de muestras, pluma estilizada y bastidor en capas | Mesa de taller creativo nocturno en `#101426` y `#20263D` con acento `#8662F5` |
 | `Servicios` | `editorial-arch` | Brújula, mapa turístico, maleta o utensilios culinarios en papel mate | Escenario cálido de hospitalidad en `#101426` y `#20263D` con acento `#8662F5` |
-

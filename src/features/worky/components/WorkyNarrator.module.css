@@ -13,6 +13,7 @@
 /* The dock follows the visible section, so Worky stays on the free margin. */
 .narrator[data-dock='right'] { right: clamp(.5rem, 2vw, 1.5rem); left: auto; flex-direction: row-reverse; }
 .narrator[data-dock='left'] { left: clamp(.5rem, 2vw, 1.5rem); right: auto; flex-direction: row; }
+.narrator[data-motion='off'] { transition: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .narrator { transition: none; }

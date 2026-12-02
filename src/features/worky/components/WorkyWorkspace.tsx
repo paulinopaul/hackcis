@@ -2,6 +2,7 @@
 
 import { CareerArtwork } from './CareerArtwork';
 import { CareerJourney } from './CareerJourney';
+import { hasCareerWorldOverride } from '../lib/career-worlds';
 import {
   AnimatePresence,
   MotionConfig,
@@ -209,8 +210,7 @@ export function WorkyWorkspace({
   const parallaxY = useSpring(pointerY, { stiffness: 45, damping: 20, mass: 0.6 });
 
   const selectedCareer = CARRERAS.find((career) => career.id === selectedCareerId) ?? CARRERAS[0];
-  /** Piloto: solo esta carrera usa el recorrido inmersivo de página completa. */
-  const immersiveCareer = view === 'career' && selectedCareer.id === 'C28';
+  const immersiveCareer = view === 'career' && hasCareerWorldOverride(selectedCareer.id);
   const activeProfile = PERFILES.find((profile) => profile.id === profileId);
   const recommendationSignals = [
     ...(activeProfile?.intereses ?? []),
@@ -617,8 +617,9 @@ export function WorkyWorkspace({
     if (immersiveCareer) {
       return (
         <CareerJourney
+          key={selectedCareer.id}
           career={selectedCareer}
-          motionOff={motionPaused || Boolean(prefersReducedMotion)}
+          motionOff={motionPaused}
           saved={savedIds.includes(selectedCareer.id)}
           onSave={() => toggleSaved(selectedCareer.id)}
           onBack={() => navigate('explore')}

@@ -1,5 +1,5 @@
 import { slugifyEs } from '@/domain/vocational/formatters';
-import type { AreaCarrera } from '@/domain/vocational/types';
+import type { AreaCarrera, CarreraId } from '@/domain/vocational/types';
 
 /**
  * Palette of the Worky landing (`/`). It stays in force there through
@@ -19,6 +19,7 @@ export interface MascotTheme {
 }
 
 export type CareerLayout = 'isometric-split' | 'editorial-arch';
+export type CareerVisual = 'radar' | 'imprint' | 'pulse' | 'drafting' | 'topology';
 
 /** Decorative vocabulary of a brand: nothing here carries meaning. */
 export type StickerKind =
@@ -59,6 +60,7 @@ export type CareerBrandId =
  */
 export interface CareerWorld {
   brand: CareerBrandId;
+  visual?: CareerVisual;
   layout: CareerLayout;
   /** Shape that closes the hero band and flows into the page. */
   edge: 'clouds' | 'arch';
@@ -379,6 +381,52 @@ const MASCOT_FILTER: Record<AreaCarrera, string> = {
   'Servicios': 'hue-rotate(-24deg) saturate(1.02)',
 };
 
+type PilotWorld = CareerWorld & { visual: CareerVisual };
+
+export const CAREER_WORLDS_BY_ID: Readonly<Partial<Record<CarreraId, PilotWorld>>> = {
+  C04: {
+    ...CLOUD, visual: 'radar', edge: 'arch',
+    heroFrom: '#050C09', heroTo: '#122A20', ink: '#E5FCEE',
+    accent: '#2EFF9B', accent2: '#FFB020', highlight: '#050C09',
+    calmBand: '#142B22', storyBand: '#19352A', studyBand: '#142B22', closeBand: '#19352A',
+    bandInk: '#E5FCEE', bandAccent: '#73FFB5',
+    display: ORBITRON, body: JETBRAINS, mono: JETBRAINS, badge: JETBRAINS,
+    mascot: familyMascot('Tecnología', 'hue-rotate(-103deg) saturate(1.25)'),
+  },
+  C21: {
+    ...CIVIC, visual: 'imprint',
+    heroFrom: '#FBF7F0', heroTo: '#EFE3D1', ink: '#341D23',
+    accent: '#5A1E2B', accent2: '#C59B43', highlight: '#FBF7F0',
+    calmBand: '#FBF7F0', storyBand: '#F4EADC', studyBand: '#FBF7F0', closeBand: '#F4EADC',
+    bandInk: '#341D23', bandAccent: '#5A1E2B',
+    display: PLAYFAIR, body: LORA, mono: LORA, badge: LORA,
+    mascot: familyMascot('Sociales y comunicación', 'hue-rotate(62deg) saturate(.65)'),
+  },
+  C12: {
+    ...HEALTH, visual: 'pulse',
+    heroTo: '#15675A', accent: '#FFFDF8',
+    display: NUNITO, body: JAKARTA, badge: JAKARTA,
+    mascot: familyMascot('Salud', MASCOT_FILTER.Salud),
+  },
+  C32: {
+    ...ENGINEERING, visual: 'drafting', edge: 'arch',
+    accent: '#F3EDE2', accent2: '#E86F2C', badge: IBM_PLEX_MONO,
+    mascot: familyMascot('Industria', 'hue-rotate(116deg) saturate(1.1)'),
+  },
+  C28: {
+    ...CLOUD, visual: 'topology', accent2: '#FFFFFF',
+    mascot: familyMascot('Tecnología', MASCOT_FILTER['Tecnología']),
+  },
+};
+
+function careerOverride(id: string): PilotWorld | undefined {
+  return Object.hasOwn(CAREER_WORLDS_BY_ID, id) ? CAREER_WORLDS_BY_ID[id as CarreraId] : undefined;
+}
+
+export function hasCareerWorldOverride(id: CarreraId): boolean {
+  return Boolean(careerOverride(id));
+}
+
 export const DEFAULT_WORLD: CareerWorld = {
   ...CLOUD,
   mascot: { filter: 'none' },
@@ -391,10 +439,13 @@ export interface CareerWorldKey {
 
 /** Brand of a career: its own override first, then its catalog family. */
 export function resolveCareerBrand(career: CareerWorldKey): CareerBrandId {
-  return BRAND_BY_CAREER[career.id] ?? BRAND_BY_AREA[career.area] ?? 'cloud';
+  return careerOverride(career.id)?.brand ?? BRAND_BY_CAREER[career.id] ?? BRAND_BY_AREA[career.area] ?? 'cloud';
 }
 
 export function resolveCareerWorld(career: CareerWorldKey): CareerWorld {
+  const override = careerOverride(career.id);
+  if (override) return override;
+
   const brand = BRANDS[resolveCareerBrand(career)];
   return {
     ...brand,

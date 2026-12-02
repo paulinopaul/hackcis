@@ -11,6 +11,7 @@ import {
   ALL_BRANDS,
   OFFICIAL_PALETTE,
   brandContrastPairs,
+  hasCareerWorldOverride,
   resolveCareerBrand,
   resolveCareerWorld,
   worldCssVars,
@@ -19,6 +20,7 @@ import { contrastRatio } from '@/features/worky/lib/contrast';
 import { HUD_SECTIONS } from './CareerHud';
 import { CareerJourney, SceneSlot } from './CareerJourney';
 import { CareerStickers } from './CareerStickers';
+import { CareerVisualCanvas } from './CareerVisualCanvas';
 import { NarratorPanel, WorkyNarrator } from './WorkyNarrator';
 
 function markup(id: CarreraId, motionOff: boolean) {
@@ -28,7 +30,47 @@ function markup(id: CarreraId, motionOff: boolean) {
   );
 }
 
+const pilotWorlds = [
+  ['C04', 'radar', '#050C09', '#2EFF9B', '#FFB020', '--font-orbitron', '--font-jetbrains'],
+  ['C21', 'imprint', '#FBF7F0', '#5A1E2B', '#C59B43', '--font-playfair', '--font-lora'],
+  ['C12', 'pulse', '#0E3F37', '#FFFDF8', '#E76F51', '--font-nunito', '--font-jakarta'],
+  ['C32', 'drafting', '#121A20', '#F3EDE2', '#E86F2C', '--font-orbitron', '--font-ibm-plex-mono'],
+  ['C28', 'topology', '#00264D', '#3FC3FF', '#FFFFFF', '--font-space-grotesk', '--font-space-grotesk'],
+] as const;
+
 describe('Immersive career journey', () => {
+  it.each(pilotWorlds)('gives %s a complete, readable %s world with static art when effects are off', (
+    id, visual, plate, accent, detail, display, body
+  ) => {
+    const world = resolveCareerWorld(getCarreraById(id));
+    expect(hasCareerWorldOverride(id)).toBe(true);
+    expect(world).toMatchObject({ heroFrom: plate, accent, accent2: detail });
+    expect(world.display).toContain(display);
+    expect(world.body).toContain(body);
+    for (const pair of brandContrastPairs(world)) {
+      expect(contrastRatio(pair.foreground, pair.background), `${id} ${pair.label}`).toBeGreaterThanOrEqual(4.5);
+    }
+    const html = markup(id, true);
+    expect(html).toContain(`data-world="${visual}"`);
+    expect(html).toContain(`data-visual="${visual}"`);
+    expect(html).toContain('data-art-motion="off"');
+    expect(html).toContain('data-open="false"');
+    expect(html).toContain('data-clip="dia"');
+
+    const fallback = renderToStaticMarkup(
+      <SceneSlot alt=""><CareerVisualCanvas visual={visual} /></SceneSlot>
+    );
+    expect(fallback).toContain(`data-visual="${visual}"`);
+    expect(fallback).toContain('aria-hidden="true"');
+    expect(fallback).not.toContain('<img');
+  });
+
+  it('keeps the existing area world for a career outside the pilot', () => {
+    const career = getCarreraById('C34');
+    expect(hasCareerWorldOverride(career.id)).toBe(false);
+    expect(resolveCareerWorld(career)).toMatchObject(ALL_BRANDS.health);
+    expect(markup('C34', true)).not.toContain('data-visual=');
+  });
   it('renders the arrival hero and every band of the page in order', () => {
     const html = markup('C28', false);
     expect(html).toContain('Mantén el mundo');

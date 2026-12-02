@@ -8,6 +8,7 @@ import { resolveCareerWorld, worldCssVars } from '@/features/worky/lib/career-wo
 import { CareerHud, HUD_SECTIONS } from './CareerHud';
 import { CareerStats } from './CareerStats';
 import { CareerStickers } from './CareerStickers';
+import { CareerVisualCanvas, useCareerMedia } from './CareerVisualCanvas';
 import { WorkyNarrator, type MascotDock, type NarratorClip } from './WorkyNarrator';
 import styles from './CareerJourney.module.css';
 
@@ -157,9 +158,9 @@ function Lab({ step }: { step: SceneState }) {
 }
 
 const STEP_ALT: Record<SceneState, string> = {
-  compare: 'Ilustración: comparas qué computadora sí se conecta',
-  trace: 'Ilustración: sigues el cable hacia el puerto de red y las luces del switch',
-  verify: 'Ilustración: compruebas que todas las computadoras vuelven a estar en línea',
+  compare: 'Una conexión responde y otra aparece interrumpida en el mapa de red',
+  trace: 'La conexión del equipo pasa por un conmutador hacia dos destinos',
+  verify: 'Los equipos de ambos extremos aparecen conectados a la red',
 };
 
 export function SceneSlot({
@@ -210,7 +211,7 @@ export function SceneSlot({
 
 export function CareerJourney({
   career,
-  motionOff,
+  motionOff: motionPaused,
   saved,
   onSave,
   onBack,
@@ -227,6 +228,11 @@ export function CareerJourney({
 }) {
   const copy = copyFor(career);
   const world = resolveCareerWorld(career);
+  const reduced = useCareerMedia('(prefers-reduced-motion: reduce)');
+  // Start static before the platform's hover capability has been read.
+  const noHover = useCareerMedia('(hover: none)', true);
+  const motionOff = motionPaused || reduced;
+  const scrollGraphics = !motionOff && !noHover;
   const assets = getCarreraAssets(career.slug);
   const page = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
@@ -252,7 +258,6 @@ export function CareerJourney({
   useEffect(() => {
     const root = page.current;
     if (!root) return;
-    const bands = root.querySelectorAll<HTMLElement>('[data-band]');
     const reveals = root.querySelectorAll<HTMLElement>('[data-reveal]');
 
     if (motionOff || typeof IntersectionObserver === 'undefined') {
@@ -275,23 +280,7 @@ export function CareerJourney({
       revealObserver.observe(el);
     }
 
-    const clipObserver = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          if (entry.intersectionRatio >= 0.35) {
-            setNarrating(entry.target.getAttribute('data-clip') === 'dia' ? 'dia' : 'resumen');
-          }
-        }
-      },
-      { threshold: [0.15, 0.35] }
-    );
-    for (const band of bands) clipObserver.observe(band);
-
-    return () => {
-      revealObserver.disconnect();
-      clipObserver.disconnect();
-    };
+    return () => revealObserver.disconnect();
   }, [career.id, motionOff]);
 
   /** Which section the HUD highlights. Navigation state, so motion never gates it. */
@@ -330,38 +319,45 @@ export function CareerJourney({
 
   /**
    * Worky moves to the margin the visible section leaves free, so the mascot
-   * never sits over a headline, a figure or a button.
+   * never sits over a headline, a figure or a button. Narration follows the
+   * same band, even when effects are paused.
    */
   useEffect(() => {
     const root = page.current;
     if (!root || typeof IntersectionObserver === 'undefined') return;
 
-    const zones = root.querySelectorAll<HTMLElement>('[data-mascot-dock]');
+    const zones = Array.from(root.querySelectorAll<HTMLElement>('[data-mascot-dock]'));
     if (zones.length === 0) return;
 
-    const ratios = new Map<HTMLElement, number>();
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          ratios.set(entry.target as HTMLElement, entry.isIntersecting ? entry.intersectionRatio : 0);
-        }
-        let leader: HTMLElement | undefined;
-        let leaderRatio = 0;
-        for (const zone of zones) {
-          const ratio = ratios.get(zone) ?? 0;
-          if (ratio > leaderRatio) {
-            leaderRatio = ratio;
-            leader = zone;
-          }
-        }
+    let observer: IntersectionObserver | undefined;
+    const observe = () => {
+      observer?.disconnect();
+      const height = window.innerHeight;
+      const readingLine = Math.min(180, Math.floor(height / 4));
+      const sync = () => {
+        const leader = zones.find((zone) => {
+          const { top, bottom } = zone.getBoundingClientRect();
+          return top <= readingLine && bottom > readingLine;
+        });
         const next = leader?.dataset.mascotDock;
         if (next === 'left' || next === 'right') setDock(next);
-      },
-      { threshold: [0, 0.2, 0.45, 0.7] }
-    );
-    for (const zone of zones) observer.observe(zone);
+        const nextClip = leader?.dataset.clip;
+        if (nextClip === 'resumen' || nextClip === 'dia') setNarrating(nextClip);
+      };
+      // A one-pixel viewport strip lets even shorter bands lead for their turn.
+      observer = new IntersectionObserver(sync, {
+        rootMargin: `-${readingLine}px 0px -${height - readingLine - 1}px 0px`,
+      });
+      for (const zone of zones) observer.observe(zone);
+      sync();
+    };
+    observe();
+    window.addEventListener('resize', observe);
 
-    return () => observer.disconnect();
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', observe);
+    };
   }, [career.id]);
 
   useEffect(() => {
@@ -373,11 +369,7 @@ export function CareerJourney({
       hero.style.setProperty('--pointer-y', '50');
     };
 
-    const hasMatchMedia = typeof window !== 'undefined' && typeof window.matchMedia === 'function';
-    const reduced = hasMatchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const coarse = hasMatchMedia && window.matchMedia('(hover: none)').matches;
-
-    if (motionOff || reduced || coarse) {
+    if (motionOff || noHover) {
       setPointerDisabled(true);
       resetPointer();
       return;
@@ -417,7 +409,7 @@ export function CareerJourney({
       hero.removeEventListener('pointermove', onPointerMove);
       hero.removeEventListener('pointerleave', onPointerLeave);
     };
-  }, [career.id, motionOff]);
+  }, [career.id, motionOff, noHover]);
 
   const revealAttrs = (delayMs?: number) => ({
     'data-reveal': '',
@@ -432,6 +424,7 @@ export function CareerJourney({
       style={worldCssVars(world) as CSSProperties}
       data-layout={world.layout}
       data-brand={world.brand}
+      data-world={world.visual}
       data-motion={motionOff ? 'off' : 'on'}
       data-ready={ready}
     >
@@ -457,7 +450,7 @@ export function CareerJourney({
         data-edge={world.edge}
       >
         <div className={styles.heroGlow} aria-hidden="true" />
-        <CareerStickers sticker={world.sticker} motionOff={motionOff} />
+        {!world.visual && <CareerStickers sticker={world.sticker} motionOff={motionOff} />}
         <div className={styles.heroCopy} data-reveal="" data-seen="true">
           <p className={styles.place}>{copy.place}</p>
           <h1 ref={heading} tabIndex={-1}>
@@ -473,9 +466,19 @@ export function CareerJourney({
             )}
           </div>
         </div>
-        <SceneSlot src={[assets.heroIsometrico, assets.card]} alt="" priority className={styles.heroSlot}>
-          <CloudRack />
-        </SceneSlot>
+        {world.visual ? (
+          <div className={`${styles.heroSlot} ${styles.pilotPlate}`}>
+            <SceneSlot src={[assets.heroIsometrico, assets.card]} alt="" priority>
+              <CareerVisualCanvas visual={world.visual} />
+            </SceneSlot>
+            <CareerStickers sticker={world.sticker} visual={world.visual}
+              motionOff={motionOff} scrollEnabled={scrollGraphics} />
+          </div>
+        ) : (
+          <SceneSlot src={[assets.heroIsometrico, assets.card]} alt="" priority className={styles.heroSlot}>
+            <CloudRack />
+          </SceneSlot>
+        )}
         {world.layout === 'isometric-split' && (
           <div className={styles.trustRow}>
             <p className={styles.trustHeading}>Dónde se trabaja</p>
@@ -510,15 +513,15 @@ export function CareerJourney({
       </section>
 
       <section id="dia" data-band data-clip="dia" data-mascot-dock="right" className={`${styles.band} ${styles.story}`}>
-        <CareerStickers sticker={world.sticker} motionOff={motionOff} />
+        {!world.visual && <CareerStickers sticker={world.sticker} motionOff={motionOff} />}
         <h2 {...revealAttrs()}>{copy.storyTitle}</h2>
         <ol className={styles.steps}>
           {copy.steps.map(({ id, label, titulo, texto }, index) => {
             const stepSrc = [assets.momentoUno, assets.momentoDos, assets.momentoTres][index];
             return (
               <li key={id} data-step={id} {...revealAttrs(index * 90)}>
-                <SceneSlot src={stepSrc} alt={STEP_ALT[id]}>
-                  <Lab step={id} />
+                <SceneSlot src={stepSrc} alt={career.id === 'C28' ? STEP_ALT[id] : ''}>
+                  {world.visual ? <CareerVisualCanvas visual={world.visual} /> : <Lab step={id} />}
                 </SceneSlot>
                 <div>
                   <p className={styles.place}>{index + 1} · {label}</p>

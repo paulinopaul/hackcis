@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useId } from 'react';
-import type { StickerTheme } from '@/features/worky/lib/career-worlds';
+import type { CareerVisual, StickerTheme } from '@/features/worky/lib/career-worlds';
+import { CareerScrollGraphic } from './CareerVisualCanvas';
 import { SparkleStar } from './SparkleStar';
 import { SpinningSeal } from './SpinningSeal';
 import styles from './CareerStickers.module.css';
@@ -165,11 +166,17 @@ function Motif({ kind }: { kind: StickerTheme['kind'] }) {
 export function CareerStickers({
   sticker,
   motionOff,
+  visual,
+  scrollEnabled = false,
 }: {
   sticker: StickerTheme;
   motionOff: boolean;
+  visual?: CareerVisual;
+  scrollEnabled?: boolean;
 }) {
   const sealPath = `${useId()}-seal`;
+  if (visual) return <CareerScrollGraphic visual={visual} enabled={scrollEnabled && !motionOff} />;
+
   return (
     <div
       className={styles.layer}
