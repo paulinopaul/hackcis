@@ -2361,6 +2361,229 @@ select:focus-visible {
   color: var(--worky-violet-light, #c9a8ff);
 }
 
+.worky-official-ficha-cards {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid #ffffff1f;
+  border-radius: 14px;
+  background: #ffffff06;
+}
+
+.worky-official-ficha-cards .worky-eyebrow {
+  margin: 0;
+}
+
+.worky-official-ficha-cards h3 {
+  margin: 2px 0 4px;
+  font-size: 15px;
+}
+
+.worky-official-ficha-rows {
+  display: grid;
+  gap: 0;
+  margin: 4px 0 0;
+}
+
+.worky-official-ficha-row {
+  display: grid;
+  grid-template-columns: minmax(112px, 0.34fr) minmax(0, 1fr);
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid #ffffff12;
+}
+
+.worky-official-ficha-row:first-child {
+  border-top: 0;
+}
+
+.worky-official-ficha-row dt {
+  color: var(--worky-violet-light, #c9a8ff);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.worky-official-ficha-row dd {
+  margin: 0;
+  color: #d9d0e9;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.worky-chat-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 14px;
+  padding: 5px;
+  border: 1px solid #ffffff1c;
+  border-radius: 14px;
+  background: #ffffff06;
+}
+
+.worky-chat-mode {
+  padding: 11px 13px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #cbbfe0;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.worky-chat-mode:hover {
+  border-color: #a779ff66;
+  color: #f3edff;
+}
+
+.worky-chat-mode.active {
+  border-color: #a779ff88;
+  background: #8f5cea2e;
+  color: #ffffff;
+}
+
+.worky-consultor {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid #ffffff1b;
+  border-radius: 19px;
+  background: linear-gradient(150deg, #241d40, #18152e);
+}
+
+.worky-consultor-selector {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.worky-consultor-search,
+.worky-consultor-picker {
+  display: grid;
+  gap: 5px;
+  color: #cbbfe0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.worky-consultor-search input,
+.worky-consultor-picker select {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 11px;
+  border: 1px solid #ffffff24;
+  border-radius: 10px;
+  background: #111026;
+  color: #f3edff;
+  font-size: 12px;
+}
+
+.worky-consultor-search input::placeholder {
+  color: #8f87a8;
+}
+
+.worky-consultor-answer {
+  display: grid;
+  gap: 10px;
+}
+
+.worky-consultor-family {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #ffffff16;
+  border-radius: 12px;
+  color: #ddd5eb;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.worky-career-cue {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 9px 13px;
+  border: 1px solid #a779ff66;
+  border-radius: 999px;
+  background: #8f5cea1f;
+  color: #e7dcff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.worky-career-cue:hover {
+  border-color: #a779ff;
+  background: #8f5cea33;
+}
+
+.worky-privacy-seal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid #45d6c040;
+  border-radius: 11px;
+  background: #45d6c012;
+  color: #b8f6ec;
+  font-size: 11px;
+}
+
+.worky-privacy-seal.is-protected {
+  border-color: #f1c46a55;
+  background: #f1c46a10;
+  color: #f7dda2;
+}
+
+.worky-privacy-seal-text {
+  line-height: 1.4;
+}
+
+.worky-privacy-clear {
+  padding: 6px 11px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.worky-privacy-clear:hover {
+  background: #ffffff12;
+}
+
+@media (max-width: 719px) {
+  .worky-chat-modes,
+  .worky-consultor .worky-quick-replies {
+    grid-template-columns: 1fr;
+  }
+  .worky-consultor {
+    gap: 13px;
+    padding: 15px;
+  }
+  .worky-consultor-selector {
+    grid-template-columns: 1fr;
+  }
+  .worky-official-ficha-row {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .worky-privacy-seal {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .worky-career-cue {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+
 .worky-direct-result {
   align-self: flex-start;
   margin-top: 4px;

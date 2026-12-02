@@ -102,6 +102,12 @@ export const FichaCarreraSchema = z.object({
   pensionTexto: z.string(),
   requisitos: z.array(z.string()),
   salidasLaborales: z.array(z.string()),
+  /** Campos enriquecidos opcionales; solo se llenan desde código/CSV, nunca desde el modelo. */
+  area: z.string().optional(),
+  cursosRelacionados: z.array(z.string()).optional(),
+  gastosExtra: z.array(z.string()).optional(),
+  temasClave: z.array(z.string()).optional(),
+  unDia: z.array(z.string()).optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -117,6 +123,8 @@ export const ResponseMetaSchema = z.object({
   toolCalls: z.array(z.string()).default([]),
   /** Motivo del respaldo, si se usó. */
   fallbackReason: z.string().optional(),
+  /** true si en este turno se redactó PII del estudiante antes de responder. */
+  privacidadProtegida: z.boolean().optional(),
 });
 
 const ResponseBase = {

@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { CareerArtwork } from './CareerArtwork';
 import { CareerJourney } from './CareerJourney';
 import { RIASEC_DIMENSIONS, RiasecCompass } from './RiasecCompass';
@@ -58,9 +59,15 @@ import type {
 import {
   ChatClientError,
   fetchAiStatus,
+  requestCareerAnswer,
   requestDiscoveryTurn,
   type AiStatus,
+  type CareerAnswerResponse,
 } from '@/features/worky/lib/chat-client';
+import { CareerConsultant, chipsDeCarrera } from './CareerConsultant';
+import { PrivacySeal } from './PrivacySeal';
+import { limpiarChat, mensajeDeUsuario, metaConPrivacidad } from '@/features/worky/lib/chat-state';
+import { buscarCarreraPorTexto } from '@/ai/fichas';
 import {
   getDemoRecommendations,
   mapRecommendationPayload,
@@ -193,6 +200,17 @@ export function WorkyWorkspace({
   const [recommendations, setRecommendations] = useState<EmitirRecomendacionesPayload | null>(null);
   const [resultFichas, setResultFichas] = useState<FichaCarrera[]>([]);
   const [responseMeta, setResponseMeta] = useState<ResponseMeta | null>(null);
+  const [chatMode, setChatMode] = useState<'discovery' | 'consultor'>('discovery');
+  const [consultorSearch, setConsultorSearch] = useState('');
+  const [consultorSelectedId, setConsultorSelectedId] = useState<CarreraId>(CARRERAS[0].id);
+  const [consultorMessages, setConsultorMessages] = useState<ChatMessage[]>([]);
+  const [consultorDraft, setConsultorDraft] = useState('');
+  const [consultorAnswer, setConsultorAnswer] = useState<CareerAnswerResponse | null>(null);
+  const [consultorLoading, setConsultorLoading] = useState(false);
+  const [consultorError, setConsultorError] = useState('');
+  const lastConsultorRequest = useRef<ChatMessage[] | null>(null);
+  /** PII already redacted on this device; the server never sees it. */
+  const piiLocal = useRef(false);
   const lastDiscoveryRequest = useRef<{ messages: ChatMessage[]; resultadoDirecto: boolean } | null>(null);
   const discoveryRequestId = useRef(0);
   const prefersReducedMotion = useReducedMotion();
@@ -205,6 +223,12 @@ export function WorkyWorkspace({
   const parallaxY = useSpring(pointerY, { stiffness: 45, damping: 20, mass: 0.6 });
 
   const selectedCareer = CARRERAS.find((career) => career.id === selectedCareerId) ?? CARRERAS[0];
+  const consultorCareer = CARRERAS.find((career) => career.id === consultorSelectedId) ?? CARRERAS[0];
+  const consultorChips = useMemo(() => chipsDeCarrera(consultorCareer), [consultorCareer]);
+  const discoveryCareerCue = useMemo(() => {
+    const latestUserMessage = [...chatMessages].reverse().find((message) => message.role === 'user');
+    return latestUserMessage ? buscarCarreraPorTexto(latestUserMessage.content) : undefined;
+  }, [chatMessages]);
   const immersiveCareer = view === 'career';
   const activeProfile = PERFILES.find((profile) => profile.id === profileId);
   const effectiveRecommendationPayload = recommendations ?? recommendationPayload ?? null;
@@ -338,7 +362,7 @@ export function WorkyWorkspace({
         resultadoDirecto: resultadoDirecto || undefined,
       });
       if (requestId !== discoveryRequestId.current) return;
-      setResponseMeta(result.meta);
+      setResponseMeta(metaConPrivacidad(result.meta, piiLocal.current));
       if (result.type === 'pregunta') {
         setCurrentPregunta(result.pregunta);
         setChatMessages([...messages, { role: 'assistant', content: result.pregunta.pregunta }]);
@@ -391,17 +415,18 @@ export function WorkyWorkspace({
   }
 
   function startChat() {
+    setChatMode('discovery');
     beginDiscovery();
     navigate('chat');
   }
 
   function submitAnswer(value = draft) {
-    const answer = value.trim();
-    if (!answer || chatLoading) return;
-    const nextMessages: ChatMessage[] = [...chatMessages, { role: 'user', content: answer }];
-    setAnswers((current) => [...current, answer]);
+    if (!value.trim() || chatLoading) return;
+    const { message, piiDetectada } = mensajeDeUsuario(value);
+    if (piiDetectada) piiLocal.current = true;
+    setAnswers((current) => [...current, message.content]);
     setDraft('');
-    void runDiscovery(nextMessages);
+    void runDiscovery([...chatMessages, message]);
   }
 
   function handleAnswerSubmit(event: FormEvent<HTMLFormElement>) {
@@ -420,6 +445,89 @@ export function WorkyWorkspace({
   function retryLastDiscovery() {
     const last = lastDiscoveryRequest.current;
     if (last && !chatLoading) void runDiscovery(last.messages, last.resultadoDirecto);
+  }
+
+  async function runConsultor(messages: ChatMessage[]) {
+    setConsultorLoading(true);
+    setConsultorError('');
+    lastConsultorRequest.current = messages;
+    try {
+      // `requestCareerAnswer` validates the ChatResponse contract with zod before
+      // the panel ever sees the answer.
+      const result = await requestCareerAnswer({
+        mode: 'career_qa',
+        activeCarreraId: consultorSelectedId,
+        messages,
+      });
+      setConsultorAnswer({ ...result, meta: metaConPrivacidad(result.meta, piiLocal.current) });
+      setConsultorMessages([...messages, { role: 'assistant', content: result.respuesta.texto }]);
+    } catch (error) {
+      setConsultorError(
+        error instanceof ChatClientError
+          ? error.message
+          : 'No pudimos conectar con el asistente. Revisa que /api/chat esté disponible.'
+      );
+    } finally {
+      setConsultorLoading(false);
+    }
+  }
+
+  function sendConsultor(raw: string) {
+    if (!raw.trim() || consultorLoading) return;
+    const { message, piiDetectada } = mensajeDeUsuario(raw);
+    if (piiDetectada) piiLocal.current = true;
+    setConsultorDraft('');
+    void runConsultor([...consultorMessages, message]);
+  }
+
+  function retryConsultor() {
+    const last = lastConsultorRequest.current;
+    if (last && !consultorLoading) void runConsultor(last);
+  }
+
+  function openConsultor(career: Carrera) {
+    setConsultorSelectedId(career.id);
+    setConsultorMessages([]);
+    setConsultorAnswer(null);
+    setConsultorError('');
+    setConsultorDraft('');
+    lastConsultorRequest.current = null;
+    setChatMode('consultor');
+  }
+
+  function selectConsultorCareer(id: CarreraId) {
+    setConsultorSelectedId(id);
+    setConsultorMessages([]);
+    setConsultorAnswer(null);
+    setConsultorError('');
+    setConsultorDraft('');
+    lastConsultorRequest.current = null;
+  }
+
+  function clearConsultorConversation() {
+    piiLocal.current = false;
+    const cleared = limpiarChat();
+    setConsultorMessages(cleared.messages);
+    setConsultorAnswer(null);
+    setConsultorError('');
+    setConsultorDraft('');
+    lastConsultorRequest.current = null;
+  }
+
+  function clearDiscoveryConversation() {
+    piiLocal.current = false;
+    const cleared = limpiarChat();
+    setChatMessages(cleared.messages);
+    setCurrentPregunta(cleared.pregunta);
+    setRecommendations(cleared.recomendaciones);
+    setResponseMeta(cleared.meta);
+    setAnswers([]);
+    setDraft('');
+    setResultFichas([]);
+    setChatError('');
+    lastDiscoveryRequest.current = null;
+    discoveryRequestId.current += 1;
+    beginDiscovery();
   }
 
   function renderHome() {
@@ -504,6 +612,45 @@ export function WorkyWorkspace({
           <div><span className="worky-eyebrow">01 / Descubrimiento</span><h1>Conversemos un poco</h1></div>
           <button className="worky-button worky-button-glass" onClick={startChat}>Reiniciar</button>
         </div>
+        <div className="worky-chat-modes" role="group" aria-label="Modo de conversación">
+          <button
+            type="button"
+            aria-pressed={chatMode === 'discovery'}
+            className={`worky-chat-mode ${chatMode === 'discovery' ? 'active' : ''}`}
+            onClick={() => setChatMode('discovery')}
+          >
+            1. Descubrir mi ruta (RIASEC)
+          </button>
+          <button
+            type="button"
+            aria-pressed={chatMode === 'consultor'}
+            className={`worky-chat-mode ${chatMode === 'consultor' ? 'active' : ''}`}
+            onClick={() => setChatMode('consultor')}
+          >
+            2. Consultar una carrera (40 fichas)
+          </button>
+        </div>
+        {chatMode === 'consultor' ? (
+          <CareerConsultant
+            careers={CARRERAS}
+            search={consultorSearch}
+            onSearchChange={setConsultorSearch}
+            selectedId={consultorSelectedId}
+            onSelectCareer={selectConsultorCareer}
+            chips={consultorChips}
+            messages={consultorMessages}
+            answer={consultorAnswer}
+            meta={consultorAnswer?.meta ?? null}
+            loading={consultorLoading}
+            error={consultorError}
+            draft={consultorDraft}
+            onDraftChange={setConsultorDraft}
+            onSend={sendConsultor}
+            onClear={clearConsultorConversation}
+            onRetry={retryConsultor}
+          />
+        ) : (
+        <>
         <details className="worky-profile-loader">
           <summary>Modo jurado · usar uno de los {PERFILES.length} perfiles ficticios</summary>
           <div className="worky-profile-loader-content">
@@ -595,6 +742,15 @@ export function WorkyWorkspace({
                 </button>
               </div>
             )}
+            {discoveryCareerCue && !chatLoading && (
+              <button
+                type="button"
+                className="worky-career-cue"
+                onClick={() => openConsultor(discoveryCareerCue)}
+              >
+                Consultar {discoveryCareerCue.nombre} <ArrowRight size={14} />
+              </button>
+            )}
             <form className="worky-chat-input" onSubmit={handleAnswerSubmit}>
               <input
                 value={draft}
@@ -621,6 +777,10 @@ export function WorkyWorkspace({
               </span>{' '}
               Las respuestas se generan en tu equipo con Ollama; si no está disponible, Worky usa un respaldo. {AVISO_ORIENTACION}
             </p>
+            <PrivacySeal
+              protegida={responseMeta?.privacidadProtegida === true}
+              onClear={clearDiscoveryConversation}
+            />
           </div>
           <aside className="worky-chat-aside">
             <img src={mascotSource(companionPose)} alt="Worky, tu asistente de orientación" />
@@ -634,6 +794,8 @@ export function WorkyWorkspace({
             {activeProfile && <p className="worky-profile-budget">Presupuesto: S/ {activeProfile.presupuestoMensualSoles.toLocaleString('es-PE')} / mes</p>}
           </aside>
         </div>
+        </>
+        )}
       </section>
     );
   }

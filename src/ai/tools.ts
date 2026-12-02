@@ -9,10 +9,10 @@
  *   - terminal: si es true y sale bien, termina el turno del agente.
  */
 import { z } from 'zod';
-import { CARRERAS, getCarreraBySlug } from '@/data/carreras';
+import { CARRERAS } from '@/data/carreras';
 import { CARRERA_SLUGS } from '@/data/carreras.generated';
 import type { PerfilEstudiante, RiasecCode } from '@/domain/vocational/types';
-import { etiquetaPension, fichaBySlug, lineaDatosOficiales } from './fichas';
+import { buscarCarreraPorTexto, etiquetaPension, fichaBySlug, lineaDatosOficiales, toFicha } from './fichas';
 import { cifrasPermitidas, revisarTexto, revisarTextoParaEstudiante, tieneCifras } from './guards';
 import type { LlmToolDefinition } from './llm';
 import {
@@ -288,33 +288,46 @@ export const puntuarCarreras: AgentTool<{ candidatas: Candidata[]; interesesIgno
 // consultar_ficha_carrera
 // ---------------------------------------------------------------------------
 
-const ConsultarInput = z.object({ slug: z.enum(CARRERA_SLUGS) });
+const ConsultarInput = z.object({ slug: z.string().trim().min(2) });
 
 export const consultarFichaCarrera: AgentTool<Record<string, unknown>> = {
   name: 'consultar_ficha_carrera',
   terminal: false,
   definition: def(
     'consultar_ficha_carrera',
-    'Lee la ficha oficial (CSV) de una carrera: tipo, duración, pensión, requisitos, cursos, intereses y salidas laborales.',
-    { slug: { type: 'string', enum: CARRERA_SLUGS } },
+    'Lee la ficha oficial (CSV) de una carrera por nombre, ID o slug: tipo, duración, pensión, requisitos, gastos extra, cursos, temas clave, un día, intereses y salidas laborales.',
+    {
+      slug: {
+        type: 'string',
+        description: 'Nombre, nombre parcial, ID (ej. C11) o slug de la carrera. Mínimo 2 caracteres.',
+      },
+    },
     ['slug']
   ),
   run(args, ctx) {
     const parsed = ConsultarInput.safeParse(args);
     if (!parsed.success) return { ok: false, error: zodErrors(parsed.error) };
-    const carrera = getCarreraBySlug(parsed.data.slug);
-    if (!carrera) return { ok: false, error: 'Carrera no encontrada.' };
-    const ficha = fichaBySlug(carrera.slug);
-    ctx.fichasConsultadas.set(ficha.slug, ficha);
+    const carrera = buscarCarreraPorTexto(parsed.data.slug);
+    if (!carrera) {
+      return {
+        ok: false,
+        error: `No encontré una carrera para "${parsed.data.slug}". Usa el nombre, el ID (C01–C40) o el slug; por ejemplo "Medicina Humana", "C11" o "medicina-humana".`,
+      };
+    }
+    const ficha = toFicha(carrera);
+    ctx.fichasConsultadas.set(ficha.id, ficha);
     return {
       ok: true,
       value: {
         ...ficha,
         pensionTexto: etiquetaPension(ficha),
+        gastosExtra: ficha.gastosExtra ?? [],
+        riasecCodes: carrera.riasecCodes,
         cursosRelacionados: carrera.cursosRelacionados,
         interesesAfines: carrera.interesesAfines,
         resumenSimple: carrera.resumenSimple,
         unDiaEnLaVida: carrera.unDiaEnLaVida,
+        unDia: ficha.unDia ?? [],
         temasClave: carrera.temasClaveSimple.map((t) => t.titulo),
       },
     };

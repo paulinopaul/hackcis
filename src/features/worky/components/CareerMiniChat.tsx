@@ -1,13 +1,16 @@
 'use client';
 
-import React, { useState, type FormEvent } from 'react';
+import React, { useRef, useState, type FormEvent } from 'react';
 import type { ChatMessage } from '@/ai/schemas';
 import type { Carrera } from '@/domain/vocational/types';
+import { mensajeDeUsuario, metaConPrivacidad } from '@/features/worky/lib/chat-state';
 import {
   ChatClientError,
   requestCareerAnswer,
   type CareerAnswerResponse,
 } from '@/features/worky/lib/chat-client';
+import { OfficialFichaCards } from './OfficialFichaCards';
+import { PrivacySeal } from './PrivacySeal';
 import styles from './CareerMiniChat.module.css';
 
 /**
@@ -21,6 +24,7 @@ export function CareerMiniChat({ career }: { career: Carrera }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [answer, setAnswer] = useState<CareerAnswerResponse | null>(null);
+  const piiLocal = useRef(false);
 
   async function send(next: ChatMessage[]) {
     if (loading) return;
@@ -33,7 +37,7 @@ export function CareerMiniChat({ career }: { career: Carrera }) {
         activeCarreraId: career.id,
         messages: next,
       });
-      setAnswer(result);
+      setAnswer({ ...result, meta: metaConPrivacidad(result.meta, piiLocal.current) });
       setMessages([...next, { role: 'assistant', content: result.respuesta.texto }]);
     } catch (cause) {
       setError(
@@ -47,15 +51,23 @@ export function CareerMiniChat({ career }: { career: Carrera }) {
   }
 
   function ask(raw: string) {
-    const question = raw.trim();
-    if (!question || loading) return;
+    if (!raw.trim() || loading) return;
+    const { message, piiDetectada } = mensajeDeUsuario(raw);
+    if (piiDetectada) piiLocal.current = true;
     setDraft('');
-    void send([...messages, { role: 'user', content: question }]);
+    void send([...messages, message]);
   }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     ask(draft);
+  }
+
+  function clearConversation() {
+    setMessages([]);
+    setDraft('');
+    setError('');
+    setAnswer(null);
   }
 
   const sourceLabel = answer?.meta.source === 'model'
@@ -92,20 +104,7 @@ export function CareerMiniChat({ career }: { career: Carrera }) {
           {answer.respuesta.invitacionFamilia && (
             <p className={styles.family}>{answer.respuesta.invitacionFamilia}</p>
           )}
-          <dl className={styles.ficha}>
-            <div>
-              <dt>Duración</dt>
-              <dd>{answer.ficha.duracionAnios} años</dd>
-            </div>
-            <div>
-              <dt>Pensión mensual</dt>
-              <dd>{answer.ficha.pensionTexto}</dd>
-            </div>
-            <div>
-              <dt>Salidas laborales</dt>
-              <dd>{answer.ficha.salidasLaborales.join(' · ')}</dd>
-            </div>
-          </dl>
+          <OfficialFichaCards ficha={answer.ficha} variant="compact" />
           <p className={styles.meta}>
             {sourceLabel}
             {answer.meta.model ? ` · ${answer.meta.model}` : ''} · {answer.meta.latencyMs} ms
@@ -133,6 +132,10 @@ export function CareerMiniChat({ career }: { career: Carrera }) {
           {loading ? 'Enviando…' : 'Preguntar'}
         </button>
       </form>
+      <PrivacySeal
+        protegida={answer?.meta.privacidadProtegida === true}
+        onClear={clearConversation}
+      />
       <p className={styles.note}>
         Respuesta generada con Ollama local; si no está disponible, se usa el respaldo.
       </p>

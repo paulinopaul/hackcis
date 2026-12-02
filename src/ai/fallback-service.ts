@@ -9,9 +9,17 @@
  */
 import { CARRERAS } from '@/data/carreras';
 import { getPerfilById } from '@/data/perfiles';
+import { extractExtraCostsHint } from '@/domain/vocational/formatters';
 import type { PerfilEstudiante } from '@/domain/vocational/types';
 import { contarPreguntas, debePreguntarRestriccion } from './agent-service';
-import { describirPension, fichaById, fichaBySlug } from './fichas';
+import {
+  buscarCarreraPorTexto,
+  describirPension,
+  etiquetaPension,
+  fichaById,
+  fichaBySlug,
+  toFicha,
+} from './fichas';
 import { FALLBACK_DEMOS } from './fallback-demos.generated';
 import { MOCK_PREGUNTAS } from './mock-service';
 import {
@@ -134,26 +142,90 @@ export function fallbackDiscovery(req: DiscoveryRequest, reason: string): ChatRe
   };
 }
 
+/** "un programa técnico" / "una carrera universitaria". */
+function tipoFrase(ficha: Pick<FichaCarrera, 'tipo'>): string {
+  return ficha.tipo === 'Programa técnico' ? 'un programa técnico' : 'una carrera universitaria';
+}
+
+/** ¿La frase aparece como secuencia de palabras completas dentro del texto? */
+function contieneSecuencia(texto: string, frase: string): boolean {
+  const textoPalabras = normalizar(texto).split(' ').filter(Boolean);
+  const frasePalabras = normalizar(frase).split(' ').filter(Boolean);
+  if (frasePalabras.length === 0 || frasePalabras.length > textoPalabras.length) return false;
+  for (let i = 0; i + frasePalabras.length <= textoPalabras.length; i++) {
+    if (frasePalabras.every((palabra, j) => textoPalabras[i + j] === palabra)) return true;
+  }
+  return false;
+}
+
+/** Señales de que el estudiante quiere comparar dos carreras. */
+const COMPARACION_RE = /\b(compar\w*|diferenc\w*|versus|vs|frente a|en vez de|en lugar de|mejor que|peor que)\b/;
+
+/** Comparación de dos fichas, sin modelo y con la pensión aclarada como pago. */
+function compararFichas(a: FichaCarrera, b: FichaCarrera): string {
+  return `${a.nombre} es ${tipoFrase(a)} de ${a.duracionAnios} años; ${b.nombre} es ${tipoFrase(b)} de ${b.duracionAnios} años. ${etiquetaPension(a)}. ${etiquetaPension(b)}.`;
+}
+
 export function respuestaDeterminista(pregunta: string, ficha: FichaCarrera): RespuestaCarreraPayload {
   // Antes que cualquier otra regla: "¿pagan bien?" no debe caer en la regla de pensión.
   if (esPreguntaDeSueldo(pregunta)) return RESPUESTA_SIN_SUELDO;
+
+  const q = normalizar(pregunta);
+  const pideGastosExtra = /(gastos? extras?|material\w*|insumos?|uniforme|instrumental|examen medico|herramientas?)/.test(q);
   // Sin modelo no podemos interpretar frases nuevas: si habla de dinero y no del
   // costo de estudiar ("¿me alcanzará para los gastos de mi casa?"), mejor el texto fijo.
-  if (tieneSenalDeDinero(pregunta) && !esPreguntaDeCosto(pregunta)) return RESPUESTA_SIN_SUELDO;
-  const q = normalizar(pregunta);
+  // La excepción son las preguntas por gastos extra/materiales, que sí tienen datos curados.
+  if (tieneSenalDeDinero(pregunta) && !esPreguntaDeCosto(pregunta) && !pideGastosExtra) {
+    return RESPUESTA_SIN_SUELDO;
+  }
+
+  // Comparación: solo cuando la pregunta nombra OTRA carrera y lo hace con una señal
+  // de comparación o con su nombre completo (evita falsos positivos con palabras sueltas).
+  const otraCarrera = buscarCarreraPorTexto(pregunta, ficha.id);
+  const esComparacion =
+    otraCarrera !== undefined && (COMPARACION_RE.test(q) || contieneSecuencia(pregunta, otraCarrera.nombre));
+  if (otraCarrera && esComparacion) {
+    return {
+      texto: recortar(compararFichas(ficha, toFicha(otraCarrera)), 700),
+      invitacionFamilia: 'Conversa estos datos con tu familia y anota tus dudas para preguntarlas en la institución.',
+    };
+  }
+
+  const temas = ficha.temasClave ?? [];
+  const cursos = ficha.cursosRelacionados ?? [];
+  const unDia = ficha.unDia ?? [];
+  const gastosExtra = ficha.gastosExtra ?? extractExtraCostsHint(ficha.requisitos);
   const partes: string[] = [];
+
+  if (/(que se estudia|que estudian|que aprender|temas?|materias?|cursos?|asignatur)/.test(q)) {
+    if (temas.length > 0) partes.push(`Temas clave: ${temas.join(', ')}.`);
+    if (cursos.length > 0) partes.push(`En el colegio te preparan: ${cursos.join(', ')}.`);
+  }
+
+  if (/\b(dia|rutina|jornada)\b/.test(q) && unDia.length > 0) {
+    partes.push(`Un día típico: ${unDia.join(' ')}`);
+  }
+
+  if (pideGastosExtra) {
+    if (gastosExtra.length > 0) {
+      partes.push(`Gastos extra a prever: ${gastosExtra.join('; ')}.`);
+    } else {
+      partes.push(`La ficha no detalla gastos extra; revisa los requisitos: ${ficha.requisitos.join(', ')}.`);
+    }
+  } else if (/requis|ingres|admision|necesit|postul/.test(q)) {
+    partes.push(`Para entrar se pide: ${ficha.requisitos.join(', ')}.`);
+  }
+
   if (/dura|anos|tiempo|cuanto demora/.test(q)) {
-    partes.push(`${ficha.nombre} es un${ficha.tipo === 'Programa técnico' ? ' programa técnico' : 'a carrera universitaria'} de ${ficha.duracionAnios} años.`);
+    partes.push(`${ficha.nombre} es ${tipoFrase(ficha)} de ${ficha.duracionAnios} años.`);
   }
   if (/cuest|pension|pag|cobr|caro|precio|soles|plata|dinero|beca|publica|matricul/.test(q)) {
     partes.push(describirPension(ficha));
   }
-  if (/requis|ingres|admision|necesit|postul/.test(q)) {
-    partes.push(`Para entrar se pide: ${ficha.requisitos.join(', ')}.`);
-  }
   if (/trabaj|empleo|salida|donde|chamba/.test(q)) {
     partes.push(`Puedes trabajar en: ${ficha.salidasLaborales.join(', ')}.`);
   }
+
   if (partes.length === 0) {
     partes.push(
       `${ficha.nombre}: ${ficha.tipo.toLowerCase()} de ${ficha.duracionAnios} años.`,
@@ -161,6 +233,7 @@ export function respuestaDeterminista(pregunta: string, ficha: FichaCarrera): Re
       `Salidas laborales: ${ficha.salidasLaborales.join(', ')}.`
     );
   }
+
   return {
     texto: recortar(partes.join(' '), 700),
     invitacionFamilia: 'Conversa estos datos con tu familia y anota tus dudas para preguntarlas en la institución.',

@@ -10,6 +10,7 @@ import { cifrasPermitidas, numerosEnTexto, revisarTexto, tieneCifras } from './g
 import { ChatResponseSchema } from './schemas';
 import { scoreCarreras } from './scoring-provisional';
 import { senalesDesdePerfil, interesesEnTexto } from './senales';
+import { mencionaSueldo, pensionSinAclarar } from './sueldos';
 
 describe('Guardas de cifras', () => {
   it('lee cifras con separadores de miles', () => {
@@ -102,5 +103,97 @@ describe('Respaldo determinista', () => {
       }
     }
     expect(malas).toEqual([]);
+  });
+});
+
+describe('Respaldo determinista enriquecido (datos curados)', () => {
+  const instituciones = [
+    'PUCP', 'UNI', 'UNMSM', 'UPC', 'USIL', 'UTEC', 'Cayetano', 'Senati', 'Tecsup',
+    'ISIL', 'Cibertec', 'San Marcos', 'Ricardo Palma', 'USMP', 'Villarreal',
+  ];
+  const escapar = (texto: string) => texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const sinInstituciones = (texto: string) => {
+    for (const institucion of instituciones) {
+      // Palabra completa: "UNI" no debe confundirse con "universitaria" ni "uniforme".
+      expect(texto, institucion).not.toMatch(new RegExp(`\\b${escapar(institucion)}\\b`, 'i'));
+    }
+  };
+
+  it('responde qué se estudia con temas clave y cursos del colegio', () => {
+    const ficha = fichaById('C27');
+    const { texto } = respuestaDeterminista('¿Qué se estudia en esta carrera?', ficha);
+    expect(texto).toContain(ficha.temasClave![0]);
+    expect(texto).toContain(ficha.cursosRelacionados![0]);
+    sinInstituciones(texto);
+    expect(mencionaSueldo(texto)).toBe(false);
+  });
+
+  it('responde cómo es un día típico con los tres momentos curados', () => {
+    const ficha = fichaById('C35');
+    const { texto } = respuestaDeterminista('¿Cómo es un día ahí?', ficha);
+    for (const momento of ficha.unDia!) expect(texto).toContain(momento);
+    sinInstituciones(texto);
+    expect(mencionaSueldo(texto)).toBe(false);
+  });
+
+  it('responde gastos extra y materiales desde los requisitos del CSV', () => {
+    const ficha = fichaById('C35');
+    const { texto } = respuestaDeterminista('¿Qué gastos extra tengo que prever?', ficha);
+    expect(ficha.gastosExtra!.length).toBeGreaterThan(0);
+    expect(texto).toContain(ficha.gastosExtra![0]);
+    expect(texto.toLowerCase()).toContain('uniforme');
+    sinInstituciones(texto);
+    expect(mencionaSueldo(texto)).toBe(false);
+  });
+
+  it('compara dos carreras cuando la pregunta nombra otra', () => {
+    const ficha = fichaById('C12');
+    const otra = fichaById('C15');
+    const { texto } = respuestaDeterminista('¿En qué se diferencia de Nutrición y Dietética?', ficha);
+    expect(texto).toContain(ficha.nombre);
+    expect(texto).toContain(otra.nombre);
+    expect(texto).toContain(`${ficha.duracionAnios} años`);
+    expect(texto).toContain(`${otra.duracionAnios} años`);
+    expect(texto).toContain(ficha.pensionTexto);
+    expect(texto).toContain(otra.pensionTexto);
+    expect(texto.length).toBeLessThanOrEqual(700);
+    sinInstituciones(texto);
+    expect(texto).not.toMatch(/ganar[áa]s|sueldo de|empleo asegurado|prácticas (pagadas )?garantizadas/i);
+  });
+
+  it('fallbackCareerQa compara ambas fichas cuando se nombra una segunda carrera', () => {
+    const res = fallbackCareerQa(
+      {
+        mode: 'career_qa',
+        activeCarreraId: 'C12',
+        messages: [{ role: 'user', content: '¿En qué se diferencia de Nutrición y Dietética?' }],
+      },
+      'test'
+    );
+    expect(res.type).toBe('respuesta_carrera');
+    if (res.type === 'respuesta_carrera') {
+      expect(res.respuesta.texto).toContain('Enfermería');
+      expect(res.respuesta.texto).toContain('Nutrición y Dietética');
+    }
+  });
+
+  it('mantiene la respuesta precalculada de una pregunta de demo', () => {
+    const pregunta = '¿Cuál es la diferencia con Ingeniería de Software?';
+    const demo = FALLBACK_DEMOS.respuestasCarrera['C01']!.find((r) => r.pregunta === pregunta)!;
+    const res = fallbackCareerQa(
+      { mode: 'career_qa', activeCarreraId: 'C01', messages: [{ role: 'user', content: pregunta }] },
+      'test'
+    );
+    expect(res.type === 'respuesta_carrera' && res.respuesta.texto).toBe(demo.respuesta.texto);
+  });
+
+  it('la respuesta por defecto no inventa institución ni sueldo y aclara la pensión', () => {
+    for (const carrera of CARRERAS_BASE) {
+      const ficha = fichaById(carrera.id);
+      const { texto } = respuestaDeterminista('Cuéntame de la carrera', ficha);
+      sinInstituciones(texto);
+      expect(mencionaSueldo(texto), carrera.id).toBe(false);
+      expect(pensionSinAclarar(texto), carrera.id).toEqual([]);
+    }
   });
 });

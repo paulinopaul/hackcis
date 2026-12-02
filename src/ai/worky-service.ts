@@ -11,6 +11,7 @@ import { agentCareerQa, agentDiscovery } from './agent-service';
 import { fallbackCareerQa, fallbackDiscovery } from './fallback-service';
 import { createOllamaClient, ollamaConfigFromEnv, type LlmClient } from './llm';
 import { mockCareerQa, mockDiscovery } from './mock-service';
+import { sanitizarHistorial } from './privacy';
 import type { ChatRequest, ChatResponse } from './schemas';
 import { responderSiEsPreguntaDeSueldo } from './sueldos';
 
@@ -82,36 +83,57 @@ function describirError(error: unknown): string {
   return 'error desconocido';
 }
 
+function nombreError(error: unknown): string {
+  return error instanceof Error && error.name ? error.name : 'desconocido';
+}
+
 export async function handleChat(
   request: ChatRequest,
   deps: { llm?: LlmClient; provider?: AiProvider; timeoutMs?: number } = {}
 ): Promise<ChatResponse> {
+  // Defensa para llamadores directos (tests): la ruta ya sanea antes de entrar.
+  const saneado = sanitizarHistorial(request.messages);
+  const safeRequest: ChatRequest = { ...request, messages: saneado.messages };
+  const conPrivacidad = (result: ChatResponse): ChatResponse => {
+    if (saneado.piiDetectada) result.meta.privacidadProtegida = true;
+    return result;
+  };
   const provider = deps.provider ?? getProvider();
 
   // Preguntas de sueldo: respuesta fija en TODOS los modos (el CSV no tiene sueldos).
-  if (request.mode === 'career_qa') {
-    const fija = responderSiEsPreguntaDeSueldo(request);
-    if (fija) return fija;
+  if (safeRequest.mode === 'career_qa') {
+    const fija = responderSiEsPreguntaDeSueldo(safeRequest);
+    if (fija) return conPrivacidad(fija);
   }
 
   if (provider === 'mock') {
-    return request.mode === 'discovery' ? mockDiscovery(request) : mockCareerQa(request);
+    return conPrivacidad(
+      safeRequest.mode === 'discovery' ? mockDiscovery(safeRequest) : mockCareerQa(safeRequest)
+    );
   }
   if (provider === 'fallback') {
-    return request.mode === 'discovery'
-      ? fallbackDiscovery(request, 'WORKY_AI_PROVIDER=fallback')
-      : fallbackCareerQa(request, 'WORKY_AI_PROVIDER=fallback');
+    return conPrivacidad(
+      safeRequest.mode === 'discovery'
+        ? fallbackDiscovery(safeRequest, 'WORKY_AI_PROVIDER=fallback')
+        : fallbackCareerQa(safeRequest, 'WORKY_AI_PROVIDER=fallback')
+    );
   }
 
   const llm = deps.llm ?? createOllamaClient(ollamaConfigFromEnv());
   const signal = AbortSignal.timeout(deps.timeoutMs ?? getTimeoutMs());
   try {
-    return request.mode === 'discovery'
-      ? await agentDiscovery(request, llm, signal)
-      : await agentCareerQa(request, llm, signal);
+    return conPrivacidad(
+      safeRequest.mode === 'discovery'
+        ? await agentDiscovery(safeRequest, llm, signal)
+        : await agentCareerQa(safeRequest, llm, signal)
+    );
   } catch (error) {
     const reason = describirError(error);
-    console.warn(`[worky] agente falló (${reason}); usando respaldo`);
-    return request.mode === 'discovery' ? fallbackDiscovery(request, reason) : fallbackCareerQa(request, reason);
+    console.warn(`[worky] agente falló (${nombreError(error)}); usando respaldo`);
+    const respaldo =
+      safeRequest.mode === 'discovery'
+        ? fallbackDiscovery(safeRequest, reason)
+        : fallbackCareerQa(safeRequest, reason);
+    return conPrivacidad(respaldo);
   }
 }

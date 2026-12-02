@@ -2,7 +2,9 @@ import {
   ChatRequestSchema,
   ChatResponseSchema,
   type ChatErrorResponse,
+  type ChatRequest,
 } from '@/ai/schemas';
+import { sanitizarHistorial } from '@/ai/privacy';
 import { getAiStatus, handleChat } from '@/ai/worky-service';
 
 export const runtime = 'nodejs';
@@ -41,14 +43,20 @@ export async function POST(req: Request) {
     });
   }
 
+  const saneado = sanitizarHistorial(parsed.data.messages);
+  const request: ChatRequest = { ...parsed.data, messages: saneado.messages };
+
   const started = performance.now();
   try {
-    const result = await handleChat(parsed.data);
+    const result = await handleChat(request);
     result.meta.latencyMs = Math.round(performance.now() - started);
+    if (saneado.piiDetectada || result.meta.privacidadProtegida) {
+      result.meta.privacidadProtegida = true;
+    }
     // Última barrera: nada sale al frontend sin cumplir el contrato.
     return Response.json(ChatResponseSchema.parse(result));
   } catch (error) {
-    console.error('[api/chat] error interno', error);
+    console.error('[api/chat] error interno', error instanceof Error ? error.name : 'desconocido');
     return errorResponse(500, {
       type: 'error',
       error: { code: 'internal_error', message: 'Worky no pudo responder. Intenta de nuevo.' },

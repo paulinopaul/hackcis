@@ -40,6 +40,29 @@ describe('POST /api/chat', () => {
     expect(body.type).toBe('respuesta_carrera');
   });
 
+  it('sanea la PII del mensaje antes de responder y marca privacidadProtegida', async () => {
+    const res = await post({
+      mode: 'discovery',
+      messages: [
+        {
+          role: 'user',
+          content: 'Me llamo Lucas, DNI 71234567, cel 987654321, lucas@mail.com',
+        },
+      ],
+    });
+    expect(res.status).toBe(200);
+    const raw = await res.text();
+    expect(raw).not.toMatch(/Lucas|71234567|987654321|lucas@mail\.com/);
+    const body = ChatResponseSchema.parse(JSON.parse(raw));
+    expect(body.meta.privacidadProtegida).toBe(true);
+  });
+
+  it('no marca privacidadProtegida cuando el mensaje no trae PII', async () => {
+    const res = await post({ mode: 'discovery', messages: [{ role: 'user', content: 'Hola' }] });
+    const body = ChatResponseSchema.parse(await res.json());
+    expect(body.meta.privacidadProtegida).toBeUndefined();
+  });
+
   it('responde 400 con detalle si la petición no cumple el contrato', async () => {
     const res = await post({ mode: 'career_qa', activeCarreraId: 'C99', messages: [] });
     expect(res.status).toBe(400);
