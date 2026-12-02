@@ -202,4 +202,18 @@ describe('Immersive career journey', () => {
     expect(html).toContain(`${c28.cursosRelacionados.length}`);
     expect(html).toContain('materias del colegio relacionadas');
   });
+
+  it('sets per-layout hero cursor attributes, aria-hidden glow layer and neutral 50/50 defaults when motionOff', () => {
+    const techHtml = markup('C28', false);
+    expect(techHtml).toContain('data-cursor="isometric-split"');
+    expect(techHtml).toMatch(/<div[^>]*aria-hidden="true"[^>]*>/);
+
+    const healthHtml = markup('C34', false);
+    expect(healthHtml).toContain('data-cursor="editorial-arch"');
+
+    const offHtml = markup('C28', true);
+    expect(offHtml).toContain('data-cursor="off"');
+    expect(offHtml).toContain('--pointer-x:50');
+    expect(offHtml).toContain('--pointer-y:50');
+  });
 });

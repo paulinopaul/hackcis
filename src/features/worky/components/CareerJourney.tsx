@@ -202,8 +202,10 @@ export function CareerJourney({
   const world = resolveCareerWorld(career.area);
   const assets = getCarreraAssets(career.slug);
   const page = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const [ready, setReady] = useState(false);
+  const [pointerDisabled, setPointerDisabled] = useState(motionOff);
   const [narrating, setNarrating] = useState<'resumen' | 'dia'>('resumen');
 
   const clip: NarratorClip = narrating === 'dia'
@@ -261,6 +263,61 @@ export function CareerJourney({
     };
   }, [career.id, motionOff]);
 
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+
+    const resetPointer = () => {
+      hero.style.setProperty('--pointer-x', '50');
+      hero.style.setProperty('--pointer-y', '50');
+    };
+
+    const hasMatchMedia = typeof window !== 'undefined' && typeof window.matchMedia === 'function';
+    const reduced = hasMatchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const coarse = hasMatchMedia && window.matchMedia('(hover: none)').matches;
+
+    if (motionOff || reduced || coarse) {
+      setPointerDisabled(true);
+      resetPointer();
+      return;
+    }
+
+    setPointerDisabled(false);
+    let rafId = 0;
+    let nextX = 50;
+    let nextY = 50;
+
+    const onPointerMove = (event: PointerEvent) => {
+      const rect = hero.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      nextX = Math.max(0, Math.min(100, Math.round(((event.clientX - rect.left) / rect.width) * 100)));
+      nextY = Math.max(0, Math.min(100, Math.round(((event.clientY - rect.top) / rect.height) * 100)));
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        hero.style.setProperty('--pointer-x', String(nextX));
+        hero.style.setProperty('--pointer-y', String(nextY));
+      });
+    };
+
+    const onPointerLeave = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      resetPointer();
+    };
+
+    hero.addEventListener('pointermove', onPointerMove, { passive: true });
+    hero.addEventListener('pointerleave', onPointerLeave, { passive: true });
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      hero.removeEventListener('pointermove', onPointerMove);
+      hero.removeEventListener('pointerleave', onPointerLeave);
+    };
+  }, [career.id, motionOff]);
+
   const revealAttrs = (delayMs?: number) => ({
     'data-reveal': '',
     'data-seen': motionOff ? 'true' : undefined,
@@ -286,7 +343,19 @@ export function CareerJourney({
         <p className={styles.notice}>{AVISO_ORIENTACION}</p>
       </div>
 
-      <section id="inicio" data-band data-reveal="" data-clip="resumen" data-seen="true" className={styles.hero} data-edge={world.edge}>
+      <section
+        ref={heroRef}
+        id="inicio"
+        data-band
+        data-reveal=""
+        data-clip="resumen"
+        data-seen="true"
+        data-cursor={motionOff || pointerDisabled ? 'off' : world.layout}
+        style={{ '--pointer-x': '50', '--pointer-y': '50' } as CSSProperties}
+        className={styles.hero}
+        data-edge={world.edge}
+      >
+        <div className={styles.heroGlow} aria-hidden="true" />
         <div className={styles.heroCopy}>
           <p className={styles.place}>{copy.place}</p>
           <h1 ref={heading} tabIndex={-1}>
