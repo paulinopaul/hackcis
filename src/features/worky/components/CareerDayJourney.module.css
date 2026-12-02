@@ -1,0 +1,57 @@
+.journey {
+  --journey-border: #345c76;
+  display: grid;
+  gap: 1.25rem;
+  border: 1px solid var(--journey-border);
+  border-radius: 1.5rem;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background: radial-gradient(ellipse at top right, #143950, #081728 65%);
+  color: #f4faff;
+  font: 1rem/1.6 var(--journey-body);
+}
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.controls > :is(button, span) {
+  margin: 0;
+  min-height: 44px;
+  padding: .45rem .75rem;
+  border: 1px solid var(--journey-border);
+  border-radius: .65rem;
+  color: inherit;
+  font: inherit;
+  font-size: .875rem;
+}
+.controls > [aria-current], .controls button:hover { background: #1c485d; }
+.journey :focus-visible { outline: 2px solid var(--journey-accent); outline-offset: 4px; }
+.journey :is(h1, h2, .caption) { font-family: var(--journey-title); }
+.journey h1 { margin: .4rem 0 .75rem; font-size: clamp(1.8rem, 4vw, 3.2rem); line-height: 1.12; }
+.journey h2 { margin: .25rem 0 .5rem; font-size: clamp(1.25rem, 2.5vw, 2rem); line-height: 1.25; }
+.caption { color: var(--journey-accent); font-size: .875rem; }
+.entry { display: grid; align-items: center; gap: 1rem; }
+.entry .controls, .reflection .controls { margin-top: .75rem; }
+.lab { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--journey-border); border-radius: .85rem; }
+@keyframes reveal-signal { from { stroke-dashoffset: 24; opacity: .4; } to { stroke-dashoffset: 0; opacity: 1; } }
+.audio { display: grid; gap: .35rem; }
+.audio audio { width: min(100%, 24rem); }
+.audio summary { cursor: pointer; }
+.audio p { max-width: 64ch; }
+.steps { display: grid; gap: 1rem; list-style: none; padding: 0; }
+.steps li, .reflection { padding: clamp(.85rem, 2vw, 1.5rem); border: 1px solid var(--journey-border); border-radius: 1rem; background: #112b42; }
+.steps li { scroll-margin-top: 100px; }
+.inlineScene { margin-bottom: .75rem; }
+.stage { display: none; }
+.reflection .caption { margin-top: .75rem; }
+
+@media (min-width: 950px) {
+  .entry, .sequence { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: clamp(1rem, 3vw, 2.5rem); }
+  .stage { display: block; position: sticky; top: 96px; align-self: start; }
+  .inlineScene { display: none; }
+  .steps li { display: grid; align-content: center; min-height: 43vh; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .journey[data-motion="on"] .signal { transition: stroke .24s ease; }
+  .journey[data-motion="on"] :is(.stage, [data-active="true"]) .lab[data-state="trace"] .signal {
+    animation: reveal-signal .55s ease-out;
+  }
+}

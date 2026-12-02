@@ -28,6 +28,10 @@ curl "http://localhost:3000/api/chat?warmup=1"
 
 **Sin GPU o sin Ollama** el chat igual funciona: responde el respaldo (ver abajo). Para forzarlo: `WORKY_AI_PROVIDER=fallback`. Para desarrollar el frontend con respuestas fijas: `WORKY_AI_PROVIDER=mock`.
 
+### Recorrido visual piloto
+
+En V6, entra a **Explorar → Tecnología → Redes y Computación en la Nube**. Baja por «Un día típico» para ver cómo cambia el aula en tres momentos. El audio SOL se activa manualmente; también puedes leer la narración y pausar los efectos. Las demás carreras conservan el recorrido de V6.
+
 ### Probar la API a mano (PowerShell)
 
 ```powershell
