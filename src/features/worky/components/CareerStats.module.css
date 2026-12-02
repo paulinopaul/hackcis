@@ -2,8 +2,8 @@
   position: relative;
   overflow: clip;
   padding: clamp(3rem, 8vw, 6.5rem) var(--gutter);
-  background: var(--world-deep);
-  color: var(--world-ink);
+  background: var(--world-band-calm);
+  color: var(--world-band-ink);
 }
 
 .glow {
@@ -12,7 +12,7 @@
   pointer-events: none;
   background: radial-gradient(
     ellipse 68% 58% at 50% 48%,
-    color-mix(in srgb, var(--world-accent) 16%, transparent),
+    color-mix(in srgb, var(--world-band-accent) 16%, transparent),
     transparent 72%
   );
 }
@@ -68,13 +68,13 @@
   font-weight: 800;
   line-height: 1;
   letter-spacing: -.02em;
-  color: var(--world-accent);
+  color: var(--world-band-accent);
   font-variant-numeric: tabular-nums;
 }
 
 .label {
   font-size: .95rem;
-  color: color-mix(in srgb, var(--world-ink) 76%, transparent);
+  color: color-mix(in srgb, var(--world-band-ink) 76%, transparent);
 }
 
 .note {
@@ -82,7 +82,7 @@
   max-width: 34ch;
   font-size: .85rem;
   line-height: 1.45;
-  color: color-mix(in srgb, var(--world-ink) 86%, transparent);
+  color: color-mix(in srgb, var(--world-band-ink) 86%, transparent);
 }
 
 @media (min-width: 680px) {

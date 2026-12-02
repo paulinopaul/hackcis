@@ -6,7 +6,15 @@ import { describe, expect, it } from 'vitest';
 import { AVISO_ORIENTACION } from '@/ai/schemas';
 import { getCarreraById } from '@/data/carreras';
 import { formatPensionRange } from '@/domain/vocational/formatters';
-import { OFFICIAL_PALETTE, resolveCareerWorld, worldCssVars } from '@/features/worky/lib/career-worlds';
+import {
+  ALL_BRANDS,
+  OFFICIAL_PALETTE,
+  brandContrastPairs,
+  resolveCareerBrand,
+  resolveCareerWorld,
+  worldCssVars,
+} from '@/features/worky/lib/career-worlds';
+import { contrastRatio } from '@/features/worky/lib/contrast';
 import { CareerJourney, SceneSlot } from './CareerJourney';
 import { WorkyNarrator } from './WorkyNarrator';
 
@@ -68,26 +76,24 @@ describe('Immersive career journey', () => {
     expect(fallbackStill).toContain('data-motion="off"');
   });
 
-  it('gives each career family its own world on the official palette without changing structure', () => {
-    const cloud = resolveCareerWorld(getCarreraById('C28').area);
-    const health = resolveCareerWorld(getCarreraById('C34').area);
+  it('gives each career family its own free brand without changing structure', () => {
+    const cloud = resolveCareerWorld(getCarreraById('C28'));
+    const health = resolveCareerWorld(getCarreraById('C34'));
+    expect(cloud.brand).toBe('cloud');
+    expect(health.brand).toBe('health');
     expect(cloud.edge).toBe('clouds');
     expect(health.edge).toBe('arch');
-    expect(cloud.accent).toBe(OFFICIAL_PALETTE.turquoise);
-    expect(cloud.accent2).toBe(OFFICIAL_PALETTE.violet);
-    expect(health.accent).toBe(OFFICIAL_PALETTE.violet);
-    expect(health.accent2).toBe(OFFICIAL_PALETTE.turquoise);
-    expect(cloud.heroFrom).toBe(OFFICIAL_PALETTE.deep);
-    expect(cloud.heroTo).toBe(OFFICIAL_PALETTE.surface);
-    expect(health.heroFrom).toBe(OFFICIAL_PALETTE.deep);
-    expect(health.heroTo).toBe(OFFICIAL_PALETTE.surface);
+    expect(cloud.accent).not.toBe(health.accent);
+    expect(cloud.heroFrom).not.toBe(health.heroFrom);
+    expect(cloud.calmBand).not.toBe(health.calmBand);
     expect(health.display).not.toBe(cloud.display);
     expect(health.mascot.filter).not.toBe(cloud.mascot.filter);
     expect(cloud.mascot.src).toBe('/assets/worky-v6/mascota/tecnologia.webp');
     expect(health.mascot.src).toBe('/assets/worky-v6/mascota/salud.webp');
 
     const cloudVars = worldCssVars(cloud);
-    expect(cloudVars['--world-accent-soft']).toBe('color-mix(in srgb, #45D6C0 22%, transparent)');
+    expect(cloudVars['--world-accent-soft']).toBe(`color-mix(in srgb, ${cloud.accent} 22%, transparent)`);
+    expect(cloudVars['--world-band-ink']).toBe(cloud.bandInk);
 
     const html = markup('C34', false);
     expect(html).toContain(health.accent);
@@ -105,27 +111,22 @@ describe('Immersive career journey', () => {
     }
   });
 
-  it('uses only the five official colours across the career-world modules', () => {
-    const allowed = new Set(['#101426', '#20263d', '#8662f5', '#45d6c0', '#f5f1e8']);
-    const files = [
-      'src/features/worky/lib/career-worlds.ts',
-      'src/features/worky/components/CareerJourney.tsx',
-      'src/features/worky/components/CareerJourney.module.css',
-      'src/features/worky/components/CareerStats.tsx',
-      'src/features/worky/components/CareerStats.module.css',
-      'src/features/worky/components/WorkyNarrator.module.css',
-    ];
-    for (const rel of files) {
-      const content = fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
-      const hexes = content.match(/#[0-9a-fA-F]{3,8}\b/g) ?? [];
-      for (const hex of hexes) {
-        const lower = hex.toLowerCase();
-        const isAllowedAlphaWhiteOrBlack = /^#(ffffff|000000)[0-9a-f]{2}$/.test(lower);
+  it('keeps every brand pair that carries text at 4.5:1 or better', () => {
+    for (const [brand, world] of Object.entries(ALL_BRANDS)) {
+      for (const pair of brandContrastPairs(world)) {
+        const ratio = contrastRatio(pair.foreground, pair.background);
         expect(
-          allowed.has(lower) || isAllowedAlphaWhiteOrBlack,
-          `Unexpected colour ${hex} in ${rel}`
-        ).toBe(true);
+          ratio,
+          `${brand}: ${pair.label} (${pair.foreground} on ${pair.background}) is ${ratio.toFixed(2)}:1`
+        ).toBeGreaterThanOrEqual(4.5);
       }
+    }
+  });
+
+  it('leaves the official landing palette untouched in globals.css', () => {
+    const globals = fs.readFileSync(path.join(process.cwd(), 'src/app/globals.css'), 'utf8');
+    for (const colour of Object.values(OFFICIAL_PALETTE)) {
+      expect(globals.toLowerCase()).toContain(colour.toLowerCase());
     }
   });
 

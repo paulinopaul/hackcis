@@ -64,25 +64,38 @@ function copyFor(career: Carrera): JourneyCopy {
   };
 }
 
+/**
+ * Drawn hero fallback. Every colour comes from the brand variables, so the
+ * backup art belongs to the career's own world and not to a fixed palette.
+ */
 function CloudRack() {
   return (
     <svg className={styles.heroArt} viewBox="0 0 720 320" aria-hidden="true">
-      <g opacity=".18" fill="#F5F1E8">
+      <g opacity=".18" fill="var(--world-ink)">
         <ellipse cx="120" cy="118" rx="86" ry="40" />
         <ellipse cx="600" cy="100" rx="72" ry="34" />
       </g>
-      <g stroke="var(--world-accent-2)" strokeWidth="4" fill="#20263D" opacity=".88">
+      <g stroke="var(--world-accent-2)" strokeWidth="4" fill="var(--world-scene-plate-2)" opacity=".88">
         <rect x="56" y="150" width="150" height="104" rx="10" />
         <rect x="514" y="150" width="150" height="104" rx="10" />
       </g>
-      <rect x="226" y="120" width="268" height="150" rx="14" fill="#20263D" stroke="var(--world-accent)" strokeWidth="4" />
+      <rect
+        x="226"
+        y="120"
+        width="268"
+        height="150"
+        rx="14"
+        fill="var(--world-scene-plate-2)"
+        stroke="var(--world-accent)"
+        strokeWidth="4"
+      />
       {[0, 1, 2].map((column) => (
         <g key={column} transform={`translate(${244 + column * 84} 140)`}>
-          <rect width="66" height="110" rx="8" fill="#101426" stroke="var(--world-accent-2)" strokeWidth="3" />
+          <rect width="66" height="110" rx="8" fill="var(--world-scene-plate)" stroke="var(--world-accent-2)" strokeWidth="3" />
           {[0, 1, 2].map((row) => (
             <g key={row} transform={`translate(10 ${16 + row * 32})`}>
               <circle cx="0" cy="0" r="4" fill="var(--world-accent)" />
-              <rect x="12" y="-4" width="34" height="8" rx="4" fill="#F5F1E8" opacity=".7" />
+              <rect x="12" y="-4" width="34" height="8" rx="4" fill="var(--world-ink)" opacity=".7" />
             </g>
           ))}
         </g>
@@ -94,35 +107,48 @@ function CloudRack() {
 
 function Lab({ step }: { step: SceneState }) {
   const restored = step === 'verify';
+  const live = restored ? 'var(--world-accent)' : 'var(--world-accent-2)';
   return (
     <svg className={styles.scene} viewBox="0 0 640 360" data-state={step} aria-hidden="true">
-      <rect width="640" height="360" rx="14" fill="#101426" />
-      <path d="M24 250H616M55 250L40 337M585 250L600 337" stroke="#F5F1E8" opacity=".25" fill="none" strokeWidth="2" />
-      <path d="M74 143V62H192V143M133 62V143M74 101H192" fill="none" stroke="#F5F1E8" opacity=".25" strokeWidth="3" />
-      <path d="M352 139h47c19 0 20-28 3-30-5-20-29-22-37-4-22-5-32 34-13 34Z" fill="#20263D" stroke="#8662F5" strokeWidth="2" />
+      <rect width="640" height="360" rx="14" fill="var(--world-scene-plate)" />
+      <path d="M24 250H616M55 250L40 337M585 250L600 337" stroke="var(--world-ink)" opacity=".25" fill="none" strokeWidth="2" />
+      <path d="M74 143V62H192V143M133 62V143M74 101H192" fill="none" stroke="var(--world-ink)" opacity=".25" strokeWidth="3" />
+      <path
+        d="M352 139h47c19 0 20-28 3-30-5-20-29-22-37-4-22-5-32 34-13 34Z"
+        fill="var(--world-scene-plate-2)"
+        stroke="var(--world-accent-2)"
+        strokeWidth="2"
+      />
       <path
         className={styles.signal}
         d="M121 251v43h365v-70M307 251v43M508 198l-84-61"
         fill="none"
         strokeWidth="3"
-        stroke={step === 'compare' ? '#8662F5' : '#45D6C0'}
+        stroke={step === 'compare' ? 'var(--world-accent-2)' : 'var(--world-accent)'}
         strokeDasharray={restored ? undefined : '7 6'}
       />
       {[84, 270].map((x, index) => (
         <g key={x} transform={`translate(${x} 175)`} opacity={step === 'trace' ? 0.65 : 1}>
-          <path d="M-18 79h124l13 17H-29Z" fill="#20263D" stroke="#8662F5" />
-          <path d="M-18 96v38M107 96v38" stroke="#8662F5" strokeWidth="3" />
-          <rect width="96" height="57" rx="5" fill={restored ? '#20263D' : '#101426'} stroke={restored ? '#45D6C0' : '#8662F5'} strokeWidth="2" />
-          <path d="M48 57v14m-18 0h36" stroke="#8662F5" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="15" cy="16" r="4" fill={restored ? '#45D6C0' : index ? '#F5F1E8' : '#8662F5'} />
-          <path d={restored ? 'M24 38h43m-43 7h34' : 'M32 40h30'} stroke="#F5F1E8" strokeWidth="2" strokeLinecap="round" />
+          <path d="M-18 79h124l13 17H-29Z" fill="var(--world-scene-plate-2)" stroke="var(--world-accent-2)" />
+          <path d="M-18 96v38M107 96v38" stroke="var(--world-accent-2)" strokeWidth="3" />
+          <rect
+            width="96"
+            height="57"
+            rx="5"
+            fill={restored ? 'var(--world-scene-plate-2)' : 'var(--world-scene-plate)'}
+            stroke={live}
+            strokeWidth="2"
+          />
+          <path d="M48 57v14m-18 0h36" stroke="var(--world-accent-2)" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="15" cy="16" r="4" fill={restored ? 'var(--world-accent)' : index ? 'var(--world-ink)' : 'var(--world-accent-2)'} />
+          <path d={restored ? 'M24 38h43m-43 7h34' : 'M32 40h30'} stroke="var(--world-ink)" strokeWidth="2" strokeLinecap="round" />
         </g>
       ))}
       <g opacity={step === 'compare' ? 0.62 : 1}>
-        <path d="M463 195v-27m68 27v-27" stroke="#45D6C0" strokeWidth="3" strokeLinecap="round" />
-        <rect x="451" y="195" width="92" height="29" rx="6" fill="#20263D" stroke="#45D6C0" strokeWidth="2" />
-        <circle cx="471" cy="210" r="4" fill={restored ? '#45D6C0' : '#8662F5'} />
-        <path d="M486 210h41" stroke="#F5F1E8" opacity=".75" strokeDasharray="3 4" strokeWidth="3" />
+        <path d="M463 195v-27m68 27v-27" stroke="var(--world-accent)" strokeWidth="3" strokeLinecap="round" />
+        <rect x="451" y="195" width="92" height="29" rx="6" fill="var(--world-scene-plate-2)" stroke="var(--world-accent)" strokeWidth="2" />
+        <circle cx="471" cy="210" r="4" fill={restored ? 'var(--world-accent)' : 'var(--world-accent-2)'} />
+        <path d="M486 210h41" stroke="var(--world-ink)" opacity=".75" strokeDasharray="3 4" strokeWidth="3" />
       </g>
     </svg>
   );
@@ -204,7 +230,7 @@ export function CareerJourney({
   onResults: () => void;
 }) {
   const copy = copyFor(career);
-  const world = resolveCareerWorld(career.area);
+  const world = resolveCareerWorld(career);
   const assets = getCarreraAssets(career.slug);
   const page = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
@@ -335,6 +361,7 @@ export function CareerJourney({
       className={styles.page}
       style={worldCssVars(world) as CSSProperties}
       data-layout={world.layout}
+      data-brand={world.brand}
       data-motion={motionOff ? 'off' : 'on'}
       data-ready={ready}
     >
