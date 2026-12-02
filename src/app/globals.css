@@ -184,6 +184,12 @@ select:focus-visible {
   padding: 26px 0 58px;
 }
 
+/* Recorrido inmersivo: la carrera ocupa todo el ancho de la pantalla. */
+.worky-main-bleed {
+  width: 100%;
+  padding: 0;
+}
+
 .worky-hero {
   position: relative;
   display: flex;

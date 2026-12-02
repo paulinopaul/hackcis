@@ -62,6 +62,12 @@ curl "http://localhost:3000/api/chat?warmup=1"
 
 **Sin GPU o sin Ollama** el chat igual funciona: responde el respaldo (ver abajo). Para forzarlo: `WORKY_AI_PROVIDER=fallback`. Para desarrollar el frontend con respuestas fijas: `WORKY_AI_PROVIDER=mock`.
 
+### Recorrido visual piloto
+
+Entra a **Explorar → Tecnología → Redes y Computación en la Nube**. La carrera se abre como una página completa: portada del mundo de nubes, qué hace esa persona, un día real en tres momentos, qué aprenderás e información para la familia. Worky flota a un costado, cambia de color según la familia de carreras y es quien narra: el audio SOL se activa con «Escuchar» y el mismo texto se puede leer en pantalla. Con «Pausar efectos» o movimiento reducido se ve todo sin animación. Las demás carreras conservan el recorrido de V6.
+
+El mundo visual de cada familia de carreras (fondo, borde, tipografía y tinte de la mascota) vive en [`src/features/worky/lib/career-worlds.ts`](src/features/worky/lib/career-worlds.ts).
+
 ### Probar la API a mano (PowerShell)
 
 ```powershell

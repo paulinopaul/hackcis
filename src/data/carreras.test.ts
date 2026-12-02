@@ -25,6 +25,9 @@ describe('Etapa 0 — Contratos de datos de Worky', () => {
       expect(assets.escenaDia).toBe(`/assets/carreras/${carrera.slug}/escena-dia.webp`);
       expect(assets.escenaEstudio).toBe(`/assets/carreras/${carrera.slug}/escena-estudio.webp`);
       expect(assets.escenaFamilia).toBe(`/assets/carreras/${carrera.slug}/escena-familia.webp`);
+      expect(assets.momentoUno).toBe(`/assets/carreras/${carrera.slug}/dia-1.webp`);
+      expect(assets.momentoDos).toBe(`/assets/carreras/${carrera.slug}/dia-2.webp`);
+      expect(assets.momentoTres).toBe(`/assets/carreras/${carrera.slug}/dia-3.webp`);
       expect(assets.audioResumen).toBe(`/assets/carreras/${carrera.slug}/audio-resumen.mp3`);
       expect(assets.audioDia).toBe(`/assets/carreras/${carrera.slug}/audio-dia.mp3`);
 

@@ -2,6 +2,7 @@
 
 import { CareerArtwork } from './CareerArtwork';
 import { CareerActivity } from './CareerActivity';
+import { CareerJourney } from './CareerJourney';
 import { CareerNarration } from './CareerNarration';
 import { WorkyDialog } from './WorkyDialog';
 import {
@@ -306,6 +307,8 @@ export function WorkyWorkspace({
     y: [12, 10, 4, 0, -4, -8, -10, -12][selectedAreaIndex],
     scale: Math.max(mapZoom, 1.04),
   };
+  /** Piloto: solo esta carrera usa el recorrido inmersivo de página completa. */
+  const immersiveCareer = view === 'career' && selectedCareer.id === 'C28';
   const activeProfile = PERFILES.find((profile) => profile.id === profileId);
   const recommendationSignals = [
     ...(activeProfile?.intereses ?? []),
@@ -853,6 +856,18 @@ export function WorkyWorkspace({
   }
 
   function renderCareer() {
+    if (immersiveCareer) {
+      return (
+        <CareerJourney
+          career={selectedCareer}
+          motionOff={motionPaused || Boolean(prefersReducedMotion)}
+          saved={savedIds.includes(selectedCareer.id)}
+          onSave={() => toggleSaved(selectedCareer.id)}
+          onBack={() => navigate('explore')}
+          onResults={() => navigate('results')}
+        />
+      );
+    }
     const featuredScene = FEATURED_SCENES[selectedCareer.id];
     const scene = featuredScene ? `${ASSET}/${featuredScene}` : AREA_SCENES[selectedCareer.area];
     const cover = RESULT_ART[selectedCareer.id];
@@ -1090,6 +1105,7 @@ export function WorkyWorkspace({
   }[view]();
   const useCareerPortal = view === 'career' && careerOrigin !== 'results';
 
+
   return (
     <MotionConfig reducedMotion={motionPaused ? 'always' : 'user'}>
     <LayoutGroup id="worky-journey"><div className={`worky-app ${motionPaused ? 'effects-paused' : ''}`}>
@@ -1120,14 +1136,14 @@ export function WorkyWorkspace({
         </div>
       </header>
       {storageMessage && <p className="worky-storage-status" role="alert">{storageMessage}</p>}
-      <main className="worky-main" ref={mainRef} tabIndex={-1}>
-        <AnimatePresence mode="popLayout" initial={false}>
+      <main className={immersiveCareer ? 'worky-main worky-main-bleed' : 'worky-main'} ref={mainRef} tabIndex={-1}>
+        {immersiveCareer ? <div className="worky-view-transition">{currentView}</div> : <AnimatePresence mode="popLayout" initial={false}>
           <motion.div key={view} className={`worky-view-transition ${useCareerPortal ? 'worky-portal-view' : ''}`} initial={motionPaused || prefersReducedMotion ? false : useCareerPortal ? { opacity: 0, clipPath: 'circle(8% at 50% 50%)' } : { opacity: 0 }} animate={useCareerPortal ? { opacity: 1, clipPath: 'circle(150% at 50% 50%)' } : { opacity: 1 }} exit={motionPaused || prefersReducedMotion ? undefined : { opacity: 0 }} transition={{ duration: motionPaused || prefersReducedMotion ? 0 : useCareerPortal ? .55 : .22, ease: [0.22, 1, 0.36, 1] }}>
             {currentView}
           </motion.div>
-        </AnimatePresence>
+        </AnimatePresence>}
       </main>
-      {view !== 'chat' && view !== 'family' && <button className={`worky-floating-chat ${view === 'results' ? 'worky-floating-chat--results' : ''}`} onClick={() => navigate('chat')} aria-label="Conversar con Worky"><MessageCircle size={20} /><motion.img layoutId={view === 'results' && !motionPaused && !prefersReducedMotion ? 'worky-guide' : undefined} src={`${ASSET}/${view === 'results' ? '3dc51654daaf25e3' : '12a347f86a9c308c'}.still.webp`} alt="" /></button>}
+      {!immersiveCareer && view !== 'chat' && view !== 'family' && <button className={`worky-floating-chat ${view === 'results' ? 'worky-floating-chat--results' : ''}`} onClick={() => navigate('chat')} aria-label="Conversar con Worky"><MessageCircle size={20} /><motion.img layoutId={view === 'results' && !motionPaused && !prefersReducedMotion ? 'worky-guide' : undefined} src={`${ASSET}/${view === 'results' ? '3dc51654daaf25e3' : '12a347f86a9c308c'}.still.webp`} alt="" /></button>}
       <footer className="worky-footer"><span>Worky · Tu orientación empieza aquí</span><span>Prototipo visual · Sin backend conectado</span><button onClick={() => setDialog('privacy')}><ShieldCheck size={14} /> Privacidad</button><button onClick={startChat}><MessageCircle size={14} /> Conversar</button></footer>
       <nav className="worky-mobile-bottom-nav" aria-label="Navegación móvil">
         <button aria-current={view === 'home' ? 'page' : undefined} onClick={() => navigate('home')}><House size={17} /><span>Inicio</span></button>
