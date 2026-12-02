@@ -2,14 +2,14 @@
 
 :root {
   color-scheme: dark;
-  --worky-bg: #100e24;
-  --worky-panel: #211b3c;
-  --worky-panel-soft: #2a214a;
-  --worky-violet: #9c68ff;
-  --worky-violet-light: #cdb3ff;
-  --worky-cyan: #62e4ed;
-  --worky-ink: #fbf8ff;
-  --worky-muted: #c0b9d1;
+  --worky-bg: #101426;
+  --worky-panel: #20263D;
+  --worky-panel-soft: color-mix(in srgb, #20263D 84%, #8662F5 16%);
+  --worky-violet: #8662F5;
+  --worky-violet-light: color-mix(in srgb, #8662F5 45%, #F5F1E8 55%);
+  --worky-cyan: #45D6C0;
+  --worky-ink: #F5F1E8;
+  --worky-muted: color-mix(in srgb, #F5F1E8 75%, #101426 25%);
   --worky-border: #ffffff24;
 }
 

@@ -66,27 +66,27 @@ function copyFor(career: Carrera): JourneyCopy {
 function CloudRack() {
   return (
     <svg className={styles.heroArt} viewBox="0 0 720 320" aria-hidden="true">
-      <g opacity=".55" fill="#ffffff">
+      <g opacity=".18" fill="#F5F1E8">
         <ellipse cx="120" cy="118" rx="86" ry="40" />
         <ellipse cx="600" cy="100" rx="72" ry="34" />
       </g>
-      <g stroke="#ffffff" strokeWidth="4" fill="#ffffff26" opacity=".55">
+      <g stroke="var(--world-accent-2)" strokeWidth="4" fill="#20263D" opacity=".88">
         <rect x="56" y="150" width="150" height="104" rx="10" />
         <rect x="514" y="150" width="150" height="104" rx="10" />
       </g>
-      <rect x="226" y="120" width="268" height="150" rx="14" fill="#ffffff" />
+      <rect x="226" y="120" width="268" height="150" rx="14" fill="#20263D" stroke="var(--world-accent)" strokeWidth="4" />
       {[0, 1, 2].map((column) => (
         <g key={column} transform={`translate(${244 + column * 84} 140)`}>
-          <rect width="66" height="110" rx="8" fill="none" stroke="#2f8bff" strokeWidth="4" />
+          <rect width="66" height="110" rx="8" fill="#101426" stroke="var(--world-accent-2)" strokeWidth="3" />
           {[0, 1, 2].map((row) => (
             <g key={row} transform={`translate(10 ${16 + row * 32})`}>
-              <circle cx="0" cy="0" r="4" fill="#2f8bff" />
-              <rect x="12" y="-4" width="34" height="8" rx="4" fill="#9ccbff" />
+              <circle cx="0" cy="0" r="4" fill="var(--world-accent)" />
+              <rect x="12" y="-4" width="34" height="8" rx="4" fill="#F5F1E8" opacity=".7" />
             </g>
           ))}
         </g>
       ))}
-      <path d="M206 202h20M494 202h20" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" />
+      <path d="M206 202h20M494 202h20" stroke="var(--world-accent)" strokeWidth="5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -95,33 +95,33 @@ function Lab({ step }: { step: SceneState }) {
   const restored = step === 'verify';
   return (
     <svg className={styles.scene} viewBox="0 0 640 360" data-state={step} aria-hidden="true">
-      <rect width="640" height="360" rx="14" fill="#081d34" />
-      <path d="M24 250H616M55 250L40 337M585 250L600 337" stroke="#3e6582" fill="none" strokeWidth="2" />
-      <path d="M74 143V62H192V143M133 62V143M74 101H192" fill="none" stroke="#3e6582" strokeWidth="3" />
-      <path d="M352 139h47c19 0 20-28 3-30-5-20-29-22-37-4-22-5-32 34-13 34Z" fill="#112e4a" stroke="#5686a4" strokeWidth="2" />
+      <rect width="640" height="360" rx="14" fill="#101426" />
+      <path d="M24 250H616M55 250L40 337M585 250L600 337" stroke="#F5F1E8" opacity=".25" fill="none" strokeWidth="2" />
+      <path d="M74 143V62H192V143M133 62V143M74 101H192" fill="none" stroke="#F5F1E8" opacity=".25" strokeWidth="3" />
+      <path d="M352 139h47c19 0 20-28 3-30-5-20-29-22-37-4-22-5-32 34-13 34Z" fill="#20263D" stroke="#8662F5" strokeWidth="2" />
       <path
         className={styles.signal}
         d="M121 251v43h365v-70M307 251v43M508 198l-84-61"
         fill="none"
         strokeWidth="3"
-        stroke={step === 'compare' ? '#536f8a' : '#95f2ff'}
+        stroke={step === 'compare' ? '#8662F5' : '#45D6C0'}
         strokeDasharray={restored ? undefined : '7 6'}
       />
       {[84, 270].map((x, index) => (
         <g key={x} transform={`translate(${x} 175)`} opacity={step === 'trace' ? 0.65 : 1}>
-          <path d="M-18 79h124l13 17H-29Z" fill="#20405a" stroke="#5686a4" />
-          <path d="M-18 96v38M107 96v38" stroke="#5686a4" strokeWidth="3" />
-          <rect width="96" height="57" rx="5" fill={restored ? '#0b5b68' : '#0c233a'} stroke={restored ? '#95f2ff' : '#6896b5'} strokeWidth="2" />
-          <path d="M48 57v14m-18 0h36" stroke="#6896b5" strokeWidth="3" strokeLinecap="round" />
-          <circle cx="15" cy="16" r="4" fill={restored ? '#95f2ff' : index ? '#809bb1' : '#ffbe91'} />
-          <path d={restored ? 'M24 38h43m-43 7h34' : 'M32 40h30'} stroke="#a2cde4" strokeWidth="2" strokeLinecap="round" />
+          <path d="M-18 79h124l13 17H-29Z" fill="#20263D" stroke="#8662F5" />
+          <path d="M-18 96v38M107 96v38" stroke="#8662F5" strokeWidth="3" />
+          <rect width="96" height="57" rx="5" fill={restored ? '#20263D' : '#101426'} stroke={restored ? '#45D6C0' : '#8662F5'} strokeWidth="2" />
+          <path d="M48 57v14m-18 0h36" stroke="#8662F5" strokeWidth="3" strokeLinecap="round" />
+          <circle cx="15" cy="16" r="4" fill={restored ? '#45D6C0' : index ? '#F5F1E8' : '#8662F5'} />
+          <path d={restored ? 'M24 38h43m-43 7h34' : 'M32 40h30'} stroke="#F5F1E8" strokeWidth="2" strokeLinecap="round" />
         </g>
       ))}
       <g opacity={step === 'compare' ? 0.62 : 1}>
-        <path d="M463 195v-27m68 27v-27" stroke="#86b9d8" strokeWidth="3" strokeLinecap="round" />
-        <rect x="451" y="195" width="92" height="29" rx="6" fill="#143751" stroke="#86b9d8" strokeWidth="2" />
-        <circle cx="471" cy="210" r="4" fill={restored ? '#95f2ff' : '#ffbe91'} />
-        <path d="M486 210h41" stroke="#86b9d8" strokeDasharray="3 4" strokeWidth="3" />
+        <path d="M463 195v-27m68 27v-27" stroke="#45D6C0" strokeWidth="3" strokeLinecap="round" />
+        <rect x="451" y="195" width="92" height="29" rx="6" fill="#20263D" stroke="#45D6C0" strokeWidth="2" />
+        <circle cx="471" cy="210" r="4" fill={restored ? '#45D6C0' : '#8662F5'} />
+        <path d="M486 210h41" stroke="#F5F1E8" opacity=".75" strokeDasharray="3 4" strokeWidth="3" />
       </g>
     </svg>
   );

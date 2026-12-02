@@ -1,9 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { AVISO_ORIENTACION } from '@/ai/schemas';
 import { getCarreraById } from '@/data/carreras';
-import { resolveCareerWorld } from '@/features/worky/lib/career-worlds';
+import { OFFICIAL_PALETTE, resolveCareerWorld, worldCssVars } from '@/features/worky/lib/career-worlds';
 import { CareerJourney, SceneSlot } from './CareerJourney';
 
 function markup(id: 'C28' | 'C34', motionOff: boolean) {
@@ -47,20 +49,52 @@ describe('Immersive career journey', () => {
     expect(markup('C28', false)).toContain('2dfc0e02a7c4309f.gif');
   });
 
-  it('gives each career family its own world without changing the page structure', () => {
+  it('gives each career family its own world on the official palette without changing structure', () => {
     const cloud = resolveCareerWorld(getCarreraById('C28').area);
     const health = resolveCareerWorld(getCarreraById('C34').area);
     expect(cloud.edge).toBe('clouds');
     expect(health.edge).toBe('arch');
+    expect(cloud.accent).toBe(OFFICIAL_PALETTE.turquoise);
+    expect(cloud.accent2).toBe(OFFICIAL_PALETTE.violet);
+    expect(health.accent).toBe(OFFICIAL_PALETTE.violet);
+    expect(health.accent2).toBe(OFFICIAL_PALETTE.turquoise);
+    expect(cloud.heroFrom).toBe(OFFICIAL_PALETTE.deep);
+    expect(cloud.heroTo).toBe(OFFICIAL_PALETTE.surface);
+    expect(health.heroFrom).toBe(OFFICIAL_PALETTE.deep);
+    expect(health.heroTo).toBe(OFFICIAL_PALETTE.surface);
     expect(health.display).not.toBe(cloud.display);
-    expect(health.heroFrom).not.toBe(cloud.heroFrom);
     expect(health.mascotFilter).not.toBe(cloud.mascotFilter);
 
+    const cloudVars = worldCssVars(cloud);
+    expect(cloudVars['--world-accent-soft']).toBe('color-mix(in srgb, #45D6C0 22%, transparent)');
+
     const html = markup('C34', false);
-    expect(html).toContain(health.heroFrom);
+    expect(html).toContain(health.accent);
     expect(html).toContain('Worky te lo cuenta');
     expect([...html.matchAll(/id="(inicio|dia|estudio|familia)"/g)].map((match) => match[1]))
       .toEqual(['inicio', 'dia', 'estudio', 'familia']);
+  });
+
+  it('uses only the five official colours across the career-world modules', () => {
+    const allowed = new Set(['#101426', '#20263d', '#8662f5', '#45d6c0', '#f5f1e8']);
+    const files = [
+      'src/features/worky/lib/career-worlds.ts',
+      'src/features/worky/components/CareerJourney.tsx',
+      'src/features/worky/components/CareerJourney.module.css',
+      'src/features/worky/components/WorkyNarrator.module.css',
+    ];
+    for (const rel of files) {
+      const content = fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+      const hexes = content.match(/#[0-9a-fA-F]{3,8}\b/g) ?? [];
+      for (const hex of hexes) {
+        const lower = hex.toLowerCase();
+        const isAllowedAlphaWhiteOrBlack = /^#(ffffff|000000)[0-9a-f]{2}$/.test(lower);
+        expect(
+          allowed.has(lower) || isAllowedAlphaWhiteOrBlack,
+          `Unexpected colour ${hex} in ${rel}`
+        ).toBe(true);
+      }
+    }
   });
 
   it('marks bands, story steps and pillar cards with data-reveal and hero-only initial data-seen', () => {

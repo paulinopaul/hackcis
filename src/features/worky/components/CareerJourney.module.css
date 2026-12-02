@@ -19,7 +19,7 @@
 }
 .page h2 { margin: 0 0 1.5rem; font-size: clamp(1.5rem, 3.4vw, 2.6rem); line-height: 1.2; }
 .page h3 { margin: 0 0 .4rem; font-size: clamp(1.05rem, 1.8vw, 1.35rem); }
-.page :focus-visible { outline: 3px solid var(--world-highlight); outline-offset: 4px; }
+.page :focus-visible { outline: 3px solid var(--world-accent); outline-offset: 4px; }
 
 .bar {
   position: sticky;
@@ -31,9 +31,9 @@
   gap: .5rem 1rem;
   padding: .6rem var(--gutter);
   border-bottom: 1px solid #ffffff2e;
-  background: #0b1f38e6;
+  background: color-mix(in srgb, #101426 90%, transparent);
   backdrop-filter: blur(12px);
-  color: #f3f9ff;
+  color: var(--world-ink);
 }
 
 .back, .anchors a {
@@ -62,17 +62,18 @@
   min-height: min(86vh, 760px);
   padding: clamp(2rem, 7vw, 5rem) var(--gutter) clamp(5rem, 11vw, 9rem);
   background: linear-gradient(170deg, var(--world-hero-from), var(--world-hero-to));
-  color: #ffffff;
+  color: var(--world-ink);
 }
 
+/* Ink is #101426 on both official accents (#45D6C0 and #8662F5) to clear 4.5:1 contrast. */
 .hero h1 span {
   padding: 0 .25rem;
-  background: var(--world-highlight);
-  color: #10233b;
+  background: var(--world-accent);
+  color: #101426;
   border-radius: .2rem;
 }
 
-.place { margin: 0; font-size: .95rem; font-weight: 700; letter-spacing: .03em; opacity: .92; }
+.place { margin: 0; font-size: .95rem; font-weight: 700; letter-spacing: .03em; color: var(--world-accent); }
 .lede { max-width: 48ch; margin: 0; font-size: clamp(1rem, 1.6vw, 1.2rem); }
 .heroArt { width: 100%; height: auto; max-height: 46vh; }
 
@@ -81,7 +82,7 @@
   inset: auto 0 -1px;
   width: 100%;
   height: clamp(48px, 8vw, 118px);
-  color: var(--world-calm);
+  color: var(--world-deep);
 }
 
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.4rem; }
@@ -90,21 +91,21 @@
   display: inline-flex;
   align-items: center;
   padding: .5rem 1.1rem;
-  border: 1px solid currentColor;
+  border: 1px solid var(--world-accent-soft);
   border-radius: 999px;
-  background: transparent;
-  color: inherit;
+  background: var(--world-accent-soft);
+  color: var(--world-ink);
   font: inherit;
   text-decoration: none;
 }
-.actions button[aria-pressed='true'] { background: var(--world-highlight); border-color: transparent; color: #10233b; }
+.actions button[aria-pressed='true'] { background: var(--world-accent); border-color: transparent; color: #101426; font-weight: 700; }
 
 .band { padding: clamp(2.5rem, 7vw, 6rem) var(--gutter); }
-.calm { background: var(--world-calm); }
-.story { background: var(--world-story); }
-.study { background: var(--world-study); }
+.calm { background: var(--world-deep); }
+.story { background: var(--world-surface); }
+.study { background: var(--world-deep); }
 /* Deja aire bajo el último texto para que el panel de Worky nunca lo tape. */
-.close { background: var(--world-close); color: #f4f9ff; padding-bottom: clamp(11rem, 26vh, 16rem); }
+.close { background: var(--world-surface); color: var(--world-ink); padding-bottom: clamp(11rem, 26vh, 16rem); }
 
 .pillars { display: grid; gap: clamp(1rem, 3vw, 2.5rem); }
 .pillars article { max-width: 46ch; }
