@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useId } from 'react';
+import {
+  CATEGORY_STICKERS, STICKER_CUTS, type CareerStickerPlacement, type CareerStickerSet,
+  type StickerMotif, type StickerMotifs,
+} from '@/features/worky/lib/career-sticker-sets';
 import type { CareerVisual, StickerTheme } from '@/features/worky/lib/career-worlds';
 import { SparkleStar } from './SparkleStar';
 import { SpinningSeal } from './SpinningSeal';
@@ -157,12 +161,7 @@ function Motif({ kind }: { kind: StickerTheme['kind'] }) {
   }
 }
 
-type PilotSticker =
-  | { id: string; shape: string; detail: string }
-  | { id: string; label: string }
-  | { id: 'editorial-seal'; seal: string };
-
-const PILOT_STICKERS: Record<CareerVisual, readonly PilotSticker[]> = {
+const PILOT_STICKERS: Record<CareerVisual, StickerMotifs> = {
   pulse: [
     {
       id: 'medical-case',
@@ -275,19 +274,22 @@ const PILOT_STICKERS: Record<CareerVisual, readonly PilotSticker[]> = {
   ],
 };
 
-function PilotMotif({ item, sealPath }: { item: PilotSticker; sealPath: string }) {
-  if ('label' in item) {
-    return (
-      <span className={styles.pilotTag} data-sticker-motif={item.id}>
-        {item.id === 'pulse-card' && (
-          <svg viewBox="0 0 28 16" aria-hidden="true" focusable="false">
-            <path d="M1 9h6l3-6 4 11 4-8 3 3h6" fill="none" stroke="currentColor" strokeWidth="2" />
-          </svg>
-        )}
-        {item.label}
-      </span>
-    );
+const STICKER_SETS: Record<CareerStickerSet, StickerMotifs> = {
+  ...PILOT_STICKERS,
+  ...CATEGORY_STICKERS,
+};
+
+function motifsForPlacement([lead, detail, accent, extra = lead, signoff = accent]: StickerMotifs, placement: CareerStickerPlacement) {
+  switch (placement) {
+    case 'hero': return [lead, detail];
+    case 'calm': return [accent, lead, detail];
+    case 'story': return [detail, accent, extra];
+    case 'study': return [accent, extra];
+    case 'close': return [signoff, detail];
   }
+}
+
+function DieCutMotif({ item, sealPath }: { item: StickerMotif; sealPath: string }) {
   if ('seal' in item) {
     return (
       <span className={styles.pilotSeal} data-sticker-motif={item.id}>
@@ -295,13 +297,27 @@ function PilotMotif({ item, sealPath }: { item: PilotSticker; sealPath: string }
       </span>
     );
   }
+  const shape = 'shape' in item ? item.shape : STICKER_CUTS.label;
+  const Icon = 'icon' in item ? item.icon : null;
   return (
     <svg className={styles.dieCut} data-sticker-motif={item.id} viewBox="0 0 64 64"
       aria-hidden="true" focusable="false" strokeLinejoin="round" strokeLinecap="round">
-      <path d={item.shape} fill="none" stroke="var(--edge-outer)" strokeWidth="8" />
-      <path d={item.shape} fill="none" stroke="var(--edge-inner)" strokeWidth="5" />
-      <path d={item.shape} fill="var(--sticker-fill)" stroke="currentColor" strokeWidth="1.4" />
-      <path d={item.detail} fill="none" stroke="currentColor" strokeWidth="1.7" />
+      <path d={shape} fill="none" stroke="var(--edge-outer)" strokeWidth="8" />
+      <path d={shape} fill="none" stroke="var(--edge-inner)" strokeWidth="5" />
+      <path d={shape} fill="var(--sticker-fill)" stroke="currentColor" strokeWidth="1.4" />
+      {'detail' in item && <path d={item.detail} fill="none" stroke="currentColor" strokeWidth="2" />}
+      {Icon && <Icon x={16} y={16} size={32} strokeWidth={1.65} aria-hidden="true" focusable="false" />}
+      {'label' in item && (
+        <>
+          {item.id === 'pulse-card' && (
+            <path d="M21 26h6l3-5 4 9 3-5h6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+          )}
+          <text className={styles.pilotTag} x="32" y={item.id === 'pulse-card' ? 41 : 36}
+            textAnchor="middle" textLength={item.id === 'pulse-card' ? 29 : 44} lengthAdjust="spacingAndGlyphs">
+            {item.label}
+          </text>
+        </>
+      )}
     </svg>
   );
 }
@@ -314,20 +330,27 @@ function PilotMotif({ item, sealPath }: { item: PilotSticker; sealPath: string }
 export function CareerStickers({
   sticker,
   motionOff,
+  set,
   visual,
   placement = 'hero',
 }: {
   sticker: StickerTheme;
   motionOff: boolean;
+  set?: CareerStickerSet;
   visual?: CareerVisual;
-  placement?: 'hero' | 'story';
+  placement?: CareerStickerPlacement;
 }) {
   const sealPath = `${useId()}-seal`;
-  if (visual) {
+  const stickerSet = set ?? visual;
+  if (stickerSet) {
     return (
       <div className={styles.pilotLayer} aria-hidden="true" data-kind={sticker.kind}
-        data-sticker-set={visual} data-sticker-placement={placement} data-motion={motionOff ? 'off' : 'on'}>
-        {PILOT_STICKERS[visual].map((item) => <PilotMotif key={item.id} item={item} sealPath={sealPath} />)}
+        data-sticker-set={stickerSet} data-sticker-placement={placement} data-motion={motionOff ? 'off' : 'on'}>
+        {motifsForPlacement(STICKER_SETS[stickerSet], placement).map((item) => (
+          <span className={styles.scatteredSticker} key={item.id}>
+            <DieCutMotif item={item} sealPath={sealPath} />
+          </span>
+        ))}
       </div>
     );
   }
