@@ -9,6 +9,33 @@
   color: var(--world-ink, inherit);
 }
 
+/* Compact mode lives inside Worky's popover, so it drops the page-block shell. */
+.isCompact {
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.isCompact .kicker { font-size: 11px; }
+.isCompact .quickReplies { gap: 6px; }
+.isCompact .quickReplies button { padding: 6px 10px; }
+
+.official { border-top: 1px solid color-mix(in srgb, var(--world-ink, currentColor) 14%, transparent); padding-top: 8px; }
+
+.official summary {
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+  list-style: none;
+}
+
+.official summary::-webkit-details-marker { display: none; }
+.official summary::before { content: '▸ '; }
+.official[open] summary::before { content: '▾ '; }
+
 .kicker {
   margin: 0;
   font-size: 12px;

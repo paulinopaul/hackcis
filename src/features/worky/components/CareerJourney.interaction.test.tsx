@@ -1,11 +1,41 @@
+import React, { type ReactElement, type ReactNode } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { ReactElement, ReactNode } from 'react';
 import { getCarreraById } from '@/data/carreras';
 import { resolveCareerWorld } from '../lib/career-worlds';
 import { CareerJourney, SceneSlot } from './CareerJourney';
 import { CareerScrollGraphic } from './CareerVisualCanvas';
 import { AsciiArtPiece } from './AsciiArtPiece';
-import { WorkyNarrator } from './WorkyNarrator';
+import { NarratorPanel, WorkyNarrator } from './WorkyNarrator';
+
+type TreeNode = { type?: unknown; props?: Record<string, unknown> };
+
+function walk(node: unknown, visit: (element: TreeNode) => boolean): TreeNode | undefined {
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = walk(child, visit);
+      if (found) return found;
+    }
+    return undefined;
+  }
+  if (!node || typeof node !== 'object') return undefined;
+  const element = node as TreeNode;
+  if (!('props' in element)) return undefined;
+  if (visit(element)) return element;
+  return walk(element.props?.children, visit);
+}
+
+function findByType(node: unknown, type: unknown): TreeNode | undefined {
+  return walk(node, (element) => element.type === type);
+}
+
+function textOf(node: unknown): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (Array.isArray(node)) return node.map(textOf).join(' ');
+  if (node && typeof node === 'object' && 'props' in (node as TreeNode)) {
+    return textOf((node as TreeNode).props?.children);
+  }
+  return '';
+}
 
 const hooks = vi.hoisted(() => ({ states: [] as unknown[], effects: [] as Array<() => unknown>, refs: [] as unknown[], state: 0, ref: 0 }));
 vi.mock('react', async (original) => ({ ...await original<typeof import('react')>(),
@@ -193,6 +223,195 @@ it('keeps voluntary browser narration when a contextual recording is missing', (
   render('dia');
   hooks.effects.slice().forEach(effect => effect());
   expect(speak).toHaveBeenCalledOnce();
+});
+
+it('starts narrating once on the first scroll and offers Pausar and Silenciar', async () => {
+  const play = vi.fn(() => Promise.resolve());
+  const pause = vi.fn();
+  hooks.refs = [{ play, pause }];
+  const career = getCarreraById('C28');
+  const clip = { id: 'resumen', src: '/audio-resumen.mp3', title: 'Qué es', text: 'Guion' };
+  const render = (scrollStarted: boolean) => {
+    hooks.state = hooks.ref = 0;
+    hooks.effects.length = 0;
+    return WorkyNarrator({ clip, motionOff: true, career, scrollStarted });
+  };
+
+  render(false);
+  hooks.effects.slice().forEach((effect) => effect());
+  expect(play).not.toHaveBeenCalled();
+
+  render(true);
+  hooks.effects.slice().forEach((effect) => effect());
+  await Promise.resolve();
+  expect(play).toHaveBeenCalledTimes(1);
+
+  const pill = render(true).props.children[3];
+  expect(textOf(pill)).toContain('Pausar');
+  expect(textOf(pill)).toContain('Silenciar');
+});
+
+it('invites the learner to listen when autoplay is blocked, without showing an error', async () => {
+  const play = vi.fn(() => Promise.reject(new Error('blocked')));
+  hooks.refs = [{ play, pause: vi.fn() }];
+  const career = getCarreraById('C28');
+  const clip = { id: 'resumen', src: '/audio-resumen.mp3', title: 'Qué es', text: 'Guion' };
+  const render = () => {
+    hooks.state = hooks.ref = 0;
+    hooks.effects.length = 0;
+    return WorkyNarrator({ clip, motionOff: true, career, scrollStarted: true });
+  };
+
+  render();
+  hooks.effects.slice().forEach((effect) => effect());
+  await Promise.resolve();
+  await Promise.resolve();
+
+  const tree = render();
+  expect(tree.props['data-open']).toBe('true');
+  const wrapper = tree.props.children[1];
+  expect(wrapper.props['data-tab']).toBe('voice');
+  const panel = findByType(wrapper, NarratorPanel);
+  expect(panel?.props?.autoplayBlocked).toBe(true);
+  const rendered = NarratorPanel(panel!.props as Parameters<typeof NarratorPanel>[0]);
+  expect(textOf(rendered)).toContain('▶ Escuchar a Worky');
+  expect(textOf(rendered)).not.toContain('El audio no está disponible');
+});
+
+it('opens on the chat tab when Worky is clicked and a career is available', () => {
+  hooks.refs = [];
+  const career = getCarreraById('C28');
+  const clip = { id: 'resumen', src: '/audio-resumen.mp3', title: 'Qué es', text: 'Guion' };
+  const render = () => {
+    hooks.state = hooks.ref = 0;
+    hooks.effects.length = 0;
+    return WorkyNarrator({ clip, motionOff: true, career });
+  };
+
+  const tree = render();
+  tree.props.children[0].props.onClick();
+
+  const opened = render();
+  expect(opened.props['data-open']).toBe('true');
+  expect(opened.props.children[1].props['data-tab']).toBe('chat');
+});
+
+it('opens the chat tab once on endReached and never reopens after a manual close', () => {
+  const guards = {
+    careerId: 'C28',
+    autoTried: false,
+    blocked: false,
+    closed: false,
+    endOpened: false,
+    lastOpen: 0,
+    lastBusy: false,
+  };
+  hooks.refs = [null, null, guards];
+  const career = getCarreraById('C28');
+  const clip = { id: 'resumen', src: '/audio-resumen.mp3', title: 'Qué es', text: 'Guion' };
+  const render = () => {
+    hooks.state = hooks.ref = 0;
+    hooks.effects.length = 0;
+    return WorkyNarrator({ clip, motionOff: true, career, endReached: true });
+  };
+
+  render();
+  hooks.effects.slice().forEach((effect) => effect());
+
+  const opened = render();
+  expect(opened.props['data-open']).toBe('true');
+  expect(opened.props.children[1].props['data-tab']).toBe('chat');
+  expect(textOf(opened.props.children[1])).toContain('Terminaste de leer sobre');
+
+  // The mascot click closes the popover by hand.
+  opened.props.children[0].props.onClick();
+  expect(guards.closed).toBe(true);
+
+  guards.endOpened = false;
+  render();
+  hooks.effects.slice().forEach((effect) => effect());
+  const closed = render();
+  expect(closed.props['data-open']).toBe('false');
+});
+
+it('does not cut a playing clip when the reading band changes', () => {
+  const height = 800;
+  let scroll = 0;
+  const zones = [
+    { top: 0, bottom: 400, mascotDock: 'left', clip: 'resumen' },
+    { top: 400, bottom: 900, mascotDock: 'right', clip: 'dia' },
+    { top: 900, bottom: 1400, mascotDock: 'left', clip: 'resumen' },
+  ].map(({ top, bottom, mascotDock, clip }) => {
+    const dataset = { mascotDock, clip };
+    return {
+      dataset,
+      getBoundingClientRect: () => ({ top: top - scroll, bottom: bottom - scroll }),
+      getAttribute: (name: string) => (name === 'data-clip' ? dataset.clip : null),
+    };
+  });
+  const observers: Observer[] = [];
+  class Observer {
+    targets: typeof zones = [];
+    constructor(readonly callback: IntersectionObserverCallback, readonly options?: IntersectionObserverInit) {
+      observers.push(this);
+    }
+    observe = (zone: typeof zones[number]) => { this.targets.push(zone); };
+    update() {
+      const line = this.options?.rootMargin?.startsWith('-180px') ? 180 : 0;
+      this.callback(this.targets.map((target) => {
+        const { top, bottom } = target.getBoundingClientRect();
+        return { target, isIntersecting: bottom >= line && top <= line + 1, intersectionRatio: 1 };
+      }) as unknown as IntersectionObserverEntry[], this as unknown as IntersectionObserver);
+    }
+  }
+  vi.stubGlobal('IntersectionObserver', Observer);
+  const handlers = new Map<string, Set<() => void>>();
+  const doc = { scrollHeight: 1500, clientHeight: height, get scrollTop() { return scroll; } };
+  vi.stubGlobal('document', { documentElement: doc, scrollingElement: doc });
+  vi.stubGlobal('window', {
+    innerHeight: height,
+    get scrollY() { return scroll; },
+    scrollTo() {},
+    addEventListener(name: string, handler: () => void) {
+      if (!handlers.has(name)) handlers.set(name, new Set());
+      handlers.get(name)!.add(handler);
+    },
+    removeEventListener(name: string, handler: () => void) { handlers.get(name)?.delete(handler); },
+    matchMedia: () => ({ matches: true, addEventListener() {} }),
+  });
+  hooks.refs = [{
+    querySelectorAll: (selector: string) => (selector === '[data-reveal]' ? [] : zones),
+    querySelector: () => null,
+  }];
+  const render = () => {
+    hooks.state = hooks.ref = 0;
+    hooks.effects.length = 0;
+    const tree = CareerJourney({ career: getCarreraById('C28'), motionOff: true, saved: false, onBack() {}, onResults() {}, onSave() {} });
+    return tree.props.children.find((child: ReactElement<Record<string, unknown>>) => child.type === WorkyNarrator)!.props as {
+      clip: { id: string };
+      onVoiceBusyChange?: (busy: boolean) => void;
+    };
+  };
+  const arm = () => {
+    const props = render();
+    hooks.effects.slice().forEach((effect) => effect());
+    return props;
+  };
+  const fire = (top: number) => {
+    scroll = top;
+    handlers.get('scroll')?.forEach((handler) => handler());
+    observers.forEach((observer) => observer.update());
+  };
+
+  const first = arm();
+  first.onVoiceBusyChange?.(true);
+  fire(500);
+  expect(render().clip.id).toBe('C28-resumen');
+
+  const second = arm();
+  second.onVoiceBusyChange?.(false);
+  fire(500);
+  expect(render().clip.id).toBe('C28-dia');
 });
 
 it('uses the career-specific ASCII after both hero WebP requests fail', () => {

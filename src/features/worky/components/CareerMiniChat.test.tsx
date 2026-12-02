@@ -54,6 +54,12 @@ function renderInitial() {
   return renderToStaticMarkup(<CareerMiniChat career={career} />);
 }
 
+function renderCompactWithAnswer() {
+  hooks.states = [[], '', false, '', answer];
+  hooks.state = 0;
+  return renderToStaticMarkup(<CareerMiniChat career={career} compact />);
+}
+
 describe('CareerMiniChat', () => {
   it('keeps the curated quick replies and the question input', () => {
     const html = renderInitial();
@@ -74,5 +80,43 @@ describe('CareerMiniChat', () => {
     expect(html).toContain('Se redactaron datos personales antes de enviarlos');
     expect(html).toContain('Limpiar conversación');
     expect(html).toContain(answer.respuesta.texto);
+  });
+
+  it('drops the technical telemetry from the standard view', () => {
+    const html = renderWithAnswer();
+    const text = html.replace(/<[^>]+>/g, ' ');
+
+    for (const jargon of [
+      'Ollama',
+      'Modo respaldo',
+      'determinista',
+      'timeout del modelo',
+      'servicio de orientación',
+    ]) {
+      expect(text).not.toContain(jargon);
+    }
+    expect(text).not.toMatch(/\bms\b/);
+    expect(html).toContain('Datos oficiales a la mano');
+    expect(html).toContain('Se redactaron datos personales antes de enviarlos');
+  });
+
+  it('compacts the floating chat with practical chips and collapsible official data', () => {
+    const html = renderCompactWithAnswer();
+
+    expect(html).toContain('<details');
+    expect(html).toContain('<summary');
+    // The summary labels the block; the inner card must not repeat it.
+    expect(html.match(/Datos oficiales a la mano/g)).toHaveLength(1);
+    expect(html).toContain('¿Qué gastos extra tiene?');
+    expect(html).toContain('¿Cómo es un día ahí?');
+    for (const question of career.preguntasSugeridasMiniChat) {
+      expect(html).toContain(question);
+    }
+
+    const text = html.replace(/<[^>]+>/g, ' ');
+    for (const jargon of ['Ollama', 'Modo respaldo', 'determinista', 'timeout del modelo']) {
+      expect(text).not.toContain(jargon);
+    }
+    expect(text).not.toMatch(/\bms\b/);
   });
 });

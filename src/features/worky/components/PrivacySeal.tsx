@@ -4,30 +4,36 @@ import React from 'react';
  * Privacy seal for a conversation.
  *
  * Pure presentational: `protegida` says whether PII was redacted in the last
- * turn, and the clear button only exists when a handler is supplied (the older
- * mini-chat renders the seal without one).
+ * turn, `hasMessages` says whether the conversation already holds user
+ * content. At rest it shows a single discreet line and no controls; the clear
+ * button only exists when a handler is supplied.
  */
 export function PrivacySeal({
   protegida,
+  hasMessages = false,
   onClear,
   clearLabel = 'Limpiar conversación',
 }: {
   protegida: boolean;
+  hasMessages?: boolean;
   onClear?: () => void;
   clearLabel?: string;
 }) {
+  const atRest = !protegida && !hasMessages;
   return (
     <div
-      className={`worky-privacy-seal ${protegida ? 'is-protected' : ''}`}
+      className={`worky-privacy-seal ${protegida ? 'is-protected' : ''} ${atRest ? 'is-rest' : ''}`}
       role="status"
       aria-live="polite"
     >
       <span className="worky-privacy-seal-text">
-        {protegida
-          ? 'Se redactaron datos personales antes de enviarlos'
-          : 'Conversación protegida'}
+        {atRest
+          ? 'Tus datos personales no se guardan'
+          : protegida
+            ? 'Se redactaron datos personales antes de enviarlos'
+            : 'Conversación protegida'}
       </span>
-      {onClear && (
+      {!atRest && onClear && (
         <button type="button" className="worky-privacy-clear" onClick={onClear}>
           {clearLabel}
         </button>

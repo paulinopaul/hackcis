@@ -6,7 +6,6 @@ import { formatPensionRange, getCarreraAssets } from '@/domain/vocational/format
 import type { Carrera } from '@/domain/vocational/types';
 import { resolveCareerWorld, worldCssVars } from '@/features/worky/lib/career-worlds';
 import { CareerHud, HUD_SECTIONS } from './CareerHud';
-import { CareerMiniChat } from './CareerMiniChat';
 import { CareerStats } from './CareerStats';
 import { CareerStickers } from './CareerStickers';
 import { CareerScrollGraphic, useCareerMedia } from './CareerVisualCanvas';
@@ -180,6 +179,7 @@ export function CareerJourney({
   const page = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const voiceBusyRef = useRef(false);
   const [ready, setReady] = useState(false);
   const [pointerDisabled, setPointerDisabled] = useState(motionOff);
   const [narrating, setNarrating] = useState<'resumen' | 'dia'>('resumen');
@@ -187,6 +187,9 @@ export function CareerJourney({
   const [dock, setDock] = useState<MascotDock>(
     world.layout === 'isometric-split' ? 'left' : 'right'
   );
+  const [scrollStarted, setScrollStarted] = useState(false);
+  const [endReached, setEndReached] = useState(false);
+  const [openRequestKey, setOpenRequestKey] = useState(0);
 
   const clip: NarratorClip = narrating === 'dia'
     ? { id: `${career.id}-dia`, src: assets.audioDia, title: copy.storyTitle, text: career.guionDiaSol }
@@ -290,7 +293,9 @@ export function CareerJourney({
       const next = leader?.dataset.mascotDock;
       if (next === 'left' || next === 'right') setDock(next);
       const nextClip = leader?.dataset.clip;
-      if (nextClip === 'resumen' || nextClip === 'dia') setNarrating(nextClip);
+      if ((nextClip === 'resumen' || nextClip === 'dia') && !voiceBusyRef.current) {
+        setNarrating(nextClip);
+      }
     };
     const syncScrollEnd = () => {
       if (atScrollEnd() !== wasAtEnd) sync();
@@ -315,6 +320,40 @@ export function CareerJourney({
       window.removeEventListener('resize', observe);
       window.removeEventListener('scroll', syncScrollEnd);
     };
+  }, [career.id]);
+
+  /** The first real scroll starts Worky's voice once per career. */
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    let started = false;
+    const onScroll = () => {
+      if (started) return;
+      if (window.scrollY > 120) {
+        started = true;
+        setScrollStarted(true);
+      }
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [career.id]);
+
+  /** Reaching the family band lets Worky offer the conversation once. */
+  useEffect(() => {
+    const root = page.current;
+    if (!root || typeof IntersectionObserver === 'undefined') return;
+    const target = root.querySelector<HTMLElement>('#familia');
+    if (!target) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setEndReached(true);
+        observer.disconnect();
+      },
+      { threshold: 0.3 }
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
   }, [career.id]);
 
   useEffect(() => {
@@ -530,10 +569,24 @@ export function CareerJourney({
           <button type="button" onClick={onBack}>Volver al mapa</button>
         </div>
         <p className={styles.fine}>{AVISO_ORIENTACION}</p>
-        <CareerMiniChat career={career} />
+        <div className={styles.companionCta}>
+          <button type="button" onClick={() => setOpenRequestKey((key) => key + 1)}>
+            Conversar con Worky sobre {career.nombre}
+          </button>
+        </div>
       </section>
 
-      <WorkyNarrator clip={clip} motionOff={motionOff} mascot={world.mascot} dock={dock} />
+      <WorkyNarrator
+        clip={clip}
+        motionOff={motionOff}
+        mascot={world.mascot}
+        dock={dock}
+        career={career}
+        scrollStarted={scrollStarted}
+        endReached={endReached}
+        openRequestKey={openRequestKey}
+        onVoiceBusyChange={(busy) => { voiceBusyRef.current = busy; }}
+      />
     </div>
   );
 }

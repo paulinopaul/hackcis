@@ -11,9 +11,12 @@ import type { FichaCarrera } from '@/ai/schemas';
 export function OfficialFichaCards({
   ficha,
   variant = 'full',
+  showHeading = true,
 }: {
   ficha: FichaCarrera;
   variant?: 'compact' | 'full';
+  /** The compact chat already labels the block in its own summary. */
+  showHeading?: boolean;
 }) {
   const gastosExtra = ficha.gastosExtra ?? [];
   const cursosRelacionados = ficha.cursosRelacionados ?? [];
@@ -21,7 +24,7 @@ export function OfficialFichaCards({
 
   return (
     <div className={`worky-official-ficha-cards ${variant === 'compact' ? 'is-compact' : ''}`}>
-      <p className="worky-eyebrow">Datos oficiales a la mano</p>
+      {showHeading && <p className="worky-eyebrow">Datos oficiales a la mano</p>}
       <h3>{ficha.nombre}</h3>
       <dl className="worky-official-ficha-rows">
         <div className="worky-official-ficha-row">

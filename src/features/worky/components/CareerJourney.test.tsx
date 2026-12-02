@@ -567,6 +567,27 @@ describe('Immersive career journey', () => {
     expect(noAudio).toContain('El audio no está disponible. Puedes leerlo aquí.');
     expect(noAudio).toContain('role="status"');
     expect(noAudio).not.toContain('Escuchar');
+
+    const blocked = renderToStaticMarkup(
+      <NarratorPanel {...base} playing={false} unavailable={false} transcriptOpen={false} autoplayBlocked />
+    );
+    expect(blocked).toContain('▶ Escuchar a Worky');
+    expect(blocked).not.toContain('El audio no está disponible');
+  });
+
+  it('replaces the flat mini chat with a conversation CTA and keeps the mascot dock order', () => {
+    const c28 = getCarreraById('C28');
+    const html = markup('C28', false);
+    expect(html).toContain(`Conversar con Worky sobre ${c28.nombre}`);
+    expect(html).not.toContain('Mini chat sobre esta carrera');
+    expect([...html.matchAll(/data-mascot-dock="(left|right)"/g)].map((match) => match[1])).toEqual([
+      'left',
+      'right',
+      'left',
+      'right',
+      'left',
+      'right',
+    ]);
   });
 
   it('docks Worky on the free margin of every section', () => {

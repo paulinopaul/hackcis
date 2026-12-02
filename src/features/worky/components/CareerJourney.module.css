@@ -108,6 +108,25 @@
   color: var(--world-band-calm);
 }
 
+/* The conversation lives in the floating companion, not in a flat page block. */
+.companionCta { margin-top: 1.6rem; }
+
+.companionCta button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: .55rem 1.2rem;
+  border: 1px dashed var(--world-band-accent);
+  border-radius: 999px;
+  background: var(--world-band-accent-soft);
+  color: var(--world-band-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.companionCta button:hover { background: var(--world-band-accent); color: var(--world-band-calm); }
+
 .band {
   position: relative;
   padding: clamp(2.5rem, 7vw, 6rem) var(--gutter);

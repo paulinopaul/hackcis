@@ -18,13 +18,16 @@ import styles from './CareerMiniChat.module.css';
  * /api/chat y muestra la ficha oficial que devuelve el backend (nunca datos
  * escritos por el modelo).
  */
-export function CareerMiniChat({ career }: { career: Carrera }) {
+export function CareerMiniChat({ career, compact = false }: { career: Carrera; compact?: boolean }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [answer, setAnswer] = useState<CareerAnswerResponse | null>(null);
   const piiLocal = useRef(false);
+  const quickReplies = compact
+    ? [...career.preguntasSugeridasMiniChat, '¿Qué gastos extra tiene?', '¿Cómo es un día ahí?']
+    : career.preguntasSugeridasMiniChat;
 
   async function send(next: ChatMessage[]) {
     if (loading) return;
@@ -70,19 +73,11 @@ export function CareerMiniChat({ career }: { career: Carrera }) {
     setAnswer(null);
   }
 
-  const sourceLabel = answer?.meta.source === 'model'
-    ? 'Modelo local'
-    : answer?.meta.source === 'fallback'
-      ? 'Modo respaldo'
-      : answer?.meta.source === 'mock'
-        ? 'Modo demo'
-        : '';
-
   return (
-    <div className={styles.chat} aria-label="Mini chat sobre esta carrera">
+    <div className={compact ? `${styles.chat} ${styles.isCompact}` : styles.chat} aria-label="Mini chat sobre esta carrera">
       <p className={styles.kicker}>Pregúntale a Worky sobre esta carrera</p>
       <div className={styles.quickReplies}>
-        {career.preguntasSugeridasMiniChat.map((question) => (
+        {quickReplies.map((question) => (
           <button key={question} type="button" onClick={() => ask(question)} disabled={loading}>
             {question}
           </button>
@@ -104,11 +99,14 @@ export function CareerMiniChat({ career }: { career: Carrera }) {
           {answer.respuesta.invitacionFamilia && (
             <p className={styles.family}>{answer.respuesta.invitacionFamilia}</p>
           )}
-          <OfficialFichaCards ficha={answer.ficha} variant="compact" />
-          <p className={styles.meta}>
-            {sourceLabel}
-            {answer.meta.model ? ` · ${answer.meta.model}` : ''} · {answer.meta.latencyMs} ms
-          </p>
+          {compact ? (
+            <details className={styles.official}>
+              <summary>Datos oficiales a la mano</summary>
+              <OfficialFichaCards ficha={answer.ficha} variant="compact" showHeading={false} />
+            </details>
+          ) : (
+            <OfficialFichaCards ficha={answer.ficha} variant="compact" />
+          )}
         </div>
       )}
       {error && (
@@ -134,11 +132,9 @@ export function CareerMiniChat({ career }: { career: Carrera }) {
       </form>
       <PrivacySeal
         protegida={answer?.meta.privacidadProtegida === true}
+        hasMessages={messages.length > 0 || Boolean(answer)}
         onClear={clearConversation}
       />
-      <p className={styles.note}>
-        Respuesta generada con Ollama local; si no está disponible, se usa el respaldo.
-      </p>
     </div>
   );
 }

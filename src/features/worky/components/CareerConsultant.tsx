@@ -29,6 +29,8 @@ export interface CareerConsultantProps {
   onSend: (question: string) => void;
   onClear?: () => void;
   onRetry?: () => void;
+  /** Show the technical source badge (?debug=1). Off for the student view. */
+  debug?: boolean;
 }
 
 /** Curated chips for a career: its two mini-chat questions plus three practical ones. */
@@ -64,6 +66,7 @@ export function CareerConsultant({
   onSend,
   onClear,
   onRetry,
+  debug = false,
 }: CareerConsultantProps) {
   const term = search.trim().toLocaleLowerCase('es');
   const visibleCareers = careers.filter(
@@ -137,7 +140,7 @@ export function CareerConsultant({
         </div>
       )}
 
-      {meta && (
+      {debug && meta && (
         <div className="worky-source-badge" data-source={meta.source}>
           <strong>{SOURCE_LABELS[meta.source]}</strong>
           <span>{meta.model ?? 'modelo local'} · {meta.latencyMs} ms</span>
@@ -170,11 +173,14 @@ export function CareerConsultant({
         </button>
       </form>
 
-      <PrivacySeal protegida={meta?.privacidadProtegida === true} onClear={onClear} />
+      <PrivacySeal
+        protegida={meta?.privacidadProtegida === true}
+        hasMessages={messages.some((message) => message.role === 'user')}
+        onClear={onClear}
+      />
 
       <p className="worky-note">
-        Las respuestas se apoyan en el catálogo oficial de carreras; el asistente no inventa
-        instituciones, rankings ni cifras.
+        Respuestas basadas en el catálogo oficial de carreras.
       </p>
     </div>
   );

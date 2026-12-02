@@ -221,6 +221,7 @@ export function WorkyWorkspace({
   const pointerY = useMotionValue(0);
   const parallaxX = useSpring(pointerX, { stiffness: 45, damping: 20, mass: 0.6 });
   const parallaxY = useSpring(pointerY, { stiffness: 45, damping: 20, mass: 0.6 });
+  const [debug, setDebug] = useState(false);
 
   const selectedCareer = CARRERAS.find((career) => career.id === selectedCareerId) ?? CARRERAS[0];
   const consultorCareer = CARRERAS.find((career) => career.id === consultorSelectedId) ?? CARRERAS[0];
@@ -323,6 +324,12 @@ export function WorkyWorkspace({
     return () => {
       active = false;
     };
+  }, []);
+
+  // Diagnostic view only: `?debug=1` opens the technical badges and status.
+  // The initial state stays false so the server never renders them.
+  useEffect(() => {
+    setDebug(new URLSearchParams(window.location.search).get('debug') === '1');
   }, []);
 
   function navigate(nextView: View) {
@@ -648,11 +655,12 @@ export function WorkyWorkspace({
             onSend={sendConsultor}
             onClear={clearConsultorConversation}
             onRetry={retryConsultor}
+            debug={debug}
           />
         ) : (
         <>
         <details className="worky-profile-loader">
-          <summary>Modo jurado · usar uno de los {PERFILES.length} perfiles ficticios</summary>
+          <summary>Probar con un perfil de ejemplo</summary>
           <div className="worky-profile-loader-content">
             <label htmlFor="demo-profile">Perfil de muestra</label>
             <select id="demo-profile" value={profileId} onChange={(event) => setProfileId(event.target.value)}>
@@ -772,13 +780,19 @@ export function WorkyWorkspace({
               <ArrowRight size={14} />
             </button>
             <p className="worky-note">
-              <span className={`worky-ai-status ${aiStatus?.ollamaDisponible && aiStatus.modeloInstalado ? 'is-ready' : 'is-fallback'}`}>
-                {aiStatusLabel}
-              </span>{' '}
-              Las respuestas se generan en tu equipo con Ollama; si no está disponible, Worky usa un respaldo. {AVISO_ORIENTACION}
+              {debug && (
+                <>
+                  <span className={`worky-ai-status ${aiStatus?.ollamaDisponible && aiStatus.modeloInstalado ? 'is-ready' : 'is-fallback'}`}>
+                    {aiStatusLabel}
+                  </span>{' '}
+                </>
+              )}
+              {AVISO_ORIENTACION}
             </p>
+            {/* The seeded greeting is not a learner message: keep the seal discreet until a real turn. */}
             <PrivacySeal
               protegida={responseMeta?.privacidadProtegida === true}
+              hasMessages={userTurns >= 1}
               onClear={clearDiscoveryConversation}
             />
           </div>
@@ -888,10 +902,10 @@ export function WorkyWorkspace({
     return (
       <section className="worky-results-page">
         <div className="worky-results-heading">
-          <div><span className="worky-eyebrow"><Sparkles size={14} /> Resultados de tu conversación</span><h1>Tus rutas <span>sugeridas</span></h1><p>Opciones para explorar a tu ritmo. {effectiveRecommendationPayload ? 'Recomendaciones recibidas del servicio de orientación.' : 'Esta vista muestra ejemplos del catálogo; aún no hay recomendaciones del agente para esta conversación.'}</p></div>
+          <div><span className="worky-eyebrow"><Sparkles size={14} /> Resultados de tu conversación</span><h1>Tus rutas <span>sugeridas</span></h1><p>Opciones pensadas según lo que nos contaste en tu conversación.</p></div>
           <img src={effectiveRecommendationPayload ? mascotSource('3dc51654daaf25e3') : `${ASSET}/523d82d431270564.webp`} alt="" />
         </div>
-        {responseMeta && responseMeta.source !== 'mock' && (
+        {debug && responseMeta && responseMeta.source !== 'mock' && (
           <div className="worky-source-badge" data-source={responseMeta.source}>
             <strong>{sourceLabel}</strong>
             <span>{responseMeta.model ?? 'modelo local'} · {responseMeta.latencyMs} ms</span>
@@ -901,13 +915,18 @@ export function WorkyWorkspace({
         )}
         {effectiveRecommendationPayload
           ? backendRecommendations?.ok
-            ? <div className="worky-backend-notice">Recomendaciones recibidas del servicio de orientación.</div>
-            : backendRecommendations && <div className="worky-error-notice" role="alert">{backendRecommendations.error}</div>
+            ? null
+            : backendRecommendations && <div className="worky-error-notice" role="alert">No pudimos preparar tus opciones. Intenta de nuevo en unos minutos.</div>
           : <div className="worky-demo-notice">Sugerencias de muestra · No son recomendaciones personalizadas. Los datos de carreras provienen del catálogo del proyecto.</div>}
         {activeProfile && <div className="worky-profile-summary"><b>Perfil ficticio {activeProfile.id}</b><span>{activeProfile.edad} años · {activeProfile.ciudad}</span><span>Intereses: {activeProfile.intereses.join(' · ')}</span><span>Presupuesto indicado: S/ {activeProfile.presupuestoMensualSoles.toLocaleString('es-PE')}/mes</span></div>}
-        {backendRecommendations?.ok
-          ? <div className="worky-backend-summary"><p>{effectiveRecommendationPayload?.resumenHallazgos}</p><p><b>Para conversar en familia:</b> {effectiveRecommendationPayload?.invitacionFamilia}</p></div>
-          : !effectiveRecommendationPayload && <p className="worky-results-explanation">Estas razones muestran coincidencias de palabras entre tus respuestas o el perfil ficticio y los intereses del catálogo. No son un puntaje ni una recomendación generada por el agente.</p>}
+        {/* The human summary stays; only the redundant green notice above was removed. */}
+        {backendRecommendations?.ok && effectiveRecommendationPayload && (
+          <div className="worky-backend-summary">
+            <p>{effectiveRecommendationPayload.resumenHallazgos}</p>
+            <p><b>Para conversar en familia:</b> {effectiveRecommendationPayload.invitacionFamilia}</p>
+          </div>
+        )}
+        {!effectiveRecommendationPayload && <p className="worky-results-explanation">Opciones de ejemplo para ir explorando. Conversa con Worky para afinarlas según tus intereses.</p>}
         {resultFichas.length > 0 && (
           <div className="worky-official-fichas" aria-label="Datos oficiales de las carreras recomendadas">
             <p className="worky-eyebrow">Ficha oficial del catálogo</p>
@@ -1036,7 +1055,7 @@ export function WorkyWorkspace({
         </AnimatePresence>}
       </main>
       {!immersiveCareer && <button className="worky-floating-chat" onClick={openChat} aria-label="Conversar con Worky"><MessageCircle size={20} /><img src={`${ASSET}/12a347f86a9c308c.still.webp`} alt="" /></button>}
-      <footer className="worky-footer"><span>Worky · Tu orientación empieza aquí</span><span className={`worky-ai-status ${aiStatus?.ollamaDisponible && aiStatus.modeloInstalado ? 'is-ready' : 'is-fallback'}`}>{aiStatusLabel}</span><button onClick={openChat}><MessageCircle size={14} /> Conversar</button></footer>
+      <footer className="worky-footer"><span>Worky · Orientación vocacional</span><span>Tus datos no se guardan en un servidor</span>{debug && <span className={`worky-ai-status ${aiStatus?.ollamaDisponible && aiStatus.modeloInstalado ? 'is-ready' : 'is-fallback'}`}>{aiStatusLabel}</span>}<button onClick={openChat}><MessageCircle size={14} /> Conversar</button></footer>
     </div>
     </MotionConfig>
   );

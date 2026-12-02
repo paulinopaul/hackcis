@@ -78,14 +78,26 @@ describe('CareerConsultant', () => {
     expect(html).toContain('catálogo oficial');
   });
 
-  it('renders the official cards, the source badge and the redaction seal for an answer', () => {
+  it('renders the official cards and the redaction seal for an answer', () => {
     const html = render();
 
     expect(html).toContain('Datos oficiales a la mano');
     expect(html).toContain(answer.ficha.pensionTexto);
-    expect(html).toContain('Modo respaldo');
     expect(html).toContain('Se redactaron datos personales antes de enviarlos');
     expect(html).toContain('Limpiar conversación');
+  });
+
+  it('hides the technical source badge by default and shows it only in debug', () => {
+    const standard = render();
+
+    expect(standard).not.toContain('Modo respaldo');
+    expect(standard).not.toContain('worky-source-badge');
+    expect(standard).toContain('Respuestas basadas en el catálogo oficial de carreras.');
+
+    const debug = render({ debug: true });
+
+    expect(debug).toContain('Modo respaldo');
+    expect(debug).toContain('worky-source-badge');
   });
 
   it('hides the clear button without a handler and the seal reports protection normally', () => {
