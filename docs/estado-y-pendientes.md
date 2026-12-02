@@ -25,6 +25,6 @@
 2. **Mejor estética en las páginas por carreras:** elevar el acabado visual, ritmo editorial, microdetalles y composición de cada sección dentro del recorrido individual.
 3. **Diferenciación tipográfica, de paleta y de estilo aún más marcada según carrera:** profundizar variaciones individuales dentro de cada familia para que cada profesión se sienta única de extremo a extremo.
 
-### Integración Técnica Activa (Siguiente Fase vía OpenCode)
-4. **Conexión completa Frontend ↔ Backend Ollama (`/api/chat`):** conectar `WorkyWorkspace` (`discovery` y warmup de estado) y el mini-chat contextual `career_qa` dentro de `CareerJourney` al modelo Ollama local.
-5. **Generación masiva de audios SOL (`api.buildsol.ai`):** sintetizar los `.mp3` (`audio-resumen.mp3` y `audio-dia.mp3`) para las 26 carreras recomendadas por los perfiles ficticios `P01`–`P10` (`50` audios faltantes).
+### Integración Técnica Activa (Completada / En Progreso vía OpenCode)
+4. **Conexión completa Frontend ↔ Backend Ollama (`/api/chat`):** completada en `WorkyWorkspace` (`discovery` + warmup) y `CareerMiniChat` (`career_qa`) sobre `qwen2.5:3b` con respaldo automático determinista cuando la GPU/tiempo excede el límite.
+5. **Generación masiva de audios BuildSOL (`api.buildsol.ai/v1/text-to-speech`):** completados **48 de los 50 `.mp3` nuevos** (`50` totales sumando `C28`, validados en `55/240` por `verify:assets`). Solo resta **`C40 turismo-y-hoteleria`** (`audio-resumen.mp3` + `audio-dia.mp3`, `374` caracteres) al recargar cuota de caracteres en BuildSOL (`npm run generate:audio:sol`).

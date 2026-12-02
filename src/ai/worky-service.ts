@@ -34,6 +34,15 @@ export interface AiStatus {
   modeloCargado: boolean;
 }
 
+/**
+ * Ollama reports `qwen3.8:latest` while the env may say `qwen3.8` (or the
+ * reverse). Treat the implicit `:latest` tag as the same model.
+ */
+export function modelNameMatches(installed: string, configured: string): boolean {
+  const normalize = (name: string) => name.trim().replace(/:latest$/i, '');
+  return normalize(installed) === normalize(configured);
+}
+
 /** Estado para GET /api/chat. Con warmup=true carga el modelo en la GPU (evita el arranque en frío). */
 export async function getAiStatus(opts: { warmup?: boolean } = {}): Promise<AiStatus> {
   const provider = getProvider();
@@ -46,8 +55,8 @@ export async function getAiStatus(opts: { warmup?: boolean } = {}): Promise<AiSt
       fetch(`${baseUrl}/api/ps`, { signal }).then((r) => r.json() as Promise<{ models?: { name: string }[] }>),
     ]);
     status.ollamaDisponible = true;
-    status.modeloInstalado = Boolean(tags.models?.some((m) => m.name === model));
-    status.modeloCargado = Boolean(ps.models?.some((m) => m.name === model));
+    status.modeloInstalado = Boolean(tags.models?.some((m) => modelNameMatches(m.name, model)));
+    status.modeloCargado = Boolean(ps.models?.some((m) => modelNameMatches(m.name, model)));
     if (opts.warmup && status.modeloInstalado && !status.modeloCargado) {
       await createOllamaClient({ baseUrl, model }).chat(
         [{ role: 'user', content: 'Hola' }],

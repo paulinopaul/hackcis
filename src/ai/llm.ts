@@ -62,7 +62,7 @@ export interface OllamaConfig {
 export function ollamaConfigFromEnv(env: NodeJS.ProcessEnv = process.env): OllamaConfig {
   return {
     baseUrl: (env.OLLAMA_BASE_URL ?? 'http://127.0.0.1:11434').replace(/\/$/, ''),
-    model: env.OLLAMA_MODEL ?? 'qwen3.5:4b',
+    model: env.OLLAMA_MODEL ?? 'qwen2.5:3b',
   };
 }
 

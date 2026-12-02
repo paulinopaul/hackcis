@@ -12,7 +12,8 @@
     "build:prompts": "tsx scripts/build-prompts.ts",
     "verify:assets": "tsx scripts/verify-assets.ts",
     "eval:agent": "tsx scripts/eval-agent.ts",
-    "build:fallback": "tsx scripts/build-fallback.ts"
+    "build:fallback": "tsx scripts/build-fallback.ts",
+    "generate:audio:sol": "tsx scripts/generate-sol-audio.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^1.2.0",

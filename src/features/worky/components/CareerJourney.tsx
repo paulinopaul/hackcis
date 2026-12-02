@@ -6,6 +6,7 @@ import { formatPensionRange, getCarreraAssets } from '@/domain/vocational/format
 import type { Carrera } from '@/domain/vocational/types';
 import { resolveCareerWorld, worldCssVars } from '@/features/worky/lib/career-worlds';
 import { CareerHud, HUD_SECTIONS } from './CareerHud';
+import { CareerMiniChat } from './CareerMiniChat';
 import { CareerStats } from './CareerStats';
 import { CareerStickers } from './CareerStickers';
 import { CareerScrollGraphic, useCareerMedia } from './CareerVisualCanvas';
@@ -529,6 +530,7 @@ export function CareerJourney({
           <button type="button" onClick={onBack}>Volver al mapa</button>
         </div>
         <p className={styles.fine}>{AVISO_ORIENTACION}</p>
+        <CareerMiniChat career={career} />
       </section>
 
       <WorkyNarrator clip={clip} motionOff={motionOff} mascot={world.mascot} dock={dock} />

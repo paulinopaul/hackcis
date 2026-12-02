@@ -1,0 +1,151 @@
+.chat {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 8px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--world-ink, currentColor) 18%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--world-ink, currentColor) 5%, transparent);
+  color: var(--world-ink, inherit);
+}
+
+.kicker {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.quickReplies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quickReplies button,
+.form button,
+.error button {
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--world-accent, currentColor) 45%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.quickReplies button:hover:not(:disabled),
+.form button:hover:not(:disabled),
+.error button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--world-accent, currentColor) 16%, transparent);
+}
+
+.quickReplies button:disabled,
+.form button:disabled,
+.error button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.history span {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--world-accent, currentColor) 14%, transparent);
+  font-size: 11px;
+}
+
+.answer {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--world-ink, currentColor) 14%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--world-surface, #ffffff) 55%, transparent);
+}
+
+.text,
+.family,
+.meta,
+.note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.family {
+  padding-left: 9px;
+  border-left: 2px solid currentColor;
+  opacity: 0.86;
+}
+
+.ficha {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+}
+
+.ficha div {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 11px;
+}
+
+.ficha dt {
+  font-weight: 700;
+  opacity: 0.72;
+}
+
+.ficha dd {
+  margin: 0;
+}
+
+.meta,
+.note {
+  font-size: 10px;
+  opacity: 0.68;
+}
+
+.form {
+  display: flex;
+  gap: 8px;
+}
+
+.form input {
+  min-width: 0;
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid color-mix(in srgb, var(--world-ink, currentColor) 22%, transparent);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+}
+
+.form input:focus {
+  outline: 2px solid color-mix(in srgb, var(--world-accent, currentColor) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.error {
+  padding: 9px 11px;
+  border: 1px solid #e06a6a88;
+  border-radius: 10px;
+  background: #e06a6a14;
+  font-size: 11px;
+}
+
+.error button {
+  margin-left: 8px;
+  padding: 4px 9px;
+}

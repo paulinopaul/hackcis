@@ -29,7 +29,15 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { useMemo, useRef, useState, type FormEvent, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent } from 'react';
+import {
+  AVISO_ORIENTACION,
+  MAX_PREGUNTAS_DISCOVERY,
+  type ChatMessage,
+  type FichaCarrera,
+  type PresentarPreguntaPayload,
+  type ResponseMeta,
+} from '@/ai/schemas';
 import { CARRERAS } from '@/data/carreras';
 import { PERFILES } from '@/data/perfiles';
 import { formatPensionRange } from '@/domain/vocational/formatters';
@@ -39,6 +47,12 @@ import type {
   CarreraId,
   EmitirRecomendacionesPayload,
 } from '@/domain/vocational/types';
+import {
+  ChatClientError,
+  fetchAiStatus,
+  requestDiscoveryTurn,
+  type AiStatus,
+} from '@/features/worky/lib/chat-client';
 import {
   getDemoRecommendations,
   mapRecommendationPayload,
@@ -73,25 +87,6 @@ const HOME_AREAS = [
   { area: 'Salud', image: '2ada5c48e5ffef07.webp' },
   { area: 'Negocios', image: 'c4c96a3e2ee09390.webp' },
 ] as const;
-const QUESTIONS = [
-  {
-    question: '¿Qué disfrutas hacer o aprender?',
-    choices: ['Resolver problemas', 'Crear y diseñar', 'Ayudar a otras personas', 'Investigar cómo funcionan las cosas'],
-  },
-  {
-    question: '¿Qué fortalezas te representan más?',
-    choices: ['Pensamiento lógico', 'Creatividad', 'Trabajo en equipo', 'Curiosidad y aprendizaje'],
-  },
-  {
-    question: '¿Qué tipo de actividades te gustaría explorar?',
-    choices: ['Tecnología y datos', 'Salud y bienestar', 'Diseño y comunicación', 'Construcción e ingeniería'],
-  },
-  {
-    question: '¿Qué te importa al elegir qué estudiar?',
-    choices: ['Que me guste lo que hago', 'Conocer varias alternativas', 'La duración de los estudios', 'El costo y las opciones disponibles'],
-  },
-] as const;
-
 function CareerCard({
   career,
   index,
@@ -182,6 +177,16 @@ export function WorkyWorkspace({
   const [showHowItWorks, setShowHowItWorks] = useState(false);
   const [motionPaused, setMotionPaused] = useState(false);
   const [hasSeenResults, setHasSeenResults] = useState(false);
+  const [aiStatus, setAiStatus] = useState<AiStatus | null>(null);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [currentPregunta, setCurrentPregunta] = useState<PresentarPreguntaPayload | null>(null);
+  const [chatLoading, setChatLoading] = useState(false);
+  const [chatError, setChatError] = useState('');
+  const [recommendations, setRecommendations] = useState<EmitirRecomendacionesPayload | null>(null);
+  const [resultFichas, setResultFichas] = useState<FichaCarrera[]>([]);
+  const [responseMeta, setResponseMeta] = useState<ResponseMeta | null>(null);
+  const lastDiscoveryRequest = useRef<{ messages: ChatMessage[]; resultadoDirecto: boolean } | null>(null);
+  const discoveryRequestId = useRef(0);
   const prefersReducedMotion = useReducedMotion();
   const mapDetailRef = useRef<HTMLDivElement>(null);
   const mascotSource = (pose: string) =>
@@ -194,6 +199,16 @@ export function WorkyWorkspace({
   const selectedCareer = CARRERAS.find((career) => career.id === selectedCareerId) ?? CARRERAS[0];
   const immersiveCareer = view === 'career';
   const activeProfile = PERFILES.find((profile) => profile.id === profileId);
+  const effectiveRecommendationPayload = recommendations ?? recommendationPayload ?? null;
+  const userTurns = chatMessages.filter((message) => message.role === 'user').length;
+  const canRequestDirectResult = Boolean(activeProfile) || userTurns >= 3;
+  const aiStatusLabel = aiStatus
+    ? aiStatus.ollamaDisponible && aiStatus.modeloInstalado
+      ? `Ollama listo · ${aiStatus.model}`
+      : aiStatus.provider === 'mock'
+        ? 'Modo demo activo'
+        : 'Modo respaldo activo'
+    : 'Conectando con el asistente…';
   const recommendationSignals = [
     ...(activeProfile?.intereses ?? []),
     ...(activeProfile?.fortalezas ?? []),
@@ -204,8 +219,8 @@ export function WorkyWorkspace({
     [activeProfile, answers]
   );
   const backendRecommendations = useMemo(
-    () => recommendationPayload ? mapRecommendationPayload(recommendationPayload) : null,
-    [recommendationPayload]
+    () => effectiveRecommendationPayload ? mapRecommendationPayload(effectiveRecommendationPayload) : null,
+    [effectiveRecommendationPayload]
   );
   const resultRecommendations = backendRecommendations
     ? backendRecommendations.ok ? backendRecommendations.recommendations : []
@@ -222,6 +237,20 @@ export function WorkyWorkspace({
     [search, selectedArea, typeFilter]
   );
   const areaCareers = selectedArea ? filteredCareers : [];
+
+  useEffect(() => {
+    let active = true;
+    fetchAiStatus({ warmup: true })
+      .then((status) => {
+        if (active) setAiStatus(status);
+      })
+      .catch(() => {
+        if (active) setAiStatus(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function navigate(nextView: View) {
     setView(nextView);
@@ -247,11 +276,78 @@ export function WorkyWorkspace({
     setSavedIds((current) => current.includes(id) ? current.filter((saved) => saved !== id) : [...current, id]);
   }
 
+  async function runDiscovery(messages: ChatMessage[], resultadoDirecto = false) {
+    const requestId = ++discoveryRequestId.current;
+    setChatLoading(true);
+    setChatError('');
+    lastDiscoveryRequest.current = { messages, resultadoDirecto };
+    try {
+      const result = await requestDiscoveryTurn({
+        mode: 'discovery',
+        messages,
+        activeProfileId: activeProfile?.id,
+        resultadoDirecto: resultadoDirecto || undefined,
+      });
+      if (requestId !== discoveryRequestId.current) return;
+      setResponseMeta(result.meta);
+      if (result.type === 'pregunta') {
+        setCurrentPregunta(result.pregunta);
+        setChatMessages([...messages, { role: 'assistant', content: result.pregunta.pregunta }]);
+      } else {
+        setCurrentPregunta(null);
+        setChatMessages([
+          ...messages,
+          { role: 'assistant', content: result.recomendaciones.resumenHallazgos },
+        ]);
+        setRecommendations(result.recomendaciones as EmitirRecomendacionesPayload);
+        setResultFichas(result.fichas);
+        setHasSeenResults(true);
+        navigate('results');
+      }
+    } catch (error) {
+      if (requestId !== discoveryRequestId.current) return;
+      setChatError(
+        error instanceof ChatClientError
+          ? error.message
+          : 'No pudimos conectar con el asistente. Revisa que /api/chat esté disponible.'
+      );
+    } finally {
+      if (requestId === discoveryRequestId.current) setChatLoading(false);
+    }
+  }
+
+  function beginDiscovery() {
+    const messages: ChatMessage[] = [{ role: 'user', content: 'Hola, quiero descubrir qué estudiar.' }];
+    setAnswers([]);
+    setDraft('');
+    setChatMessages([]);
+    setCurrentPregunta(null);
+    setChatError('');
+    setRecommendations(null);
+    setResultFichas([]);
+    setResponseMeta(null);
+    void runDiscovery(messages);
+  }
+
+  function openChat() {
+    if (chatMessages.length === 0) {
+      beginDiscovery();
+    }
+    navigate('chat');
+  }
+
+  function startChat() {
+    beginDiscovery();
+    navigate('chat');
+  }
+
   function submitAnswer(value = draft) {
     const answer = value.trim();
-    if (!answer) return;
-    setAnswers((current) => current.length < QUESTIONS.length ? [...current, answer] : current);
+    if (!answer || chatLoading) return;
+    const nextMessages: ChatMessage[] = [...chatMessages, { role: 'user', content: answer }];
+    setAnswers((current) => [...current, answer]);
     setDraft('');
+    void runDiscovery(nextMessages);
   }
 
   function handleAnswerSubmit(event: FormEvent<HTMLFormElement>) {
@@ -259,10 +355,17 @@ export function WorkyWorkspace({
     submitAnswer();
   }
 
-  function startChat() {
-    setAnswers([]);
-    setDraft('');
-    navigate('chat');
+  function requestDirectResult() {
+    if (chatLoading) return;
+    const messages = chatMessages.length
+      ? chatMessages
+      : [{ role: 'user' as const, content: 'Quiero ver opciones directamente.' }];
+    void runDiscovery(messages, true);
+  }
+
+  function retryLastDiscovery() {
+    const last = lastDiscoveryRequest.current;
+    if (last && !chatLoading) void runDiscovery(last.messages, last.resultadoDirecto);
   }
 
   function renderHome() {
@@ -326,14 +429,21 @@ export function WorkyWorkspace({
   }
 
   function renderChat() {
-    const completed = answers.length >= QUESTIONS.length;
-    const questionIndex = Math.min(answers.length, QUESTIONS.length - 1);
-    const currentQuestion = QUESTIONS[questionIndex];
     const isWriting = Boolean(draft.trim());
-    const questionPose = completed ? '3dc51654daaf25e3'
+    const questionNumber = currentPregunta?.numeroPregunta
+      ?? Math.min(userTurns, MAX_PREGUNTAS_DISCOVERY);
+    const progress = currentPregunta
+      ? ((currentPregunta.numeroPregunta - 1) / MAX_PREGUNTAS_DISCOVERY) * 100
+      : 0;
+    const questionPose = chatLoading
+      ? '4b828211f3fd86df'
       : isWriting ? '9d35591919f5b771'
-      : questionIndex === 0 ? '12a347f86a9c308c' : '4b828211f3fd86df';
-    const companionPose = answers.length ? '2dfc0e02a7c4309f' : 'fcfffe12ea49c46f';
+      : questionNumber <= 1 ? '12a347f86a9c308c' : '4b828211f3fd86df';
+    const companionPose = userTurns > 1 ? '2dfc0e02a7c4309f' : 'fcfffe12ea49c46f';
+    const historyMessages = chatMessages.filter((message, index) => {
+      const isLast = index === chatMessages.length - 1;
+      return !(isLast && message.role === 'assistant');
+    });
     return (
       <section className="worky-chat-page">
         <div className="worky-page-heading">
@@ -354,26 +464,28 @@ export function WorkyWorkspace({
                 <p><b>Intereses:</b> {activeProfile.intereses.join(' · ')}</p>
                 <p><b>Fortalezas:</b> {activeProfile.fortalezas.join(' · ')}</p>
                 <p><b>Preocupación:</b> {activeProfile.preocupacion}</p>
-                <button className="worky-button worky-button-primary" onClick={() => navigate('results')}>Explorar opciones de muestra <ArrowRight size={15} /></button>
+                <button className="worky-button worky-button-primary" onClick={requestDirectResult} disabled={chatLoading}>
+                  Ver mis opciones ahora <ArrowRight size={15} />
+                </button>
               </div>
             )}
           </div>
         </details>
         <div className="worky-chat-progress">
-          <span>{answers.length >= QUESTIONS.length ? 'Conversación completa' : `Pregunta ${answers.length + 1} de ${QUESTIONS.length}`}</span>
-          <div><i style={{ width: `${(answers.length / QUESTIONS.length) * 100}%` }} /></div>
+          <span>{chatLoading ? 'Worky está pensando…' : `Pregunta ${questionNumber} de ${MAX_PREGUNTAS_DISCOVERY}`}</span>
+          <div><i style={{ width: `${Math.min(100, Math.max(0, progress))}%` }} /></div>
         </div>
         <div className="worky-chat-layout">
           <div className="worky-chat-panel">
             <div className="worky-chat-history">
-              {answers.map((answer, index) => (
-                <div className="worky-chat-turn" key={`${answer}-${index}`}>
-                  <p>{QUESTIONS[index].question}</p><span>{answer}</span>
+              {historyMessages.map((message, index) => (
+                <div className={`worky-chat-turn ${message.role === 'assistant' ? 'is-assistant' : ''}`} key={`${message.role}-${index}`}>
+                  {message.role === 'assistant' ? <p>{message.content}</p> : <span>{message.content}</span>}
                 </div>
               ))}
             </div>
             <motion.div
-              key={answers.length}
+              key={questionNumber + (chatLoading ? '-loading' : '')}
               className="worky-chat-message"
               initial={motionPaused || prefersReducedMotion ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -383,25 +495,63 @@ export function WorkyWorkspace({
               <img src={mascotSource(questionPose)} alt="" />
               <div>
                 <strong>Worky</strong>
-                <p>{completed ? '¡Terminamos! Ya puedes explorar las rutas sugeridas.' : currentQuestion.question}</p>
+                <p>
+                  {chatLoading
+                    ? 'Estoy pensando la siguiente pregunta…'
+                    : chatError
+                      ? 'No pude responder. Revisa la conexión y reintenta.'
+                      : currentPregunta?.pregunta ?? 'Preparando tus opciones…'}
+                </p>
               </div>
             </motion.div>
-            {completed ? (
-              <div className="worky-actions">
-                <button className="worky-button worky-button-primary" onClick={() => navigate('results')}>Ver mis rutas <ArrowRight size={16} /></button>
+            {chatError && (
+              <div className="worky-error-notice" role="alert">
+                {chatError}
+                <button className="worky-text-button" onClick={retryLastDiscovery} disabled={chatLoading}>
+                  Reintentar
+                </button>
               </div>
-            ) : <>
-            <div className="worky-quick-replies">
-              {currentQuestion.choices.map((choice) => (
-                <button key={choice} onClick={() => submitAnswer(choice)}>{choice}<ArrowRight size={14} /></button>
-              ))}
-            </div>
+            )}
+            {currentPregunta && !chatLoading && (
+              <div className="worky-quick-replies">
+                {currentPregunta.opcionesRapidas.map((choice) => (
+                  <button key={choice} onClick={() => submitAnswer(choice)}>{choice}<ArrowRight size={14} /></button>
+                ))}
+              </div>
+            )}
+            {!currentPregunta && recommendations && !chatLoading && (
+              <div className="worky-actions">
+                <button className="worky-button worky-button-primary" onClick={() => navigate('results')}>
+                  Ver mis rutas <ArrowRight size={16} />
+                </button>
+              </div>
+            )}
             <form className="worky-chat-input" onSubmit={handleAnswerSubmit}>
-              <input value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Escribe tu respuesta aquí…" aria-label="Tu respuesta" maxLength={140} />
-              <button type="submit" aria-label="Enviar respuesta" disabled={!isWriting}><Send size={18} /></button>
+              <input
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                placeholder={chatLoading ? 'Espera la respuesta de Worky…' : 'Escribe tu respuesta aquí…'}
+                aria-label="Tu respuesta"
+                maxLength={1000}
+                disabled={chatLoading}
+              />
+              <button type="submit" aria-label="Enviar respuesta" disabled={!isWriting || chatLoading}><Send size={18} /></button>
             </form>
-            </>}
-            <p className="worky-note">Esta experiencia todavía es una demostración local; tus respuestas no se envían a ningún servicio.</p>
+            <button
+              type="button"
+              className="worky-text-button worky-direct-result"
+              onClick={requestDirectResult}
+              disabled={chatLoading}
+            >
+              {canRequestDirectResult ? 'Ver resultado directo' : 'Ver resultado directo (con lo que ya contaste)'}
+              <ArrowRight size={14} />
+            </button>
+            <p className="worky-note">
+              <span className={`worky-ai-status ${aiStatus?.ollamaDisponible && aiStatus.modeloInstalado ? 'is-ready' : 'is-fallback'}`}>
+                {aiStatusLabel}
+              </span>{' '}
+              Las respuestas se generan en tu equipo con Ollama; si no está disponible, Worky usa un respaldo. {AVISO_ORIENTACION}
+            </p>
           </div>
           <aside className="worky-chat-aside">
             <img src={mascotSource(companionPose)} alt="Worky, tu asistente de orientación" />
@@ -496,21 +646,49 @@ export function WorkyWorkspace({
   }
 
   function renderResults() {
+    const sourceLabel = responseMeta?.source === 'model'
+      ? 'Modelo local'
+      : responseMeta?.source === 'fallback'
+        ? 'Modo respaldo'
+        : responseMeta?.source === 'mock'
+          ? 'Modo demo'
+          : 'Muestra';
     return (
       <section className="worky-results-page">
         <div className="worky-results-heading">
-          <div><span className="worky-eyebrow"><Sparkles size={14} /> Resultados de tu conversación</span><h1>Tus rutas <span>sugeridas</span></h1><p>Opciones para explorar a tu ritmo. {recommendationPayload ? 'Recomendaciones recibidas con el contrato del agente.' : 'Esta vista muestra ejemplos del catálogo; aún no hay motor de recomendaciones conectado.'}</p></div>
-          <img src={answers.length >= QUESTIONS.length ? mascotSource('3dc51654daaf25e3') : `${ASSET}/523d82d431270564.webp`} alt="" />
+          <div><span className="worky-eyebrow"><Sparkles size={14} /> Resultados de tu conversación</span><h1>Tus rutas <span>sugeridas</span></h1><p>Opciones para explorar a tu ritmo. {effectiveRecommendationPayload ? 'Recomendaciones recibidas del servicio de orientación.' : 'Esta vista muestra ejemplos del catálogo; aún no hay recomendaciones del agente para esta conversación.'}</p></div>
+          <img src={effectiveRecommendationPayload ? mascotSource('3dc51654daaf25e3') : `${ASSET}/523d82d431270564.webp`} alt="" />
         </div>
-        {recommendationPayload
+        {responseMeta && responseMeta.source !== 'mock' && (
+          <div className="worky-source-badge" data-source={responseMeta.source}>
+            <strong>{sourceLabel}</strong>
+            <span>{responseMeta.model ?? 'modelo local'} · {responseMeta.latencyMs} ms</span>
+            {responseMeta.toolCalls.length > 0 && <span>Herramientas: {responseMeta.toolCalls.join(' → ')}</span>}
+            {responseMeta.fallbackReason && <span>Motivo del respaldo: {responseMeta.fallbackReason}</span>}
+          </div>
+        )}
+        {effectiveRecommendationPayload
           ? backendRecommendations?.ok
             ? <div className="worky-backend-notice">Recomendaciones recibidas del servicio de orientación.</div>
             : backendRecommendations && <div className="worky-error-notice" role="alert">{backendRecommendations.error}</div>
           : <div className="worky-demo-notice">Sugerencias de muestra · No son recomendaciones personalizadas. Los datos de carreras provienen del catálogo del proyecto.</div>}
         {activeProfile && <div className="worky-profile-summary"><b>Perfil ficticio {activeProfile.id}</b><span>{activeProfile.edad} años · {activeProfile.ciudad}</span><span>Intereses: {activeProfile.intereses.join(' · ')}</span><span>Presupuesto indicado: S/ {activeProfile.presupuestoMensualSoles.toLocaleString('es-PE')}/mes</span></div>}
         {backendRecommendations?.ok
-          ? <div className="worky-backend-summary"><p>{recommendationPayload?.resumenHallazgos}</p><p><b>Para conversar en familia:</b> {recommendationPayload?.invitacionFamilia}</p></div>
-          : !recommendationPayload && <p className="worky-results-explanation">Estas razones muestran coincidencias de palabras entre tus respuestas o el perfil ficticio y los intereses del catálogo. No son un puntaje ni una recomendación generada por el agente.</p>}
+          ? <div className="worky-backend-summary"><p>{effectiveRecommendationPayload?.resumenHallazgos}</p><p><b>Para conversar en familia:</b> {effectiveRecommendationPayload?.invitacionFamilia}</p></div>
+          : !effectiveRecommendationPayload && <p className="worky-results-explanation">Estas razones muestran coincidencias de palabras entre tus respuestas o el perfil ficticio y los intereses del catálogo. No son un puntaje ni una recomendación generada por el agente.</p>}
+        {resultFichas.length > 0 && (
+          <div className="worky-official-fichas" aria-label="Datos oficiales de las carreras recomendadas">
+            <p className="worky-eyebrow">Ficha oficial del catálogo</p>
+            {resultFichas.map((ficha) => (
+              <div key={ficha.id} className="worky-official-ficha">
+                <h3>{ficha.nombre}</h3>
+                <p><b>Duración:</b> {ficha.duracionAnios} años · {ficha.tipo}</p>
+                <p><b>Pensión mensual:</b> {ficha.pensionTexto}</p>
+                <p><b>Salidas laborales:</b> {ficha.salidasLaborales.join(' · ')}</p>
+              </div>
+            ))}
+          </div>
+        )}
         <div className="worky-career-grid worky-results-grid">
           {resultRecommendations.map(({ career, reason }, index) => (
             <CareerCard
@@ -608,7 +786,7 @@ export function WorkyWorkspace({
             ['results', 'Resultados'],
             ['route', 'Mi ruta'],
           ] as const).filter(([target]) => target !== 'results' || hasSeenResults || view === 'results').map(([target, label]) => (
-            <button key={target} className={view === target ? 'active' : ''} onClick={() => navigate(target)}>{label}</button>
+            <button key={target} className={view === target ? 'active' : ''} onClick={() => target === 'chat' ? openChat() : navigate(target)}>{label}</button>
           ))}
         </nav>
         <div className="worky-header-actions">
@@ -625,8 +803,8 @@ export function WorkyWorkspace({
           </motion.div>
         </AnimatePresence>}
       </main>
-      {!immersiveCareer && <button className="worky-floating-chat" onClick={() => navigate('chat')} aria-label="Conversar con Worky"><MessageCircle size={20} /><img src={`${ASSET}/12a347f86a9c308c.still.webp`} alt="" /></button>}
-      <footer className="worky-footer"><span>Worky · Tu orientación empieza aquí</span><span>Prototipo visual · Sin backend conectado</span><button onClick={startChat}><MessageCircle size={14} /> Conversar</button></footer>
+      {!immersiveCareer && <button className="worky-floating-chat" onClick={openChat} aria-label="Conversar con Worky"><MessageCircle size={20} /><img src={`${ASSET}/12a347f86a9c308c.still.webp`} alt="" /></button>}
+      <footer className="worky-footer"><span>Worky · Tu orientación empieza aquí</span><span className={`worky-ai-status ${aiStatus?.ollamaDisponible && aiStatus.modeloInstalado ? 'is-ready' : 'is-fallback'}`}>{aiStatusLabel}</span><button onClick={openChat}><MessageCircle size={14} /> Conversar</button></footer>
     </div>
     </MotionConfig>
   );

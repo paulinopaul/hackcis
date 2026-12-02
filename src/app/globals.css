@@ -2277,3 +2277,101 @@ select:focus-visible {
   .worky-main { width: 100%; padding: 0; }
   .worky-route-card { break-inside: avoid; background: white; color: black; }
 }
+
+/* Ollama / respaldo status and live recommendation metadata */
+.worky-ai-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid #ffffff24;
+  border-radius: 999px;
+  background: #ffffff0a;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.worky-ai-status.is-ready {
+  border-color: #62e4a955;
+  color: #b9f5ce;
+}
+
+.worky-ai-status.is-fallback {
+  border-color: #f1c46a55;
+  color: #f7dda2;
+}
+
+.worky-source-badge {
+  display: grid;
+  gap: 2px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border: 1px solid #a779ff55;
+  border-radius: 11px;
+  background: #a779ff12;
+  color: #e7dcff;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.worky-source-badge strong {
+  color: #d8c4ff;
+  font-size: 11px;
+}
+
+.worky-source-badge span {
+  color: #cbbfe0;
+}
+
+.worky-official-fichas {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid #ffffff1f;
+  border-radius: 14px;
+  background: #ffffff06;
+}
+
+.worky-official-fichas .worky-eyebrow {
+  margin: 0;
+}
+
+.worky-official-ficha {
+  padding: 10px 12px;
+  border: 1px solid #ffffff14;
+  border-radius: 10px;
+  background: #ffffff08;
+}
+
+.worky-official-ficha h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+}
+
+.worky-official-ficha p {
+  margin: 2px 0;
+  color: #d9d0e9;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.worky-official-ficha b {
+  color: var(--worky-violet-light, #c9a8ff);
+}
+
+.worky-direct-result {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.worky-error-notice .worky-text-button {
+  margin-left: 8px;
+  color: #ffd2d2;
+  text-decoration: underline;
+}
+
+.worky-chat-turn.is-assistant p {
+  background: #ffffff0b;
+}

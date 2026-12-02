@@ -8,7 +8,7 @@ Datos: `manantial-carreras.csv` (40 carreras) y `manantial-perfiles.csv` (10 per
 
 ## Frontend de Worky
 
-La demo web está en la rama `frontend`. Usa Next.js, React, TypeScript y Framer Motion. La ilustración papercraft acompaña el recorrido desde la portada hasta los escenarios interactivos.
+La demo web vive en `main`. Usa Next.js, React, TypeScript y Framer Motion. La ilustración papercraft acompaña el recorrido desde la portada hasta los escenarios interactivos.
 
 ```bash
 npm ci
@@ -48,16 +48,19 @@ Requisitos: Node.js 22 o superior y [Ollama](https://ollama.com) (gratis, corre 
 
 ```bash
 npm ci
-ollama pull qwen3.5:4b          # ~3.3 GB, una sola vez
+ollama pull qwen2.5:3b          # ~1.9 GB, una sola vez
 cp .env.example .env.local      # en PowerShell: Copy-Item .env.example .env.local
+npm run generate:audio:sol      # audios SOL de las 26 carreras recomendadas
 npm run dev                     # http://localhost:3000
 ```
 
-Antes de una demo, precalienta el modelo para evitar el arranque en frío (~9 s):
+`.env.local` ya apunta a `http://127.0.0.1:11434` con `OLLAMA_MODEL=qwen2.5:3b`. Si prefieres el modelo grande instalado en el equipo, cambia el valor a `qwen3.8:latest`.
+
+Antes de una demo, precalienta el modelo para evitar el arranque en frío:
 
 ```bash
 curl "http://localhost:3000/api/chat?warmup=1"
-# → {"provider":"ollama","model":"qwen3.5:4b","ollamaDisponible":true,"modeloInstalado":true,"modeloCargado":true}
+# → {"provider":"ollama","model":"qwen2.5:3b","ollamaDisponible":true,"modeloInstalado":true,"modeloCargado":true}
 ```
 
 **Sin GPU o sin Ollama** el chat igual funciona: responde el respaldo (ver abajo). Para forzarlo: `WORKY_AI_PROVIDER=fallback`. Para desarrollar el frontend con respuestas fijas: `WORKY_AI_PROVIDER=mock`.
@@ -82,6 +85,7 @@ Invoke-RestMethod -Uri http://localhost:3000/api/chat -Method Post -ContentType 
 | `npm test` | Pruebas (contrato, agente con LLM falso, guardas, respaldo, ruta). No necesita Ollama. |
 | `npm run typecheck` / `npm run build` | Tipos y compilación de producción. |
 | `npm run eval:agent` | Conversa con los 10 perfiles contra el modelo real y mide latencias → `docs/evaluacion-agente.md`. |
+| `npm run generate:audio:sol` | Genera con BuildSOL los MP3 de narración de las 26 carreras recomendadas. Acepta `--ids=`, `--profiles=`, `--force` y `--dry-run`. |
 | `npm run build:fallback` | Precalcula respuestas del agente para el respaldo → `src/ai/fallback-demos.generated.ts`. |
 
 ### Variables de entorno
@@ -90,10 +94,14 @@ Invoke-RestMethod -Uri http://localhost:3000/api/chat -Method Post -ContentType 
 |---|---|---|
 | `WORKY_AI_PROVIDER` | `ollama` | `ollama` (agente + respaldo), `fallback` (sin modelo) o `mock` (respuestas fijas). |
 | `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Dónde corre Ollama. |
-| `OLLAMA_MODEL` | `qwen3.5:4b` | Modelo local. |
+| `OLLAMA_MODEL` | `qwen2.5:3b` | Modelo local (`qwen3.8:latest` es la alternativa grande ya instalada). |
 | `WORKY_AI_TIMEOUT_MS` | `25000` | Tiempo máximo del agente antes de usar el respaldo. |
 
-No hay claves ni secretos: nada se envía a servicios externos.
+El chat y las recomendaciones corren 100 % en tu equipo con Ollama: nada del estudiante sale a servicios externos. La única llamada externa es la generación **manual** de audios con BuildSOL (`npm run generate:audio:sol`), que lee `SOL_API_KEY` del entorno o de `./SOL_API_KEY`.
+
+### Audios de narración (BuildSOL)
+
+`npm run generate:audio:sol` recorre las recomendaciones de los 10 perfiles ficticios, obtiene las 26 carreras únicas y sintetiza `guionResumenSol` → `public/assets/carreras/<slug>/audio-resumen.mp3` y `guionDiaSol` → `audio-dia.mp3` con `POST https://api.buildsol.ai/v1/text-to-speech` (la ruta documentada; `/v1/speech` no existe). Omite los MP3 existentes salvo que uses `--force` y valida el encabezado MP3 antes de guardar. La cuenta de BuildSOL necesita caracteres de voz disponibles para el lote completo (~9 600 para las 26 carreras). La clave nunca se imprime.
 
 ---
 
@@ -105,7 +113,7 @@ Worky no es una sola llamada que redacta texto: es un **agente con herramientas*
 flowchart LR
     U[Estudiante] -->|POST /api/chat| R[Route Handler<br/>valida con zod]
     R --> S{Fase<br/>decidida por el servidor}
-    S --> A[Agente qwen3.5:4b]
+    S --> A[Agente qwen2.5:3b]
     A -->|hacer_pregunta| Q[Pregunta + 3-4 opciones]
     A -->|puntuar_carreras| P[Pre-scoring determinista<br/>sobre las 40 carreras del CSV]
     P --> A
@@ -158,9 +166,9 @@ Verificado el 1/12/2026:
 - En el plan gratuito, Google usa el contenido enviado para mejorar sus productos y puede revisarlo una persona.
 - `gemini-2.5-flash` (el modelo del plan original) se apagó el 1/12/2026 ([deprecations](https://ai.google.dev/gemini-api/docs/deprecations)).
 
-Con Ollama + `qwen3.5:4b` el prototipo es **gratis**, funciona **sin internet** y **los datos del estudiante no salen de la computadora**. En una RTX 5060 Laptop (8 GB VRAM) el modelo carga 100 % en GPU.
+Con Ollama + un modelo local como `qwen2.5:3b`, el prototipo es **gratis**, funciona **sin internet** y **los datos del estudiante no salen de la computadora**. El modelo por defecto entra en una GPU de 4–8 GB; `qwen3.8:latest` queda como alternativa si el equipo tiene más memoria.
 
-### Latencias medidas (RTX 5060 Laptop, `qwen3.5:4b`)
+### Latencias medidas (RTX 5060 Laptop, `qwen3.5:4b`; medición histórica)
 
 Ver el detalle en [`docs/evaluacion-agente.md`](docs/evaluacion-agente.md).
 
