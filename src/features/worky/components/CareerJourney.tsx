@@ -5,6 +5,7 @@ import { AVISO_ORIENTACION } from '@/ai/schemas';
 import { formatPensionRange, getCarreraAssets } from '@/domain/vocational/formatters';
 import type { Carrera } from '@/domain/vocational/types';
 import { resolveCareerWorld, worldCssVars } from '@/features/worky/lib/career-worlds';
+import { CareerStats } from './CareerStats';
 import { WorkyNarrator, type NarratorClip } from './WorkyNarrator';
 import styles from './CareerJourney.module.css';
 
@@ -176,6 +177,7 @@ export function SceneSlot({
 
 const sections = [
   { id: 'inicio', label: 'Inicio' },
+  { id: 'cifras', label: 'Cifras' },
   { id: 'dia', label: 'Un día real' },
   { id: 'estudio', label: 'Qué aprenderás' },
   { id: 'familia', label: 'Información' },
@@ -321,6 +323,8 @@ export function CareerJourney({
           )}
         </svg>
       </section>
+
+      <CareerStats career={career} motionOff={motionOff} />
 
       <section data-band {...revealAttrs()} data-clip="resumen" className={`${styles.band} ${styles.calm}`}>
         <h2>{copy.pillarsTitle}</h2>

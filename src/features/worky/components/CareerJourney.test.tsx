@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { AVISO_ORIENTACION } from '@/ai/schemas';
 import { getCarreraById } from '@/data/carreras';
+import { formatPensionRange } from '@/domain/vocational/formatters';
 import { OFFICIAL_PALETTE, resolveCareerWorld, worldCssVars } from '@/features/worky/lib/career-worlds';
 import { CareerJourney, SceneSlot } from './CareerJourney';
 import { WorkyNarrator } from './WorkyNarrator';
@@ -22,8 +23,8 @@ describe('Immersive career journey', () => {
     expect(html).toContain('Mantén el mundo');
     expect(html).toContain('conectado');
     expect(html).toContain('Aula de cómputo');
-    expect([...html.matchAll(/id="(inicio|dia|estudio|familia)"/g)].map((match) => match[1]))
-      .toEqual(['inicio', 'dia', 'estudio', 'familia']);
+    expect([...html.matchAll(/id="(inicio|cifras|dia|estudio|familia)"/g)].map((match) => match[1]))
+      .toEqual(['inicio', 'cifras', 'dia', 'estudio', 'familia']);
     expect([...html.matchAll(/data-step="([^"]+)"/g)].map((match) => match[1]))
       .toEqual(['compare', 'trace', 'verify']);
     expect(html).toContain('Materias del colegio relacionadas');
@@ -93,8 +94,8 @@ describe('Immersive career journey', () => {
     expect(html).toContain('data-layout="editorial-arch"');
     expect(html).not.toContain('Dónde se trabaja');
     expect(html).toContain('Worky te lo cuenta');
-    expect([...html.matchAll(/id="(inicio|dia|estudio|familia)"/g)].map((match) => match[1]))
-      .toEqual(['inicio', 'dia', 'estudio', 'familia']);
+    expect([...html.matchAll(/id="(inicio|cifras|dia|estudio|familia)"/g)].map((match) => match[1]))
+      .toEqual(['inicio', 'cifras', 'dia', 'estudio', 'familia']);
 
     const techHtml = markup('C28', false);
     expect(techHtml).toContain('data-layout="isometric-split"');
@@ -110,6 +111,8 @@ describe('Immersive career journey', () => {
       'src/features/worky/lib/career-worlds.ts',
       'src/features/worky/components/CareerJourney.tsx',
       'src/features/worky/components/CareerJourney.module.css',
+      'src/features/worky/components/CareerStats.tsx',
+      'src/features/worky/components/CareerStats.module.css',
       'src/features/worky/components/WorkyNarrator.module.css',
     ];
     for (const rel of files) {
@@ -132,8 +135,8 @@ describe('Immersive career journey', () => {
     expect(seenTags).toHaveLength(1);
     expect(seenTags[0][0]).toContain('id="inicio"');
 
-    expect([...html.matchAll(/<section[^>]*data-band[^>]*>/g)]).toHaveLength(5);
-    expect([...html.matchAll(/<section[^>]*data-reveal=""[^>]*>/g)]).toHaveLength(5);
+    expect([...html.matchAll(/<section[^>]*data-band[^>]*>/g)]).toHaveLength(6);
+    expect([...html.matchAll(/<section[^>]*data-reveal=""[^>]*>/g)]).toHaveLength(6);
     expect([...html.matchAll(/<li[^>]*data-step="[^"]+"[^>]*data-reveal=""[^>]*>/g)]).toHaveLength(3);
     expect([...html.matchAll(/<article[^>]*data-reveal=""[^>]*>/g)]).toHaveLength(6);
   });
@@ -182,5 +185,21 @@ describe('Immersive career journey', () => {
     expect(emptyOptionalHtml).toBe('');
     expect(html).toContain('Qué aprenderás');
     expect(html).toContain('Información para ti y tu familia');
+  });
+
+  it('renders the En números band with catalog figures, formatPensionRange and final numbers when motionOff', () => {
+    const c28 = getCarreraById('C28');
+    const html = markup('C28', true);
+    expect(html).toContain('En');
+    expect(html).toContain('números');
+    expect(html).toContain(`${c28.duracionAnios}`);
+    expect(html).toContain('años de estudio');
+    expect(html).toContain(`S/ ${c28.pensionMaxSoles}`);
+    expect(html).toContain('pensión máxima al mes');
+    expect(html).toContain(formatPensionRange(c28));
+    expect(html).toContain(`${c28.salidasLaborales.length}`);
+    expect(html).toContain('salidas laborales en la ficha');
+    expect(html).toContain(`${c28.cursosRelacionados.length}`);
+    expect(html).toContain('materias del colegio relacionadas');
   });
 });
