@@ -31,20 +31,20 @@ function markup(id: CarreraId, motionOff: boolean) {
 }
 
 const pilotWorlds = [
-  ['C04', 'radar', '#050C09', '#2EFF9B', '#FFB020', '--font-orbitron', '--font-jetbrains'],
-  ['C21', 'imprint', '#FBF7F0', '#5A1E2B', '#C59B43', '--font-playfair', '--font-lora'],
-  ['C12', 'pulse', '#0E3F37', '#FFFDF8', '#E76F51', '--font-nunito', '--font-jakarta'],
-  ['C32', 'drafting', '#121A20', '#F3EDE2', '#E86F2C', '--font-orbitron', '--font-ibm-plex-mono'],
-  ['C28', 'topology', '#00264D', '#3FC3FF', '#FFFFFF', '--font-space-grotesk', '--font-space-grotesk'],
+  ['C04', 'radar', 'ascii-scan', '#050908', '#2EFF9B', '#FFB020', '--font-orbitron', '--font-jetbrains'],
+  ['C21', 'imprint', 'folio-light', '#F6EFE6', '#5C4120', '#B89352', '--font-playfair', '--font-lora'],
+  ['C12', 'pulse', 'clinical-lens', '#EBF4FB', '#0E5A50', '#0284C7', '--font-nunito', '--font-jakarta'],
+  ['C32', 'drafting', 'cad-crosshair', '#111214', '#FF6B2C', '#F3F4F6', '--font-orbitron', '--font-ibm-plex-mono'],
+  ['C28', 'topology', 'network-ripple', '#00264D', '#3FC3FF', '#FFFFFF', '--font-space-grotesk', '--font-space-grotesk'],
 ] as const;
 
 describe('Immersive career journey', () => {
   it.each(pilotWorlds)('gives %s a complete, readable %s world with static art when effects are off', (
-    id, visual, plate, accent, detail, display, body
+    id, visual, cursorEffect, plate, accent, detail, display, body
   ) => {
     const world = resolveCareerWorld(getCarreraById(id));
     expect(hasCareerWorldOverride(id)).toBe(true);
-    expect(world).toMatchObject({ heroFrom: plate, accent, accent2: detail });
+    expect(world).toMatchObject({ heroFrom: plate, accent, accent2: detail, cursorEffect });
     expect(world.display).toContain(display);
     expect(world.body).toContain(body);
     for (const pair of brandContrastPairs(world)) {
@@ -56,6 +56,14 @@ describe('Immersive career journey', () => {
     expect(html).toContain('data-art-motion="off"');
     expect(html).toContain('data-open="false"');
     expect(html).toContain('data-clip="dia"');
+    expect(html).toContain('data-cursor="off"');
+    expect(html).toContain(`data-cursor-effect="${cursorEffect}"`);
+    expect(markup(id, false)).toContain(`data-cursor="${cursorEffect}"`);
+    for (const [section, placement] of [['inicio', 'hero'], ['dia', 'story']]) {
+      const band = html.match(new RegExp(`<section[^>]*id="${section}"[^>]*>(.*?)</section>`, 's'))?.[1];
+      expect(band).toContain(`data-sticker-set="${visual}"`);
+      expect(band).toContain(`data-sticker-placement="${placement}"`);
+    }
 
     const fallback = renderToStaticMarkup(
       <SceneSlot alt=""><CareerVisualCanvas visual={visual} /></SceneSlot>
@@ -512,10 +520,10 @@ describe('Immersive career journey', () => {
     expect(narrator).toContain('data-open="false"');
   });
 
-  it('sets per-layout hero cursor attributes, aria-hidden glow layer and neutral 50/50 defaults when motionOff', () => {
+  it('keeps the legacy cursor and uses a decorative career effect with neutral defaults when paused', () => {
     const techHtml = markup('C28', false);
-    expect(techHtml).toContain('data-cursor="isometric-split"');
-    expect(techHtml).toMatch(/<div[^>]*aria-hidden="true"[^>]*>/);
+    expect(techHtml).toContain('data-cursor="network-ripple"');
+    expect(techHtml).toMatch(/<div(?=[^>]*data-cursor-effect="network-ripple")(?=[^>]*aria-hidden="true")[^>]*>/);
 
     const healthHtml = markup('C34', false);
     expect(healthHtml).toContain('data-cursor="editorial-arch"');

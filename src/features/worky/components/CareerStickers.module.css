@@ -92,3 +92,79 @@
   .tags { display: none; }
   .seal { opacity: .22; }
 }
+
+/* Clip the art to the band's padding strip, not the copy or the scene plate. */
+.pilotLayer {
+  --edge-outer: #e7cead;
+  --edge-inner: #fff7e7;
+  --sticker-size: clamp(2.25rem, 5.75vw, 4.75rem);
+  position: absolute;
+  z-index: 4;
+  inset-block-start: 3.75rem;
+  inset-inline-end: var(--gutter, 1rem);
+  width: min(calc(100% - 2 * var(--gutter, 1rem)), 40rem);
+  height: clamp(3.2rem, 6.5vw, 5.6rem);
+  overflow: clip;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  pointer-events: none;
+}
+
+.pilotLayer[data-sticker-placement='story'] {
+  --sticker-size: clamp(1.6rem, 5.3vw, 4rem);
+  inset-block-start: 0;
+  inset-inline: var(--gutter, 1rem) auto;
+  height: clamp(2.5rem, 7vw, 6rem);
+  flex-direction: row-reverse;
+}
+
+.pilotLayer[data-sticker-set='pulse'] { --sticker-ink: #0e5a50; --sticker-fill: #ebf4fb; }
+.pilotLayer[data-sticker-set='imprint'] { --sticker-ink: #5c4120; --sticker-fill: #ecd4a4; }
+.pilotLayer[data-sticker-set='drafting'] { --sticker-ink: #271a15; --sticker-fill: #f7905c; }
+.pilotLayer[data-sticker-set='radar'] { --sticker-ink: #bbf9c9; --sticker-fill: #16382d; }
+.pilotLayer[data-sticker-set='topology'] { --sticker-ink: #0b4571; --sticker-fill: #c5ecff; }
+
+.pilotLayer > * {
+  flex: none;
+  color: var(--sticker-ink);
+  filter: drop-shadow(0 2px 2px #24180a55);
+  pointer-events: none;
+  rotate: -8deg;
+}
+.pilotLayer > :nth-child(2) { rotate: 7deg; translate: 0 5%; }
+.pilotLayer > :nth-child(3) { rotate: -5deg; translate: 0 -6%; }
+.pilotLayer > :nth-child(4) { rotate: 5deg; }
+.pilotLayer > :nth-child(5) { rotate: -6deg; translate: 0 3%; }
+
+.dieCut,
+.pilotSeal {
+  display: block;
+  width: var(--sticker-size);
+  height: var(--sticker-size);
+}
+.dieCut[data-sticker-motif='wax-seal'] { --sticker-ink: #ffe1c9; --sticker-fill: #751f39; }
+.dieCut[data-sticker-motif='bandage'] { --sticker-ink: #713837; --sticker-fill: #f6c8bc; }
+
+.pilotTag,
+.pilotSeal {
+  border: 2px solid var(--edge-inner);
+  box-shadow: 0 0 0 1px var(--edge-outer), inset 0 0 0 1px currentColor;
+  background: var(--sticker-fill);
+}
+.pilotTag {
+  display: grid;
+  justify-items: center;
+  padding: .16em .65em;
+  border-radius: .28rem .4rem .28rem .38rem;
+  font: 750 clamp(.625rem, 1vw, .85rem)/1.35 var(--world-mono, monospace);
+  white-space: nowrap;
+}
+.pilotTag svg { width: 1.45em; }
+.pilotSeal { border-radius: 50%; }
+.pilotSeal svg { display: block; width: 100%; height: 100%; }
+.pilotSeal text { letter-spacing: 1px; }
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .pilotLayer[data-motion='on'] .pilotSeal svg { animation: worky-seal-spin 26s linear infinite; }
+}

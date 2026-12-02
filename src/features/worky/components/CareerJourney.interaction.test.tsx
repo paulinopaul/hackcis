@@ -2,8 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import type { ReactElement, ReactNode } from 'react';
 import { getCarreraById } from '@/data/carreras';
 import { CareerJourney, SceneSlot } from './CareerJourney';
-import { CareerVisualCanvas } from './CareerVisualCanvas';
-import { CareerStickers } from './CareerStickers';
+import { CareerScrollGraphic, CareerVisualCanvas } from './CareerVisualCanvas';
 import { WorkyNarrator } from './WorkyNarrator';
 
 const hooks = vi.hoisted(() => ({ states: [] as unknown[], effects: [] as Array<() => unknown>, refs: [] as unknown[], state: 0, ref: 0 }));
@@ -79,8 +78,8 @@ it('responds to live platform preference changes without losing the manual motio
   function graphics(node: ReactNode): boolean | undefined {
     if (Array.isArray(node)) return node.map(graphics).find(flag => flag !== undefined);
     if (!node || typeof node !== 'object' || !('props' in node)) return;
-    const el = node as ReactElement<{ scrollEnabled?: boolean; children?: ReactNode }>;
-    return el.type === CareerStickers ? el.props.scrollEnabled : graphics(el.props.children);
+    const el = node as ReactElement<{ enabled?: boolean; children?: ReactNode }>;
+    return el.type === CareerScrollGraphic ? el.props.enabled : graphics(el.props.children);
   }
   function render(motionOff = false) {
     hooks.state = hooks.ref = 0; hooks.effects.length = 0;
@@ -98,6 +97,51 @@ it('responds to live platform preference changes without losing the manual motio
   set('(prefers-reduced-motion: reduce)', false);
   expect(render(true)).toBe(false);
   expect(render()).toBe(true);
+});
+
+it.each([
+  ['C01', 'touch', ['100', '0']],
+  ['C04', 'touch', ['50', '50']],
+  ['C04', 'mouse', ['100', '0']],
+] as const)('keeps pointer behavior scoped on a hybrid device (%s, %s)', (id, pointerType, expected) => {
+  const properties = new Map<string, string>();
+  const handlers = new Map<string, (event: Partial<PointerEvent>) => void>();
+  const frames = new Map<number, FrameRequestCallback>();
+  let frameId = 0;
+  vi.stubGlobal('window', { matchMedia: () => ({ matches: false }) });
+  vi.stubGlobal('requestAnimationFrame', (update: FrameRequestCallback) => {
+    frames.set(++frameId, update);
+    return frameId;
+  });
+  vi.stubGlobal('cancelAnimationFrame', (frame: number) => frames.delete(frame));
+  hooks.refs = [null, {
+    style: { setProperty: (key: string, value: string) => properties.set(key, value) },
+    getBoundingClientRect: () => ({ left: 10, top: 20, width: 100, height: 50 }),
+    addEventListener: (key: string, fn: (event: Partial<PointerEvent>) => void) => handlers.set(key, fn),
+    removeEventListener: (key: string) => handlers.delete(key),
+  }];
+  const render = () => {
+    hooks.state = hooks.ref = 0;
+    hooks.effects.length = 0;
+    CareerJourney({ career: getCarreraById(id), motionOff: false, saved: false,
+      onBack() {}, onResults() {}, onSave() {} });
+  };
+  const runPointerEffect = () => hooks.effects.at(-1)?.() as (() => void) | undefined;
+
+  render();
+  hooks.effects[0]();
+  hooks.effects[1]();
+  runPointerEffect();
+  render();
+  const cleanup = runPointerEffect();
+  handlers.get('pointermove')?.({ pointerType, clientX: 120, clientY: 2 });
+  for (const update of frames.values()) update(0);
+  frames.clear();
+  expect([properties.get('--pointer-x'), properties.get('--pointer-y')]).toEqual(expected);
+  handlers.get('pointermove')?.({ pointerType, clientX: 25, clientY: 50 });
+  cleanup?.();
+  expect(handlers.has('pointermove')).toBe(false);
+  expect(frames.size).toBe(0);
 });
 
 it('requires a click to open Worky and does not play either clip automatically', () => {

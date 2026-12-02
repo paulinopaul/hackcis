@@ -8,7 +8,8 @@ import { resolveCareerWorld, worldCssVars } from '@/features/worky/lib/career-wo
 import { CareerHud, HUD_SECTIONS } from './CareerHud';
 import { CareerStats } from './CareerStats';
 import { CareerStickers } from './CareerStickers';
-import { CareerVisualCanvas, useCareerMedia } from './CareerVisualCanvas';
+import { CareerScrollGraphic, CareerVisualCanvas, useCareerMedia } from './CareerVisualCanvas';
+import { HeroCursorEffect } from './HeroCursorEffect';
 import { WorkyNarrator, type MascotDock, type NarratorClip } from './WorkyNarrator';
 import styles from './CareerJourney.module.css';
 
@@ -228,11 +229,13 @@ export function CareerJourney({
 }) {
   const copy = copyFor(career);
   const world = resolveCareerWorld(career);
+  const cursorEffect = world.cursorEffect;
   const reduced = useCareerMedia('(prefers-reduced-motion: reduce)');
   // Start static before the platform's hover capability has been read.
   const noHover = useCareerMedia('(hover: none)', true);
   const motionOff = motionPaused || reduced;
   const scrollGraphics = !motionOff && !noHover;
+  const stickersStill = world.visual ? !scrollGraphics : motionOff;
   const assets = getCarreraAssets(career.slug);
   const page = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLElement>(null);
@@ -395,6 +398,7 @@ export function CareerJourney({
     let nextY = 50;
 
     const onPointerMove = (event: PointerEvent) => {
+      if (cursorEffect && event.pointerType === 'touch') return;
       const rect = hero.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) return;
       nextX = Math.max(0, Math.min(100, Math.round(((event.clientX - rect.left) / rect.width) * 100)));
@@ -423,7 +427,7 @@ export function CareerJourney({
       hero.removeEventListener('pointermove', onPointerMove);
       hero.removeEventListener('pointerleave', onPointerLeave);
     };
-  }, [career.id, motionOff, noHover]);
+  }, [career.id, cursorEffect, motionOff, noHover]);
 
   const revealAttrs = (delayMs?: number) => ({
     'data-reveal': '',
@@ -457,14 +461,18 @@ export function CareerJourney({
         data-band
         data-clip="resumen"
         data-seen="true"
-        data-cursor={motionOff || pointerDisabled ? 'off' : world.layout}
+        data-cursor={motionOff || pointerDisabled ? 'off' : cursorEffect ?? world.layout}
         data-mascot-dock={world.layout === 'isometric-split' ? 'left' : 'right'}
         style={{ '--pointer-x': '50', '--pointer-y': '50' } as CSSProperties}
         className={styles.hero}
         data-edge={world.edge}
       >
-        <div className={styles.heroGlow} aria-hidden="true" />
-        {!world.visual && <CareerStickers sticker={world.sticker} motionOff={motionOff} />}
+        {cursorEffect ? (
+          <HeroCursorEffect effect={cursorEffect} motionOff={!scrollGraphics} />
+        ) : (
+          <div className={styles.heroGlow} aria-hidden="true" />
+        )}
+        <CareerStickers sticker={world.sticker} motionOff={stickersStill} visual={world.visual} placement="hero" />
         <div className={styles.heroCopy} data-reveal="" data-seen="true">
           <p className={styles.place}>{copy.place}</p>
           <h1 ref={heading} tabIndex={-1}>
@@ -485,8 +493,7 @@ export function CareerJourney({
             <SceneSlot src={[assets.heroIsometrico, assets.card]} alt="" priority>
               <CareerVisualCanvas visual={world.visual} />
             </SceneSlot>
-            <CareerStickers sticker={world.sticker} visual={world.visual}
-              motionOff={motionOff} scrollEnabled={scrollGraphics} />
+            <CareerScrollGraphic visual={world.visual} enabled={scrollGraphics} />
           </div>
         ) : (
           <SceneSlot src={[assets.heroIsometrico, assets.card]} alt="" priority className={styles.heroSlot}>
@@ -527,7 +534,7 @@ export function CareerJourney({
       </section>
 
       <section id="dia" data-band data-clip="dia" data-mascot-dock="right" className={`${styles.band} ${styles.story}`}>
-        {!world.visual && <CareerStickers sticker={world.sticker} motionOff={motionOff} />}
+        <CareerStickers sticker={world.sticker} motionOff={stickersStill} visual={world.visual} placement="story" />
         <h2 {...revealAttrs()}>{copy.storyTitle}</h2>
         <ol className={styles.steps}>
           {copy.steps.map(({ id, label, titulo, texto }, index) => {

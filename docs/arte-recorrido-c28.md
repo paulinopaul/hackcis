@@ -16,6 +16,10 @@ Las piezas se exportaron a WebP desde composiciones SVG con `rsvg-convert` e Ima
 
 Worky usa la piel de su área o la mascota base (`2dfc0e02a7c4309f.gif` / `.still.webp`) con tinte CSS. Este hito no agrega grabaciones: cuando no hay audio, el panel conserva el guion escrito.
 
+### Actualización del piloto
+
+Las calcomanías de bitácora aparecen en el hero y en «Un día» sin reemplazar el gráfico ligado al scroll. En el hero, C04 tiene un escáner ASCII; C21, luz cálida y un sello editorial; C12, una lente clínica; C32, ejes CAD; y C28, ondas de red. Al pausar los efectos, activar movimiento reducido o usar una pantalla sin hover, la decoración deja de seguir el puntero y el ASCII conserva una imagen fija. Las ilustraciones WebP se administran por separado.
+
 > Los prompts de papercraft que siguen documentan la dirección anterior; no se aplican al piloto de cinco carreras.
 
 ---
