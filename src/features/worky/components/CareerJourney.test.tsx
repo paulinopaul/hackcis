@@ -133,14 +133,15 @@ describe('Immersive career journey', () => {
     }
   });
 
-  it('marks bands, story steps and pillar cards with data-reveal and hero-only initial data-seen', () => {
+  it('marks inner band content with data-reveal (never the section background) and hero-only initial data-seen', () => {
     const html = markup('C28', false);
     const seenTags = [...html.matchAll(/<[^>]*data-seen="true"[^>]*>/g)];
-    expect(seenTags).toHaveLength(1);
+    expect(seenTags).toHaveLength(2);
     expect(seenTags[0][0]).toContain('id="inicio"');
+    expect(seenTags[1][0]).toContain('data-reveal=""');
 
     expect([...html.matchAll(/<section[^>]*data-band[^>]*>/g)]).toHaveLength(6);
-    expect([...html.matchAll(/<section[^>]*data-reveal=""[^>]*>/g)]).toHaveLength(6);
+    expect([...html.matchAll(/<section[^>]*data-reveal[^>]*>/g)]).toHaveLength(0);
     expect([...html.matchAll(/<li[^>]*data-step="[^"]+"[^>]*data-reveal=""[^>]*>/g)]).toHaveLength(3);
     expect([...html.matchAll(/<article[^>]*data-reveal=""[^>]*>/g)]).toHaveLength(6);
   });
@@ -330,36 +331,16 @@ describe('Immersive career journey', () => {
     expect(art).toContain('var(--world-accent)');
   });
 
-  it('renders the floating HUD with its beacon, section capsules, return and notice', () => {
+  it('renders the floating HUD collapsed by default with beacon, dropdown toggle and return pill', () => {
     const html = markup('C28', false);
     const c28 = getCarreraById('C28');
 
     expect(html).toContain(c28.nombre);
     expect(html).toContain(`Técnica · ${c28.duracionAnios}a`);
-    expect(html).toContain('aria-label="Secciones de esta carrera"');
-    for (const { id, label } of HUD_SECTIONS) {
-      expect(html).toContain(`href="#${id}"`);
-      expect(html).toContain(label);
-    }
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain('Inicio');
     expect(html).toContain('aria-label="Volver a opciones"');
-    expect(html).toContain('Volver al mapa de Worky');
     expect(html).toContain(AVISO_ORIENTACION);
-
-    const withMotionToggle = renderToStaticMarkup(
-      <CareerJourney
-        career={c28}
-        motionOff={false}
-        saved={false}
-        onBack={() => {}}
-        onResults={() => {}}
-        onSave={() => {}}
-        onToggleMotion={() => {}}
-      />
-    );
-    expect(withMotionToggle).toContain('Pausar efectos');
-    expect(withMotionToggle.match(/<header[^>]*>[\s\S]*?<\/header>/)?.[0]).not.toContain(AVISO_ORIENTACION);
-    // The first section leads before any scroll happens.
-    expect(html).toMatch(/href="#inicio"[^>]*aria-current="true"|aria-current="true"[^>]*href="#inicio"/);
 
     const university = getCarreraById('C11');
     const universityHtml = markup('C11', false);

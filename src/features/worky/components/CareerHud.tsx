@@ -1,7 +1,19 @@
 'use client';
 
-import React from 'react';
-import { ArrowLeft, BarChart3, BookOpen, Home, Map, Pause, Play, Sun, Users } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  BarChart3,
+  BookOpen,
+  ChevronDown,
+  Home,
+  Map,
+  Pause,
+  Play,
+  Sun,
+  Users,
+} from 'lucide-react';
+import { AVISO_ORIENTACION } from '@/ai/schemas';
 import type { Carrera } from '@/domain/vocational/types';
 import { SparkleStar } from './SparkleStar';
 import styles from './CareerHud.module.css';
@@ -34,9 +46,8 @@ function programmeTag(career: Carrera): string {
 }
 
 /**
- * Floating HUD capsule: career identity on the left, section capsules in the
- * middle, return actions on the right, and the mandatory orientation notice
- * always on screen underneath.
+ * Compact collapsible floating HUD pill: stays minimal while scrolling and
+ * opens a focused dropdown with section links, motion toggle, and return paths.
  */
 export function CareerHud({
   career,
@@ -53,8 +64,33 @@ export function CareerHud({
   onResults: () => void;
   onToggleMotion?: () => void;
 }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLElement>(null);
+  const menuId = useId();
+  const currentLabel = HUD_SECTIONS.find((s) => s.id === active)?.label ?? 'Inicio';
+
+  useEffect(() => {
+    setOpen(false);
+  }, [career.id]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [open]);
+
   return (
-    <header className={styles.hud} data-motion={motionOff ? 'off' : 'on'}>
+    <header ref={rootRef} className={styles.hud} data-motion={motionOff ? 'off' : 'on'}>
       <div className={styles.capsule}>
         <p className={styles.identity}>
           <span className={styles.beacon} aria-hidden="true">
@@ -62,52 +98,80 @@ export function CareerHud({
             <span className={styles.dot} />
           </span>
           <span className={styles.name}>{career.nombre}</span>
-          <SparkleStar size={10} className={styles.spark} />
+          <SparkleStar size={9} className={styles.spark} />
           <span className={styles.tag}>{programmeTag(career)}</span>
         </p>
 
-        <nav aria-label="Secciones de esta carrera" className={styles.anchors}>
-          {HUD_SECTIONS.map(({ id, label }) => {
-            const Icon = SECTION_ICON[id as keyof typeof SECTION_ICON];
-            const current = active === id;
-            return (
-              <a
-                key={id}
-                href={`#${id}`}
-                className={styles.anchor}
-                data-current={current ? 'true' : undefined}
-                aria-current={current ? 'true' : undefined}
-              >
-                <Icon className={styles.icon} aria-hidden="true" />
-                <span className={styles.anchorLabel}>{label}</span>
-              </a>
-            );
-          })}
-        </nav>
-
         <div className={styles.actions}>
-          {onToggleMotion && (
-            <button
-              type="button"
-              className={styles.ghost}
-              onClick={onToggleMotion}
-              aria-pressed={motionOff}
-              title={motionOff ? 'Activar efectos' : 'Pausar efectos'}
-            >
-              {motionOff ? <Play className={styles.icon} aria-hidden="true" /> : <Pause className={styles.icon} aria-hidden="true" />}
-              <span className={styles.srOnly}>{motionOff ? 'Activar efectos' : 'Pausar efectos'}</span>
-            </button>
-          )}
+          <button
+            type="button"
+            className={styles.toggle}
+            aria-expanded={open}
+            aria-controls={menuId}
+            onClick={() => setOpen((shown) => !shown)}
+          >
+            <span>{currentLabel}</span>
+            <ChevronDown className={styles.chevron} data-open={open ? 'true' : undefined} aria-hidden="true" />
+          </button>
+
           <button type="button" className={styles.pill} onClick={onResults} aria-label="Volver a opciones">
             <ArrowLeft className={styles.icon} aria-hidden="true" />
             <span>Opciones</span>
           </button>
-          <button type="button" className={styles.ghost} onClick={onBack} title="Volver al mapa de Worky">
-            <Map className={styles.icon} aria-hidden="true" />
-            <span className={styles.srOnly}>Volver al mapa de Worky</span>
-          </button>
         </div>
       </div>
+
+      {open && (
+        <div id={menuId} className={styles.dropdown}>
+          <nav aria-label="Secciones de esta carrera" className={styles.anchors}>
+            {HUD_SECTIONS.map(({ id, label }) => {
+              const Icon = SECTION_ICON[id as keyof typeof SECTION_ICON];
+              const current = active === id;
+              return (
+                <a
+                  key={id}
+                  href={`#${id}`}
+                  className={styles.anchor}
+                  data-current={current ? 'true' : undefined}
+                  aria-current={current ? 'true' : undefined}
+                  onClick={() => setOpen(false)}
+                >
+                  <Icon className={styles.icon} aria-hidden="true" />
+                  <span>{label}</span>
+                </a>
+              );
+            })}
+          </nav>
+
+          <div className={styles.menuFooter}>
+            <div className={styles.menuActions}>
+              {onToggleMotion && (
+                <button
+                  type="button"
+                  className={styles.menuBtn}
+                  onClick={onToggleMotion}
+                  aria-pressed={motionOff}
+                >
+                  {motionOff ? <Play className={styles.icon} aria-hidden="true" /> : <Pause className={styles.icon} aria-hidden="true" />}
+                  <span>{motionOff ? 'Activar efectos' : 'Pausar efectos'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className={styles.menuBtn}
+                onClick={() => {
+                  setOpen(false);
+                  onBack();
+                }}
+              >
+                <Map className={styles.icon} aria-hidden="true" />
+                <span>Volver al mapa de Worky</span>
+              </button>
+            </div>
+            <p className={styles.notice}>{AVISO_ORIENTACION}</p>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
