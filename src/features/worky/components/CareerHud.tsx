@@ -1,8 +1,7 @@
 'use client';
 
 import React from 'react';
-import { ArrowLeft, BarChart3, BookOpen, Home, Map, Sun, Users } from 'lucide-react';
-import { AVISO_ORIENTACION } from '@/ai/schemas';
+import { ArrowLeft, BarChart3, BookOpen, Home, Map, Pause, Play, Sun, Users } from 'lucide-react';
 import type { Carrera } from '@/domain/vocational/types';
 import { SparkleStar } from './SparkleStar';
 import styles from './CareerHud.module.css';
@@ -45,12 +44,14 @@ export function CareerHud({
   motionOff,
   onBack,
   onResults,
+  onToggleMotion,
 }: {
   career: Carrera;
   active: string;
   motionOff: boolean;
   onBack: () => void;
   onResults: () => void;
+  onToggleMotion?: () => void;
 }) {
   return (
     <header className={styles.hud} data-motion={motionOff ? 'off' : 'on'}>
@@ -85,9 +86,21 @@ export function CareerHud({
         </nav>
 
         <div className={styles.actions}>
-          <button type="button" className={styles.pill} onClick={onResults}>
+          {onToggleMotion && (
+            <button
+              type="button"
+              className={styles.ghost}
+              onClick={onToggleMotion}
+              aria-pressed={motionOff}
+              title={motionOff ? 'Activar efectos' : 'Pausar efectos'}
+            >
+              {motionOff ? <Play className={styles.icon} aria-hidden="true" /> : <Pause className={styles.icon} aria-hidden="true" />}
+              <span className={styles.srOnly}>{motionOff ? 'Activar efectos' : 'Pausar efectos'}</span>
+            </button>
+          )}
+          <button type="button" className={styles.pill} onClick={onResults} aria-label="Volver a opciones">
             <ArrowLeft className={styles.icon} aria-hidden="true" />
-            <span>Volver a opciones</span>
+            <span>Opciones</span>
           </button>
           <button type="button" className={styles.ghost} onClick={onBack} title="Volver al mapa de Worky">
             <Map className={styles.icon} aria-hidden="true" />
@@ -95,8 +108,6 @@ export function CareerHud({
           </button>
         </div>
       </div>
-
-      <p className={styles.notice}>{AVISO_ORIENTACION}</p>
     </header>
   );
 }

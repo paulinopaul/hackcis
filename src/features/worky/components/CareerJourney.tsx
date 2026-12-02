@@ -215,6 +215,7 @@ export function CareerJourney({
   onSave,
   onBack,
   onResults,
+  onToggleMotion,
 }: {
   career: Carrera;
   motionOff: boolean;
@@ -222,6 +223,7 @@ export function CareerJourney({
   onSave: () => void;
   onBack: () => void;
   onResults: () => void;
+  onToggleMotion?: () => void;
 }) {
   const copy = copyFor(career);
   const world = resolveCareerWorld(career);
@@ -439,6 +441,7 @@ export function CareerJourney({
         motionOff={motionOff}
         onBack={onBack}
         onResults={onResults}
+        onToggleMotion={onToggleMotion}
       />
 
       <section

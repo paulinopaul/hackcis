@@ -2,9 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  display: grid;
-  gap: .4rem;
-  padding: .75rem clamp(.5rem, 3vw, 1.5rem) .5rem;
+  padding: .45rem clamp(.5rem, 3vw, 1.25rem);
   color: var(--world-ink);
   font-family: var(--world-body);
   pointer-events: none;
@@ -22,9 +20,9 @@
   justify-content: space-between;
   gap: .5rem;
   width: 100%;
-  max-width: 72rem;
+  max-width: 74rem;
   margin: 0 auto;
-  padding: .5rem .6rem;
+  padding: .3rem .5rem;
   border: 1px solid color-mix(in srgb, var(--world-ink) 26%, transparent);
   border-radius: .5rem;
   background: color-mix(in srgb, var(--world-hero-from) 82%, transparent);
@@ -83,11 +81,11 @@
 
 .name {
   overflow: hidden;
-  max-width: 11rem;
+  max-width: clamp(9.5rem, 24vw, 22rem);
   font-family: var(--world-badge);
-  font-size: .78rem;
+  font-size: .74rem;
   font-weight: 700;
-  letter-spacing: .12em;
+  letter-spacing: .1em;
   text-overflow: ellipsis;
   text-transform: uppercase;
   white-space: nowrap;
@@ -110,15 +108,15 @@
 .anchor {
   display: inline-flex;
   align-items: center;
-  gap: .35rem;
-  min-height: 44px;
-  padding: .4rem .55rem;
+  gap: .3rem;
+  min-height: 36px;
+  padding: .3rem .5rem;
   border: 1px solid transparent;
   border-radius: 999px;
   color: color-mix(in srgb, var(--world-ink) 80%, transparent);
   font-family: var(--world-mono);
-  font-size: .62rem;
-  letter-spacing: .12em;
+  font-size: .6rem;
+  letter-spacing: .1em;
   text-decoration: none;
   text-transform: uppercase;
   transition: background-color .15s ease, color .15s ease, border-color .15s ease;
@@ -143,15 +141,15 @@
 .ghost {
   display: inline-flex;
   align-items: center;
-  gap: .35rem;
-  min-height: 44px;
-  padding: .4rem .7rem;
+  gap: .3rem;
+  min-height: 36px;
+  padding: .3rem .65rem;
   border: 1px solid color-mix(in srgb, var(--world-ink) 32%, transparent);
   border-radius: 999px;
   background: color-mix(in srgb, var(--world-ink) 10%, transparent);
   color: var(--world-ink);
   font-family: var(--world-mono);
-  font-size: .62rem;
+  font-size: .6rem;
   letter-spacing: .1em;
   text-transform: uppercase;
   cursor: pointer;
@@ -185,9 +183,12 @@
 }
 
 @media (min-width: 720px) {
-  .tag { display: inline; }
   .anchorLabel { display: inline; }
   .pill span { display: inline; }
-  .anchors { gap: .3rem; }
-  .anchor { padding: .4rem .7rem; }
+  .anchors { gap: .25rem; }
+  .anchor { padding: .35rem .65rem; }
+}
+
+@media (min-width: 1080px) {
+  .tag { display: inline; }
 }

@@ -623,6 +623,7 @@ export function WorkyWorkspace({
           onSave={() => toggleSaved(selectedCareer.id)}
           onBack={() => navigate('explore')}
           onResults={() => navigate('results')}
+          onToggleMotion={() => setMotionPaused((paused) => !paused)}
         />
       );
     }
@@ -694,6 +695,7 @@ export function WorkyWorkspace({
   return (
     <MotionConfig reducedMotion={motionPaused ? 'always' : 'user'}>
     <div className={`worky-app ${motionPaused ? 'effects-paused' : ''}`}>
+      {!immersiveCareer && (
       <header className="worky-header">
         <button className="worky-brand" onClick={() => navigate('home')} aria-label="Worky, inicio">
           <img src={`${ASSET}/6a65da1a872e7dc9.svg`} alt="" /><span>Worky</span>
@@ -716,6 +718,7 @@ export function WorkyWorkspace({
           </button>
         </div>
       </header>
+      )}
       <main className={immersiveCareer ? 'worky-main worky-main-bleed' : 'worky-main'}>
         {immersiveCareer ? <div className="worky-view-transition">{currentView}</div> : <AnimatePresence mode="wait" initial={false}>
           <motion.div key={view} className="worky-view-transition" initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }} transition={{ duration: 0.32 }}>
